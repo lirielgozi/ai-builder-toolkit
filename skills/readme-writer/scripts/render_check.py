@@ -40,7 +40,7 @@ a fake origin (http://readme.check/). The Markdown renderer, the HTML sanitizer
 (DOMPurify), the GitHub CSS and Mermaid come from pinned CDN versions with
 integrity hashes, so the check needs network access to those files.
 
-Safety: the check renders untrusted Markdown in a sandboxed headless browser with
+Safety: the check treats the Markdown as untrusted: a headless browser with
 network limited to the pinned CDN files. Raw HTML is cleaned with DOMPurify
 (no script, style, frames, forms, event handlers or javascript: URLs), only
 image and video files are served from the repo, and every other request,
