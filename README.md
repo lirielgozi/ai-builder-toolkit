@@ -151,6 +151,7 @@ disabled, which is the default on Windows.
 | (none) | Link into `~/.claude/skills`, for every project |
 | `--copy` / `-Copy` | Copy instead of link |
 | `--project` / `-Project` | Install into `./.claude/skills` of the current directory |
+| `--force` / `-Force` | Install even where a real folder (not a link) has a skill's name: the old folder is moved to `<name>.bak-<timestamp>` beside it, never deleted |
 
 The installer links rather than copies, so an edit here or a `git pull` reaches every project
 without reinstalling. On Windows, `install.ps1` tries a symlink and falls back to a directory
@@ -159,8 +160,10 @@ junction, which needs neither Developer Mode nor an elevated shell. In Git Bash 
 happens, and `install.ps1` is the way to get a link there.
 
 Running it again is safe. It only touches entries named like a skill in this repo: a link is
-removed as a link, so the files it points to stay, while a real folder of that name (such as an
-earlier `--copy` install) is deleted and replaced.
+removed as a link, so the files it points to stay. A real folder of that name (such as an earlier
+`--copy` install, or your own skill) is left as it is: the installer skips that skill, says why
+and exits non-zero. Rerun with `--force` / `-Force` to move the folder to a timestamped backup and
+install.
 
 **What readme-writer's scripts need.** The skill itself is Markdown. Its scripts need:
 
@@ -169,7 +172,7 @@ earlier `--copy` install) is deleted and replaced.
 | Python 3.9 or later | All three scripts |
 | Playwright for Python, with its Chromium | `capture_screenshots.py` and `render_check.py` |
 | Pillow, with WebP support | `to_webp.py` |
-| Network access to `cdn.jsdelivr.net` and `cdnjs.cloudflare.com` | `render_check.py`, which loads github-markdown-css, marked and Mermaid from them |
+| Network access to `cdn.jsdelivr.net` and `cdnjs.cloudflare.com` | `render_check.py`, which loads github-markdown-css, marked, DOMPurify and Mermaid from them (pinned, with integrity hashes; every other request is blocked) |
 
 They can live in different Python environments. The agent looks for a Python that has
 Playwright (the default one, then the project's own `.venv`) and tells you before it installs

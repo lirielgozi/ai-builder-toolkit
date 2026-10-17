@@ -35,9 +35,16 @@ visible. --baseline OLD.md measures the README being replaced the same way, so
 a restructure can be compared with what it replaces.
 
 Nothing is written into the repository and no server is started: the page and
-the repo's files are served to a headless Chromium from memory and disk under
-a fake origin (http://readme.check/). The Markdown renderer, the GitHub CSS and
-Mermaid come from pinned CDN versions, so the check needs network access.
+the README's images are served to a headless Chromium from memory and disk under
+a fake origin (http://readme.check/). The Markdown renderer, the HTML sanitizer
+(DOMPurify), the GitHub CSS and Mermaid come from pinned CDN versions with
+integrity hashes, so the check needs network access to those files.
+
+Safety: the check renders untrusted Markdown in a sandboxed headless browser with
+network limited to the pinned CDN files. Raw HTML is cleaned with DOMPurify
+(no script, style, frames, forms, event handlers or javascript: URLs), only
+image and video files are served from the repo, and every other request,
+remote images included, is blocked and reported as a warning (not checked).
 
 It is a close approximation, not GitHub itself: footnotes, math, emoji
 shortcodes and GitHub's exact Mermaid version are not reproduced. Look at the
@@ -70,14 +77,32 @@ import tempfile
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlparse
 
-# Pinned exact versions. Bump deliberately and re-test; never use "latest".
+# Pinned exact versions, each with its Subresource Integrity hash. The browser
+# refuses a file whose hash differs, and the network allowlist (CDN_URLS) lets
+# only these exact URLs through. To bump one, change the version and its hash
+# together: download the new file and run
+#   openssl dgst -sha384 -binary FILE | openssl base64 -A
+# (or Python: base64.b64encode(hashlib.sha384(data).digest())), then re-test.
+# Never use "latest" or a version range.
 GITHUB_MARKDOWN_CSS = "5.5.1"
 MARKED = "12.0.2"
 MERMAID = "11.4.1"
+DOMPURIFY = "3.2.6"
 CSS_URL = ("https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/"
            f"{GITHUB_MARKDOWN_CSS}/github-markdown-{{theme}}.min.css")
 MARKED_URL = f"https://cdn.jsdelivr.net/npm/marked@{MARKED}/marked.min.js"
 MERMAID_URL = f"https://cdn.jsdelivr.net/npm/mermaid@{MERMAID}/dist/mermaid.min.js"
+DOMPURIFY_URL = f"https://cdnjs.cloudflare.com/ajax/libs/dompurify/{DOMPURIFY}/purify.min.js"
+SRI = {
+    CSS_URL.format(theme="light"):
+        "sha384-6m5l3OirEPBJwQnP92C6vJDl4iWEkZguzrbksDH3xivPSy/YH52aIdaxpQpFMllj",
+    CSS_URL.format(theme="dark"):
+        "sha384-AGaO+zXSGq3kp8ZYAuqne8qmuRcij6rRQuUq4TWxQUPQh2KmVlqij+9fOIy9BW9p",
+    MARKED_URL: "sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi",
+    MERMAID_URL: "sha384-rbtjAdnIQE/aQJGEgXrVUlMibdfTSa4PQju4HDhN3sR2PmaKFzhEafuePsl9H/9I",
+    DOMPURIFY_URL: "sha384-JEyTNhjM6R1ElGoJns4U2Ln4ofPcqzSsynQkmEc/KGy6336qAZl70tDLufbkla+3",
+}
+CDN_URLS = frozenset(SRI)  # the only URLs outside the fake origin the browser may fetch
 
 ORIGIN = "http://readme.check"
 PAGE_NAME = "__readme_check__.html"
@@ -88,15 +113,52 @@ THEMES = {
     "light": {"bg": "#ffffff", "border": "#d0d7de", "mermaid": "default"},
     "dark": {"bg": "#0d1117", "border": "#30363d", "mermaid": "dark"},
 }
-EXTRA_TYPES = {".webp": "image/webp", ".svg": "image/svg+xml", ".avif": "image/avif",
-               ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
-               ".md": "text/plain; charset=utf-8", ".json": "application/json"}
+# The only files served from the repo to the browser: what a README can show as
+# an image or video. Everything else (source, .git, .env, ...) gets a 404, and
+# links are checked in Python against the file system, not through the browser.
+MEDIA_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+               ".gif": "image/gif", ".webp": "image/webp", ".svg": "image/svg+xml",
+               ".avif": "image/avif", ".ico": "image/x-icon", ".mp4": "video/mp4",
+               ".webm": "video/webm", ".mov": "video/quicktime"}
+# Served files are never documents that may run anything (an SVG opened directly
+# would otherwise run its scripts).
+FILE_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox"
+
+# DOMPurify settings, close to what GitHub keeps in a README: HTML only (no
+# inline SVG or MathML), no script, style, frames, plugins or forms, no event
+# handlers, no style or data-* attributes, and only safe URL schemes (DOMPurify
+# drops javascript: and similar by default).
+PURIFY_CONFIG = {
+    "USE_PROFILES": {"html": True},
+    "FORBID_TAGS": ["script", "style", "iframe", "frame", "frameset", "object", "embed",
+                    "form", "button", "textarea", "select", "option", "link", "meta",
+                    "base", "template", "noscript", "dialog", "portal"],
+    "FORBID_ATTR": ["style", "action", "formaction"],
+    "ALLOW_DATA_ATTR": False,
+    "ALLOW_UNKNOWN_PROTOCOLS": False,
+}
+
+
+def page_csp() -> str:
+    """Content Security Policy of the render page: scripts only from the pinned
+    CDN files (no inline script or handlers), no fetch/XHR/WebSocket, no frames.
+    Images and video may be requested so blocked ones can be reported; the
+    request router decides what actually loads."""
+    scripts = " ".join(u for u in CDN_URLS if u.endswith(".js"))
+    styles = " ".join(u for u in CDN_URLS if u.endswith(".css"))
+    return ("default-src 'none'; "
+            f"script-src {scripts}; style-src 'unsafe-inline' {styles}; "
+            "img-src * data: blob:; media-src * data: blob:; font-src data:; "
+            "connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; "
+            "base-uri 'none'; form-action 'none'")
+
 
 PAGE_TEMPLATE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>README check</title>
-<link rel="stylesheet" href="{css}">
+<meta http-equiv="Content-Security-Policy" content="{csp}">
+<link rel="stylesheet" href="{css}" integrity="{css_sri}" crossorigin="anonymous">
 <style>
   body {{ margin: 0; background: {bg}; }}
   .markdown-body {{ box-sizing: content-box; width: {width}px; margin: 24px auto;
@@ -105,8 +167,9 @@ PAGE_TEMPLATE = """<!doctype html>
   .mermaid-error {{ text-align: left; white-space: pre-wrap; font: 12px monospace;
                     color: #cf222e; border: 2px dashed #cf222e; padding: 8px; }}
 </style>
-<script src="{marked}"></script>
-<script src="{mermaid}"></script>
+<script src="{purify}" integrity="{purify_sri}" crossorigin="anonymous"></script>
+<script src="{marked}" integrity="{marked_sri}" crossorigin="anonymous"></script>
+<script src="{mermaid}" integrity="{mermaid_sri}" crossorigin="anonymous"></script>
 </head><body>
 <article class="markdown-body" id="readme"></article>
 <script type="application/json" id="md-source">{source}</script>
@@ -114,31 +177,49 @@ PAGE_TEMPLATE = """<!doctype html>
 """
 
 RENDER_JS = r"""
-async ({ mermaidTheme, knownAlerts, imageTimeoutMs, firstScreenPx }) => {
+async ({ mermaidTheme, knownAlerts, imageTimeoutMs, firstScreenPx, purifyConfig }) => {
   const out = { fatal: null, sanitized: [], diagrams: [], images: [], sources: [],
                 links: [], ids: [], headings: [], overflow: [], alerts: [] };
-  const missing = [!window.marked && 'marked', !window.mermaid && 'mermaid'].filter(Boolean);
+  const missing = [!window.marked && 'marked', !window.mermaid && 'mermaid',
+                   !window.DOMPurify && 'DOMPurify'].filter(Boolean);
   if (missing.length) {
     out.fatal = 'Could not load ' + missing.join(' and ') +
-      ' from the CDN. The check needs network access to cdn.jsdelivr.net and cdnjs.cloudflare.com.';
+      ' from the CDN. The check needs network access to cdn.jsdelivr.net and cdnjs.cloudflare.com' +
+      ' (a file whose integrity hash does not match is refused too).';
     return out;
   }
   const md = JSON.parse(document.getElementById('md-source').textContent);
 
-  // 1. Strip what GitHub's sanitizer strips from raw HTML, and remember it.
-  const note = (what, sample) => out.sanitized.push({ what, sample: sample.trim().slice(0, 100) });
-  const sanitize = (html) => html
-    .replace(/<(script|style|iframe|object|embed)\b[\s\S]*?(<\/\1\s*>|$)/gi,
-             (m, tag) => { note(`<${tag.toLowerCase()}> element`, m); return ''; })
-    .replace(/\s(on[a-z]+)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,
-             (m) => { note('event handler attribute', m); return ''; })
-    .replace(/\sstyle\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,
-             (m) => { note('style attribute', m); return ''; });
-  marked.use({ gfm: true, breaks: false,
-               walkTokens(t) { if (t.type === 'html') { t.text = sanitize(t.text); } } });
+  // 1. Render, then clean the HTML roughly the way GitHub does, and remember what
+  //    was removed. The README is untrusted: DOMPurify (not regexes) does the cleaning.
+  marked.use({ gfm: true, breaks: false });
+  const purified = DOMPurify.sanitize(marked.parse(md), purifyConfig);
+  const describe = (entry) => {
+    if (entry.element) {
+      const el = entry.element;
+      if (el.nodeType !== Node.ELEMENT_NODE) return null;   // comments, stray text
+      const tag = el.nodeName.toLowerCase();
+      if (tag === 'body' || tag === 'html' || tag === 'head') return null;
+      return { what: `<${tag}> element`, sample: (el.outerHTML || '<' + tag + '>') };
+    }
+    if (entry.attribute) {
+      const name = entry.attribute.name.toLowerCase();
+      const sample = `${entry.attribute.name}="${entry.attribute.value}"`;
+      if (name.startsWith('on')) return { what: 'event handler attribute', sample };
+      if (name === 'style') return { what: 'style attribute', sample };
+      if (['href', 'src', 'srcset', 'action', 'formaction', 'xlink:href', 'poster', 'background']
+          .includes(name)) return { what: 'unsafe URL (such as javascript:)', sample };
+      return { what: `${name} attribute`, sample };
+    }
+    return null;
+  };
+  for (const entry of DOMPurify.removed) {
+    const found = describe(entry);
+    if (found) out.sanitized.push({ what: found.what, sample: found.sample.trim().slice(0, 100) });
+  }
 
   const article = document.getElementById('readme');
-  article.innerHTML = marked.parse(md);
+  article.innerHTML = purified;
 
   // 2. Heading ids with GitHub's slug rules (github-slugger).
   const occurrences = Object.create(null);
@@ -287,7 +368,7 @@ async ({ mermaidTheme, knownAlerts, imageTimeoutMs, firstScreenPx }) => {
 
 # Word counts of a Markdown text, parsed in an inert document (nothing loads).
 STATS_JS = r"""
-({ sources }) => {
+({ sources, purifyConfig }) => {
   const parser = window.marked.Marked ? new window.marked.Marked({ gfm: true, breaks: false })
                                       : window.marked;
   const doc = document.implementation.createHTMLDocument('');
@@ -299,7 +380,7 @@ STATS_JS = r"""
   };
   return sources.map(md => {
     const box = doc.createElement('div');
-    box.innerHTML = parser.parse(md);
+    box.innerHTML = window.DOMPurify.sanitize(parser.parse(md), purifyConfig);
     box.querySelectorAll('script, style, template, iframe, pre').forEach(el => el.remove());
     const details = box.querySelectorAll('details').length;
     const closed = [...box.querySelectorAll('details:not([open])')];
@@ -427,9 +508,20 @@ class RepoFiles:
                 case_differs = True
             fixed.append(part)
             current = current / part
+        if self.inside("/".join(fixed)) is None:  # a symlink that leads out of the repo
+            return "outside", None
         if case_differs:
             return "case", "/".join(fixed)
         return "ok", None
+
+    def inside(self, rel: str) -> Path | None:
+        """The real path of rel, or None if it resolves (through symlinks) outside the root."""
+        try:
+            real = (self.root / rel).resolve()
+            real.relative_to(self.root.resolve())
+        except (OSError, ValueError, RuntimeError):
+            return None
+        return real
 
 
 def _git(root: Path, *args: str) -> str | None:
@@ -505,19 +597,47 @@ def resolve_local(raw: str, readme_dir: str) -> tuple[str | None, str, bool]:
 # ---------------------------------------------------------------- browser
 
 def serve_route(route, repo: RepoFiles, page_path: str, pages: dict) -> None:
+    """Serve the render page and the README's images or videos; 404 for anything else."""
+    def not_found():
+        route.fulfill(status=404, body="not found", headers={"content-type": "text/plain"})
+
     url = urlparse(route.request.url)
     path = unquote(url.path).lstrip("/")
     if path == page_path:
         route.fulfill(status=200, body=pages["html"], headers={"content-type": "text/html; charset=utf-8"})
         return
-    status, _ = repo.lookup(path)
-    target = repo.root / path
-    if status != "ok" or not target.is_file():
-        route.fulfill(status=404, body="not found", headers={"content-type": "text/plain"})
+    ctype = MEDIA_TYPES.get(PurePosixPath(path).suffix.lower())
+    if ctype is None or ".git" in PurePosixPath(path).parts:
+        not_found()
         return
-    suffix = target.suffix.lower()
-    ctype = EXTRA_TYPES.get(suffix) or mimetypes.guess_type(target.name)[0] or "application/octet-stream"
-    route.fulfill(status=200, body=target.read_bytes(), headers={"content-type": ctype})
+    status, _ = repo.lookup(path)
+    target = repo.inside(path)
+    if status != "ok" or target is None or not target.is_file():
+        not_found()
+        return
+    try:
+        body = target.read_bytes()
+    except OSError:
+        not_found()
+        return
+    route.fulfill(status=200, body=body, headers={"content-type": ctype,
+                                                   "content-security-policy": FILE_CSP,
+                                                   "x-content-type-options": "nosniff"})
+
+
+def route_request(route, repo: RepoFiles, page_path: str, pages: dict, blocked: list) -> None:
+    """Every request the page makes passes here: the fake origin is served from
+    memory and disk, the pinned CDN files go out, and everything else is aborted
+    and recorded."""
+    url = route.request.url
+    if url == ORIGIN or url.startswith(ORIGIN + "/"):
+        serve_route(route, repo, page_path, pages)
+    elif url in CDN_URLS:
+        route.continue_()
+    else:
+        if url not in blocked:
+            blocked.append(url)
+        route.abort("blockedbyclient")
 
 
 def render_theme(browser, theme: str, html: str, args, repo: RepoFiles, page_path: str,
@@ -529,19 +649,23 @@ def render_theme(browser, theme: str, html: str, args, repo: RepoFiles, page_pat
     page_errors: list[str] = []
     try:
         pages = {"html": html}
-        context.route(f"{ORIGIN}/**", lambda route: serve_route(route, repo, page_path, pages))
+        blocked: list[str] = []
+        context.route("**/*", lambda route: route_request(route, repo, page_path, pages, blocked))
         page = context.new_page()
         page.on("pageerror", lambda exc: page_errors.append(str(exc).splitlines()[0]))
         page.goto(f"{ORIGIN}/{page_path}", wait_until="load", timeout=args.timeout * 1000)
         result = page.evaluate(RENDER_JS, {"mermaidTheme": THEMES[theme]["mermaid"],
                                            "knownAlerts": list(KNOWN_ALERTS),
                                            "imageTimeoutMs": args.timeout * 1000,
-                                           "firstScreenPx": args.first_screen_height})
+                                           "firstScreenPx": args.first_screen_height,
+                                           "purifyConfig": PURIFY_CONFIG})
         result["pageErrors"] = page_errors
+        result["blocked"] = blocked
         if result.get("fatal"):
             return result
         if text_sources:
-            result["textStats"] = page.evaluate(STATS_JS, {"sources": text_sources})
+            result["textStats"] = page.evaluate(STATS_JS, {"sources": text_sources,
+                                                           "purifyConfig": PURIFY_CONFIG})
         shots = {"page": str(out_dir / f"{stem}-{theme}.png"),
                  "first_screen": str(out_dir / f"first-screen-{theme}.png"),
                  "diagrams": [], "slices": []}
@@ -622,6 +746,7 @@ def check(results: dict, scan: MarkdownScan, repo: RepoFiles, readme_rel: str,
     # Images, in every theme (a <picture> can pick a different file per theme).
     local_bytes: dict[str, int] = {}
     seen_broken = set()
+    remote_images: dict[str, tuple[str, int | None]] = {}
     image_count = len(base["images"])
     for theme, res in results.items():
         for img in res["images"]:
@@ -643,14 +768,27 @@ def check(results: dict, scan: MarkdownScan, repo: RepoFiles, readme_rel: str,
                 status, fix = repo.lookup(rel)
                 if status == "case":
                     reason = f"wrong letter case; the file is {fix} (GitHub paths are case-sensitive)"
+                elif status == "outside":
+                    reason = "it leads outside the repository"
+                elif status == "ok" and PurePosixPath(rel).suffix.lower() not in MEDIA_TYPES:
+                    reason = ("not an image type this check serves ("
+                              + ", ".join(t.lstrip(".") for t in MEDIA_TYPES) + ")")
                 elif status == "ok":
                     reason = "the file exists but is not a readable image"
                 else:
                     reason = "file not found"
                 err("image", f"image {img['src']!r} does not load ({theme}): {reason}", line)
+            elif url.startswith(("http:", "https:")):
+                remote_images.setdefault(url, (img["src"], line))
             else:
-                warn("image", f"remote image {img['src'][:100]!r} did not load ({theme}); "
-                     "offline, or a wrong URL?", line)
+                warn("image", f"image {img['src'][:100]!r} did not load ({theme})", line)
+    if remote_images:
+        listed = ", ".join(repr(src[:80]) for src, _ in list(remote_images.values())[:5])
+        more = f" and {len(remote_images) - 5} more" if len(remote_images) > 5 else ""
+        warn("remote-image", f"{len(remote_images)} remote image(s) not checked: {listed}{more}. "
+             "The check lets no network through except its pinned CDN files. GitHub shows "
+             "remote images through its own image proxy; open the URLs to confirm they work.",
+             next(iter(remote_images.values()))[1])
     for img in base["images"]:
         if not (img.get("alt") or "").strip():
             warn("alt-text", f"image {img['src'][:80]!r} has no alt text", scan.find_url_line(img["src"]))
@@ -695,6 +833,9 @@ def check(results: dict, scan: MarkdownScan, repo: RepoFiles, readme_rel: str,
             if status == "case":
                 err("link", f"link {href!r}: wrong letter case, the path is {fix} "
                     "(GitHub paths are case-sensitive)", line)
+            elif status == "outside":
+                err("link", f"link {href!r}: {rel} leads outside the repository (a link or "
+                    "junction to somewhere else)", line)
             elif status != "ok":
                 err("link", f"link {href!r}: {rel} does not exist in the repository", line)
             continue
@@ -720,12 +861,21 @@ def check(results: dict, scan: MarkdownScan, repo: RepoFiles, readme_rel: str,
         key = (item["what"], item["sample"])
         if key not in seen:
             seen.add(key)
-            warn("stripped", f"GitHub removes this {item['what']}: {item['sample']!r}. "
-                 "Use width/height/align attributes instead of style.",
+            hint = (" Use width/height/align attributes instead of style."
+                    if item["what"].startswith("style") else "")
+            warn("stripped", f"GitHub removes this {item['what']}: {item['sample']!r}.{hint}",
                  scan.find_line(item["sample"][:40]))
     for block in base["overflow"]:
         warn("overflow", f"a {block['tag']} is {block['width']}px wide in a "
              f"{block['visible']}px column, so readers scroll sideways: {block['text']!r}")
+    seen_blocked = set(remote_images)
+    for theme, res in results.items():
+        for url in res.get("blocked", []):
+            if url in seen_blocked:
+                continue
+            seen_blocked.add(url)
+            warn("blocked", f"blocked a request to {url[:120]!r} ({theme}), so it was not "
+                 "checked: the check lets no network through except its pinned CDN files.")
     for theme, res in results.items():
         for message in res.get("pageErrors", []):
             warn("script", f"page error while rendering ({theme}): {message}")
@@ -809,6 +959,7 @@ def check(results: dict, scan: MarkdownScan, repo: RepoFiles, readme_rel: str,
         "diagrams": diagrams,
         "images": {"count": image_count,
                    "broken": sum(1 for e in errors if e["kind"] == "image"),
+                   "remote_not_checked": len(remote_images),
                    "local_files": len(local_bytes), "local_bytes": total_bytes,
                    "new_or_changed_bytes": new_bytes, "committed_bytes": committed_bytes},
         "links": {"anchors_checked": anchors_checked, "relative_checked": relative_checked,
@@ -937,10 +1088,13 @@ def main(argv: list[str] | None = None) -> int:
             raise
         try:
             for theme in themes:
+                css = CSS_URL.format(theme=theme)
                 html = PAGE_TEMPLATE.format(
-                    css=CSS_URL.format(theme=theme), bg=THEMES[theme]["bg"],
+                    csp=page_csp(), css=css, css_sri=SRI[css], bg=THEMES[theme]["bg"],
                     border=THEMES[theme]["border"], width=args.width,
-                    marked=MARKED_URL, mermaid=MERMAID_URL, source=source_json)
+                    purify=DOMPURIFY_URL, purify_sri=SRI[DOMPURIFY_URL],
+                    marked=MARKED_URL, marked_sri=SRI[MARKED_URL],
+                    mermaid=MERMAID_URL, mermaid_sri=SRI[MERMAID_URL], source=source_json)
                 result = render_theme(browser, theme, html, args, repo, page_path, out_dir, stem,
                                       text_sources if not results else None)
                 if result.get("fatal"):
@@ -1012,7 +1166,7 @@ def main(argv: list[str] | None = None) -> int:
         "screenshots": {theme: res["screenshots"] for theme, res in results.items()},
         "out_dir": str(out_dir),
         "renderer": {"github-markdown-css": GITHUB_MARKDOWN_CSS, "marked": MARKED,
-                     "mermaid": MERMAID},
+                     "mermaid": MERMAID, "dompurify": DOMPURIFY},
     }
     print(json.dumps(summary, indent=2, ensure_ascii=False))
     return 0 if not errors else 1

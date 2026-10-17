@@ -3,28 +3,46 @@
 #   ./install.sh            symlink into ~/.claude/skills   (edit here, live there)
 #   ./install.sh --copy     copy instead of symlink
 #   ./install.sh --project  install into ./.claude/skills of the current directory
+#   ./install.sh --force    replace a real folder with a skill's name; the old
+#                           folder is moved to <name>.bak-<timestamp> beside it
 # Only folders named like a skill in this repo are touched; everything else in
-# the target folder is left as it is.
+# the target folder is left as it is. An existing link is replaced (only the
+# link is removed); a real folder is left alone unless --force is given.
 set -euo pipefail
 
-MODE=link; TARGET="$HOME/.claude/skills"
+MODE=link; TARGET="$HOME/.claude/skills"; FORCE=0
 for a in "$@"; do
   case "$a" in
     --copy) MODE=copy ;;
     --project) TARGET="$PWD/.claude/skills" ;;
+    --force) FORCE=1 ;;
     *) echo "unknown option: $a"; exit 1 ;;
   esac
 done
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 mkdir -p "$TARGET"
+refused=()
 
 for dir in "$REPO"/skills/*/; do
   name="$(basename "$dir")"
   dest="$TARGET/$name"
   [ -f "$dir/SKILL.md" ] || { echo "  skip $name (no SKILL.md)"; continue; }
-  # A link is removed as a link (no trailing slash), never followed into the skill.
-  if [ -L "$dest" ]; then rm "$dest"; elif [ -e "$dest" ]; then rm -rf "$dest"; fi
+  if [ -L "$dest" ]; then
+    # A link is removed as a link (no trailing slash), never followed into the skill.
+    rm "$dest"
+  elif [ -e "$dest" ]; then
+    if [ "$FORCE" != 1 ]; then
+      echo "  REFUSED $name: $dest is a real folder, not a link. Left as it is."
+      echo "          Rerun with --force to move it to a backup and install."
+      refused+=("$name")
+      continue
+    fi
+    # Moved, never deleted: the folder may hold someone's own edits.
+    backup="$dest.bak-$(date +%Y%m%d-%H%M%S)"
+    mv "$dest" "$backup"
+    echo "  backup $name -> $backup"
+  fi
   if [ "$MODE" = link ]; then ln -s "${dir%/}" "$dest"
   else cp -r "${dir%/}" "$dest"; fi
   # ln -s succeeds even when the target does not exist, so verify rather than trust.
@@ -41,4 +59,9 @@ for dir in "$REPO"/skills/*/; do
 done
 
 echo
+if [ "${#refused[@]}" -gt 0 ]; then
+  echo "Not installed: ${refused[*]}. A real folder with that name is in $TARGET."
+  echo "Rerun with --force to move it aside (to <name>.bak-<timestamp>) and install."
+  exit 1
+fi
 echo "Done. Restart Claude Code; skills load at startup."
