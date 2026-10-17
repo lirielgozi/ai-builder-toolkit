@@ -277,6 +277,18 @@ def png_size(path: Path) -> tuple[int, int]:
     return 0, 0
 
 
+def safe_output(out: Path, out_dir: Path) -> bool:
+    """False when writing out would follow a link (for example one planted in a
+    cloned repo's image folder) or land outside out_dir."""
+    if out.is_symlink():
+        return False
+    try:
+        out.resolve().relative_to(out_dir.resolve())
+    except (OSError, ValueError, RuntimeError):
+        return False
+    return True
+
+
 def run(shots: list[dict], base_url: str, out_dir: Path, timeout_ms: int) -> list[Path]:
     from playwright.sync_api import sync_playwright  # main() checked that it is installed
 
@@ -305,6 +317,9 @@ def run(shots: list[dict], base_url: str, out_dir: Path, timeout_ms: int) -> lis
                 out_png = out_dir / f"{shot['name']}.png"
                 page = contexts[key].new_page()
                 try:
+                    if not safe_output(out_png, out_dir):
+                        raise RuntimeError(f"{out_png} is a link or leads outside {out_dir}; "
+                                           "not writing through it")
                     notes = take_shot(page, shot, url, out_png, timeout_ms)
                     w, h = png_size(out_png)
                     print(f"{out_png}  ({w}x{h}, {out_png.stat().st_size // 1024} KB, "

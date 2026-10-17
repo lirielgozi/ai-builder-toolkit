@@ -239,9 +239,10 @@ one, even for a project without a UI):
 python scripts/render_check.py README.md --out <scratch>/render --baseline <scratch>/old-README.md
 ```
 
-Leave out `--baseline` for a new README. The check renders the README like GitHub (pinned
-github-markdown-css, marked and Mermaid from a CDN, so it needs network access), in light and
-dark, without writing anything into the repo or starting a server. It exits non-zero when a
+Leave out `--baseline` for a new README. The check treats the Markdown as untrusted: it renders it in a
+headless browser with network limited to the pinned CDN files (remote images are reported as not
+checked). It renders the README like GitHub (pinned github-markdown-css, marked, DOMPurify and
+Mermaid from a CDN, so it needs network access), in light and dark, without writing anything into the repo or starting a server. It exits non-zero when a
 diagram does not draw or its text would render below 11 px, an image does not load, an
 `#anchor` matches no heading, a relative link points at a missing file, or an alert uses an
 unknown type. Its warnings (`--help` lists them) include the first screen and length: over

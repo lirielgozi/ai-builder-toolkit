@@ -69,6 +69,18 @@ def kebab(stem: str) -> str:
     return name or "image"
 
 
+def safe_output(out: Path, out_dir: Path) -> bool:
+    """False when writing out would follow a link (for example one planted in a
+    cloned repo's image folder) or land outside out_dir."""
+    if out.is_symlink():
+        return False
+    try:
+        out.resolve().relative_to(out_dir.resolve())
+    except (OSError, ValueError, RuntimeError):
+        return False
+    return True
+
+
 def collect_inputs(items: list[str]) -> list[Path]:
     """Expand files and folders (non-recursive) into a sorted list of images."""
     found: list[Path] = []
@@ -134,6 +146,9 @@ def convert_images(paths: list[Path], out_dir: Path, max_width: int = 1600,
                     height = max(1, round(im.height * target / im.width))
                     im = im.resize((target, height), resample)
                 out = out_dir / f"{name}.webp"
+                if not safe_output(out, out_dir):
+                    raise ValueError(f"{out} is a link or leads outside {out_dir}; "
+                                     "not writing through it")
                 # exif/xmp empty: never carry camera or location metadata into the repo.
                 im.save(out, "WEBP", quality=quality, method=6, exif=b"", xmp=b"")
                 result.update(output=str(out), width=im.width, height=im.height,
