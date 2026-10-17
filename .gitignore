@@ -1,0 +1,3 @@
+# Python bytecode, written when the skill's scripts run
+__pycache__/
+*.pyc
