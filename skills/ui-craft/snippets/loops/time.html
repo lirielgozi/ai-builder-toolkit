@@ -1,0 +1,180 @@
+<!--
+title: Clocks and timers
+use: Scheduling, reminders, expiry and history, where the icon names a kind of time.
+avoid: Showing real progress. These loop, they do not measure.
+try: Watch Hourglass flip. The last frame matches the first, so the loop has no seam
+source: reel 2
+size: wide
+order: 5
+-->
+<style>
+.uc-time{container-type:inline-size;width:100%}
+.uc-time__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 8px;margin:0;padding:0;list-style:none}
+@container (min-width:560px){.uc-time__grid{grid-template-columns:repeat(8,1fr)}}
+.uc-time__item{display:grid;justify-items:center;gap:10px;min-width:0;color:var(--ink);font-size:13px;line-height:1.2;text-align:center}
+
+/* Clock: start */
+.uc-time-clock__hand{stroke:var(--accent);transform-origin:24px 24px}
+.uc-time-clock__hour{transform:rotate(120deg)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-time-clock__hand{animation:uc-time-clock-turn 3s linear infinite}
+  .uc-time-clock__hour{animation:uc-time-clock-hour 36s linear infinite}
+}
+@keyframes uc-time-clock-turn{to{transform:rotate(1turn)}}
+@keyframes uc-time-clock-hour{from{transform:rotate(120deg)}to{transform:rotate(480deg)}}
+/* Clock: end */
+
+/* Stopwatch: start */
+.uc-time-stopwatch__hand{stroke:var(--accent);transform-origin:24px 27px}
+.uc-time-stopwatch__crown{transform:none}
+@media (prefers-reduced-motion:no-preference){
+  .uc-time-stopwatch__hand{animation:uc-time-stopwatch-turn 2s var(--ease-in-out) infinite}
+  .uc-time-stopwatch__crown{animation:uc-time-stopwatch-press 2s var(--ease-out) infinite}
+}
+@keyframes uc-time-stopwatch-turn{to{transform:rotate(1turn)}}
+@keyframes uc-time-stopwatch-press{0%,12%,100%{transform:none}4%{transform:translateY(2px)}}
+/* Stopwatch: end */
+
+/* Alarm: start */
+.uc-time-alarm__hand{stroke:var(--accent)}
+.uc-time-alarm__body{transform-origin:24px 40px}
+@media (prefers-reduced-motion:no-preference){
+  .uc-time-alarm__body{animation:uc-time-alarm-shake 1.6s linear infinite}
+}
+@keyframes uc-time-alarm-shake{0%,50%,100%{transform:none}5%,15%,25%,35%{transform:rotate(-5deg)}10%,20%,30%,40%{transform:rotate(5deg)}}
+/* Alarm: end */
+
+/* Pendulum: start */
+.uc-time-pendulum__arm{stroke:var(--accent);transform-origin:24px 8px;transform:rotate(24deg)}
+.uc-time-pendulum__arm circle{fill:var(--accent)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-time-pendulum__arm{animation:uc-time-pendulum-swing .95s var(--ease-in-out) infinite alternate}
+}
+@keyframes uc-time-pendulum-swing{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
+/* Pendulum: end */
+
+/* Cuckoo: start */
+.uc-time-cuckoo__arm{stroke:var(--accent);transform-origin:24px 33px;transform:rotate(16deg)}
+.uc-time-cuckoo__arm circle{fill:var(--accent)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-time-cuckoo__arm{animation:uc-time-cuckoo-swing .75s var(--ease-in-out) infinite alternate}
+}
+@keyframes uc-time-cuckoo-swing{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
+/* Cuckoo: end */
+
+/* Weights: start */
+.uc-time-weights__weight{stroke:var(--accent);stroke-width:3.5;transform-origin:24px 33px}
+.uc-time-weights__right{transform:scaleY(.5)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-time-weights__weight{animation:uc-time-weights-pull 1.1s var(--ease-in-out) infinite alternate}
+  .uc-time-weights__right{animation-direction:alternate-reverse}
+}
+@keyframes uc-time-weights-pull{from{transform:none}to{transform:scaleY(.3)}}
+/* Weights: end */
+
+/* Countdown: start */
+.uc-time-countdown__pie{stroke:var(--accent);stroke-width:13;stroke-linecap:butt;stroke-dasharray:66 100;transform:rotate(-90deg);transform-origin:24px 24px}
+@media (prefers-reduced-motion:no-preference){
+  .uc-time-countdown__pie{animation:uc-time-countdown-fill 3.4s linear infinite}
+}
+@keyframes uc-time-countdown-fill{0%{stroke-dasharray:0 100;stroke-dashoffset:0}60%,72%{stroke-dasharray:100 100;stroke-dashoffset:0}100%{stroke-dasharray:100 100;stroke-dashoffset:-100}}
+/* Countdown: end */
+
+/* Hourglass: start */
+.uc-time-hourglass{transform-origin:center}
+.uc-time-hourglass__sand{fill:var(--accent);stroke:none}
+.uc-time-hourglass__top{clip-path:inset(45% 0 0 0)}
+.uc-time-hourglass__low{clip-path:inset(55% 0 0 0)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-time-hourglass{animation:uc-time-hourglass-flip 2.6s infinite}
+  .uc-time-hourglass__top{animation:uc-time-hourglass-drain 2.6s linear infinite}
+  .uc-time-hourglass__low{animation:uc-time-hourglass-fill 2.6s linear infinite}
+}
+/* The turned glass at the end matches the first frame, so the loop has no seam */
+@keyframes uc-time-hourglass-flip{0%,80%{transform:none;animation-timing-function:var(--ease-in-out)}100%{transform:rotate(180deg)}}
+@keyframes uc-time-hourglass-drain{0%{clip-path:inset(0)}78%,100%{clip-path:inset(100% 0 0 0)}}
+@keyframes uc-time-hourglass-fill{0%{clip-path:inset(100% 0 0 0)}78%,100%{clip-path:inset(0)}}
+/* Hourglass: end */
+</style>
+<div class="uc-time">
+  <ul class="uc-time__grid">
+    <!-- Clock: start -->
+    <li class="uc-time__item">
+      <svg class="uc-time-clock" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="24" cy="24" r="17"/>
+        <path class="uc-time-clock__hand" d="M24 24V13"/>
+        <path class="uc-time-clock__hand uc-time-clock__hour" d="M24 24v-7"/>
+      </svg>
+      Clock
+    </li>
+    <!-- Clock: end -->
+    <!-- Stopwatch: start -->
+    <li class="uc-time__item">
+      <svg class="uc-time-stopwatch" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="24" cy="27" r="15"/>
+        <path class="uc-time-stopwatch__crown" d="M20 5h8M24 5v4"/>
+        <path d="m36 13 2.5 2.5"/>
+        <path class="uc-time-stopwatch__hand" d="M24 27v-9"/>
+      </svg>
+      Stopwatch
+    </li>
+    <!-- Stopwatch: end -->
+    <!-- Alarm: start -->
+    <li class="uc-time__item">
+      <svg class="uc-time-alarm" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g class="uc-time-alarm__body"><circle cx="24" cy="26" r="13.5"/><path d="M8 15.5 15 9M40 15.5 33 9M14.5 36 11 40.5M33.5 36l3.5 4.5"/><path class="uc-time-alarm__hand" d="M24 18.5V26l5 3"/></g>
+      </svg>
+      Alarm
+    </li>
+    <!-- Alarm: end -->
+    <!-- Pendulum: start -->
+    <li class="uc-time__item">
+      <svg class="uc-time-pendulum" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 8h24"/>
+        <g class="uc-time-pendulum__arm"><path d="M24 8v24"/><circle cx="24" cy="35" r="4.5"/></g>
+      </svg>
+      Pendulum
+    </li>
+    <!-- Pendulum: end -->
+    <!-- Cuckoo: start -->
+    <li class="uc-time__item">
+      <svg class="uc-time-cuckoo" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g class="uc-time-cuckoo__arm"><path d="M24 33v7"/><circle cx="24" cy="42" r="2.5"/></g>
+        <path d="M10 22 24 8l14 14M13 19.5V33h22V19.5"/>
+        <circle cx="24" cy="24" r="4.5"/>
+      </svg>
+      Cuckoo
+    </li>
+    <!-- Cuckoo: end -->
+    <!-- Weights: start -->
+    <li class="uc-time__item">
+      <svg class="uc-time-weights" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path class="uc-time-weights__weight" d="M18.5 35v8"/>
+        <path class="uc-time-weights__weight uc-time-weights__right" d="M29.5 35v8"/>
+        <path d="M10 22 24 8l14 14M13 19.5V33h22V19.5"/>
+        <path d="M24 19.5v5.5h4"/>
+      </svg>
+      Weights
+    </li>
+    <!-- Weights: end -->
+    <!-- Countdown: start -->
+    <li class="uc-time__item">
+      <svg class="uc-time-countdown" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="24" cy="24" r="18"/>
+        <circle class="uc-time-countdown__pie" cx="24" cy="24" r="6.5" pathLength="100"/>
+      </svg>
+      Countdown
+    </li>
+    <!-- Countdown: end -->
+    <!-- Hourglass: start -->
+    <li class="uc-time__item">
+      <svg class="uc-time-hourglass" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path class="uc-time-hourglass__sand uc-time-hourglass__top" d="M15 13h18L24 23Z"/>
+        <path class="uc-time-hourglass__sand uc-time-hourglass__low" d="M15 35h18L24 25Z"/>
+        <path d="M10 6h28M10 42h28M13 6v5l11 13L35 11V6M13 42v-5l11-13 11 13v5"/>
+      </svg>
+      Hourglass
+    </li>
+    <!-- Hourglass: end -->
+  </ul>
+</div>

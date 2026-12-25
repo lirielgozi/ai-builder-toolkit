@@ -1,0 +1,45 @@
+<!--
+title: Grain gradient
+rule: Grow a gradient from a pale base through two middle colours of one family to a deep end, bend the light and add a little grain.
+use: One poster, cover or first screen that needs atmosphere and has no photo.
+avoid: Behind long text, on small controls, or where a flat colour already says it.
+try: Switch between Before and After
+source: reel 8
+order: 5
+-->
+<style>
+/* Colours from kelp at low tide: foam, wet frond, deeper frond, the water below. Take yours from your own subject. */
+.uc-grain-gradient{--foam:#f3f4e1;--frond:#c3cb62;--weed:#4f8a57;--deep:#0f3a3b;display:grid;justify-items:center;gap:12px;width:100%;max-width:264px;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-grain-gradient *{box-sizing:border-box}
+/* The light sits off centre above the edge, so every band is a curve. A second soft light keeps the lower half from going flat. */
+.uc-grain-gradient-poster{position:relative;display:grid;align-content:space-between;width:100%;height:162px;padding:14px 16px;overflow:hidden;isolation:isolate;border-radius:14px;background:
+  radial-gradient(64% 40% at -4% 50%,rgb(195 203 98/.55),transparent),
+  radial-gradient(128% 106% at 82% -14% in oklab,var(--foam) 30%,var(--frond) 54%,var(--weed) 75%,var(--deep) 100%)}
+/* Grain hides the banding. It is a small still tile, faint enough that you feel it before you see it. For a very large area save it as a picture, since the filter costs time to draw. */
+.uc-grain-gradient-poster::before{content:"";position:absolute;z-index:-1;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='3 0 0 0 -1 3 0 0 0 -1 3 0 0 0 -1 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:soft-light;opacity:.26}
+/* Gradients cannot transition, so the plain one lies on top and fades. */
+.uc-grain-gradient-poster::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(var(--foam),var(--deep));opacity:0;transition:opacity var(--slow) var(--ease-out)}
+.uc-grain-gradient:has([value=before]:checked) .uc-grain-gradient-poster::after{opacity:1}
+/* Dark words on the pale end, light words on the deep end, nothing across the middle. */
+.uc-grain-gradient-poster b{color:#0c2c2d;font-size:31px;line-height:1;letter-spacing:-.035em}
+.uc-grain-gradient-poster span{color:#fff;font-weight:600;font-size:15px}
+/* Before and after switch, the same in every craft file. A second copy on one page needs its own radio name. */
+.uc-grain-gradient-note{display:grid;margin:0;font:13px/1.4 ui-monospace,monospace;color:var(--muted);text-align:center}
+.uc-grain-gradient-note span{grid-area:1/1;transition:opacity var(--base),visibility var(--base)}
+.uc-grain-gradient-note span:first-child,.uc-grain-gradient:has([value=before]:checked) .uc-grain-gradient-note span:last-child{opacity:0;visibility:hidden}
+.uc-grain-gradient:has([value=before]:checked) .uc-grain-gradient-note span:first-child{opacity:1;visibility:visible}
+.uc-grain-gradient-switch{display:flex;padding:2px;border-radius:99px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.uc-grain-gradient-switch label{position:relative;display:grid;place-items:center;min-width:84px;height:44px;border-radius:99px;font-weight:600;color:var(--muted);transition:background-color var(--base),color var(--base)}
+.uc-grain-gradient-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.uc-grain-gradient-switch label:has(:checked){background:var(--solid);color:var(--on-solid)}
+.uc-grain-gradient-switch label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.uc-grain-gradient *,.uc-grain-gradient *::before,.uc-grain-gradient *::after{transition-duration:0s!important}}
+</style>
+<div class="uc-grain-gradient">
+  <div class="uc-grain-gradient-poster"><b>Kelp walk</b><span>Low water at 06:12, bring boots</span></div>
+  <p class="uc-grain-gradient-note"><span>two stops, straight down</span><span>four colours, curved, grain</span></p>
+  <div class="uc-grain-gradient-switch" role="radiogroup" aria-label="Version">
+    <label><input type="radio" name="uc-grain-gradient" value="before">Before</label>
+    <label><input type="radio" name="uc-grain-gradient" value="after" checked>After</label>
+  </div>
+</div>

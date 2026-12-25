@@ -1,0 +1,38 @@
+<!--
+title: Hanging quote mark
+rule: Hang the opening quote mark outside the text, so every line starts on the same edge.
+use: Pull quotes, large headlines that open with a quote mark, and bullet lists.
+avoid: Body text, and layouts with no margin to hang into.
+try: Switch between Before and After and follow the line
+source: reel 3
+order: 12
+-->
+<style>
+.uc-hanging-quote{display:grid;justify-items:center;gap:12px;width:100%;max-width:264px;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-hanging-quote *{box-sizing:border-box}
+.uc-hanging-quote-quote{position:relative;width:100%;margin:0;padding:10px 0 10px 28px;font:600 25px/1.22 Georgia,serif;letter-spacing:-.01em}
+.uc-hanging-quote-quote::before{content:"";position:absolute;inset:0 auto 0 26px;border-left:1.5px dashed var(--good);transition:border-color var(--slow)}
+.uc-hanging-quote:has([value=before]:checked) .uc-hanging-quote-quote::before{border-color:var(--bad)}
+/* Minus the width of the mark. It depends on the font, so measure yours. Text indent is layout, on one short paragraph. */
+.uc-hanging-quote-quote p{margin:0;text-indent:-.5em;transition:text-indent var(--slow) var(--ease-out)}
+.uc-hanging-quote:has([value=before]:checked) p{text-indent:0}
+/* Before and after switch, the same in every craft file. A second copy on one page needs its own radio name. */
+.uc-hanging-quote-note{display:grid;margin:0;font:13px/1.4 ui-monospace,monospace;color:var(--muted);text-align:center}
+.uc-hanging-quote-note span{grid-area:1/1;transition:opacity var(--base),visibility var(--base)}
+.uc-hanging-quote-note span:first-child,.uc-hanging-quote:has([value=before]:checked) .uc-hanging-quote-note span:last-child{opacity:0;visibility:hidden}
+.uc-hanging-quote:has([value=before]:checked) .uc-hanging-quote-note span:first-child{opacity:1;visibility:visible}
+.uc-hanging-quote-switch{display:flex;padding:2px;border-radius:99px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.uc-hanging-quote-switch label{position:relative;display:grid;place-items:center;min-width:84px;height:44px;border-radius:99px;font-weight:600;color:var(--muted);transition:background-color var(--base),color var(--base)}
+.uc-hanging-quote-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.uc-hanging-quote-switch label:has(:checked){background:var(--solid);color:var(--on-solid)}
+.uc-hanging-quote-switch label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.uc-hanging-quote *,.uc-hanging-quote *::before,.uc-hanging-quote *::after{transition-duration:0s!important}}
+</style>
+<div class="uc-hanging-quote">
+  <blockquote class="uc-hanging-quote-quote"><p>&ldquo;Measure twice, cut once, then sweep the floor.&rdquo;</p></blockquote>
+  <p class="uc-hanging-quote-note"><span>text-indent: 0</span><span>text-indent: -.5em</span></p>
+  <div class="uc-hanging-quote-switch" role="radiogroup" aria-label="Version">
+    <label><input type="radio" name="uc-hanging-quote" value="before">Before</label>
+    <label><input type="radio" name="uc-hanging-quote" value="after" checked>After</label>
+  </div>
+</div>

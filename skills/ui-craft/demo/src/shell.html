@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Interface parts</title>
+<meta name="claude:search" content="A working catalogue of small interface animations and design details: buttons, controls, cards, feedback, entrances, page effects, looping icons and craft rules. Try each part live, read when to use it and when not to, filter by word, slow the motion down, switch between light and dark, and copy the exact CSS, HTML and JavaScript with the design tokens it needs. The first screen has a spring test panel that turns stiffness and damping into a CSS easing.">
+<meta name="description" content="Small interface animations and design details to try live, with the CSS, HTML and JavaScript to copy.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=Spline+Sans+Mono:wght@400..600&display=swap">
+<style>
+{{TOKENS}}
+</style>
+<style>
+{{SHELL_CSS}}
+</style>
+{{PART_CSS}}
+</head>
+<body class="sh-body">
+<a class="sh-skip" href="#parts">Skip to the parts</a>
+<header class="sh-hero">
+  <div class="sh-hero__text">
+    <h1 class="sh-hero__title">Interface parts</h1>
+    <p class="sh-hero__lead">{{COUNT}} working pieces of interface motion and detail. Try one, read when it fits, and copy the exact code that runs it.</p>
+  </div>
+  <div class="sh-rig">
+    <svg class="sh-cable" viewBox="0 0 200 200" aria-hidden="true"><path d="M150-10C150 70 100 60 100 206"/><path d="M150-10C150 70 100 60 100 206"/></svg>
+    <section class="sh-panel" aria-label="Spring test panel">
+      <i class="sh-screw"></i><i class="sh-screw"></i><i class="sh-screw"></i><i class="sh-screw"></i>
+      <div class="sh-window">
+        <svg class="sh-scope" viewBox="0 0 620 270" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="sh-g-weight"><stop offset="0" stop-color="#13278f"/><stop offset=".3" stop-color="#5673f5"/><stop offset=".62" stop-color="#1f3fd6"/><stop offset="1" stop-color="#0f1f73"/></linearGradient>
+            <linearGradient id="sh-g-cap" x2="0" y2="1"><stop offset="0" stop-color="#8ea3ff"/><stop offset="1" stop-color="#4b69f2"/></linearGradient>
+            <linearGradient id="sh-g-coil"><stop offset="0" stop-color="#8a5a66"/><stop offset=".35" stop-color="#fff"/><stop offset="1" stop-color="#a87582"/></linearGradient>
+            <radialGradient id="sh-g-shade"><stop offset=".35" stop-color="#140006" stop-opacity=".6"/><stop offset="1" stop-color="#140006" stop-opacity="0"/></radialGradient>
+            <linearGradient id="sh-g-roll"><stop offset="0" stop-color="#4a1220" stop-opacity=".42"/><stop offset=".4" stop-color="#4a1220" stop-opacity=".12"/><stop offset="1" stop-color="#4a1220" stop-opacity="0"/></linearGradient>
+            <linearGradient id="sh-g-well" x2="0" y2="1"><stop offset="0" stop-color="#2c0a13"/><stop offset="1" stop-color="#5b1a2a"/></linearGradient>
+            <pattern id="sh-p-grid" width="80" height="270" patternUnits="userSpaceOnUse">
+              <path d="M0 0V270M20 24V246M40 24V246M60 24V246M0 39H80M0 75H80M0 111H80M0 183H80M0 219H80" class="sh-scope__grid"/>
+              <path d="M0 147H80" class="sh-scope__rest"/>
+              <path d="M0 24H80M0 246H80" class="sh-scope__margin"/>
+              <g class="sh-scope__hole"><circle cx="10" cy="12" r="4.5"/><circle cx="30" cy="12" r="4.5"/><circle cx="50" cy="12" r="4.5"/><circle cx="70" cy="12" r="4.5"/><circle cx="10" cy="258" r="4.5"/><circle cx="30" cy="258" r="4.5"/><circle cx="50" cy="258" r="4.5"/><circle cx="70" cy="258" r="4.5"/></g>
+            </pattern>
+          </defs>
+          <rect width="430" height="270" class="sh-scope__paper"/>
+          <g data-rig="paper"><rect x="-100" width="640" height="270" fill="url(#sh-p-grid)"/></g>
+          <path data-rig="trace" class="sh-scope__trace"/>
+          <rect width="60" height="270" fill="url(#sh-g-roll)"/>
+          <rect x="430" width="190" height="270" fill="url(#sh-g-well)"/>
+          <path d="M430 0V270" class="sh-scope__edge"/>
+          <path d="M525 0V270" class="sh-scope__rod"/>
+          <ellipse data-rig="shade" cx="533" cy="0" rx="62" ry="50" class="sh-scope__shade"/>
+          <path data-rig="back" class="sh-scope__back"/>
+          <path data-rig="front" class="sh-scope__front"/>
+          <rect x="497" y="-6" width="56" height="20" rx="4" class="sh-scope__mount"/>
+          <g data-rig="weight" class="sh-scope__weight">
+            <path d="M398 34 488 30V38Z" class="sh-scope__arm"/>
+            <rect x="484" y="24" width="14" height="20" rx="3" class="sh-scope__mount"/>
+            <path d="M490 8V60a35 10 0 0 0 70 0V8Z" fill="url(#sh-g-weight)"/>
+            <ellipse cx="525" cy="8" rx="35" ry="10" fill="url(#sh-g-cap)"/>
+            <ellipse cx="525" cy="8" rx="9" ry="3" fill="#13278f"/>
+            <circle cx="398" cy="34" r="4" class="sh-scope__nib"/>
+            <rect x="470" y="-24" width="110" height="120" fill="transparent"/>
+          </g>
+        </svg>
+      </div>
+      <div class="sh-print">
+        <p class="sh-print__read" aria-live="off"><b data-rig="time">0.80 s</b> to settle, <b data-rig="over">12%</b> past rest</p>
+        <button class="sh-key sh-key--small" type="button" data-rig="copy"><span class="sh-key__cap">Copy as CSS</span></button>
+      </div>
+      <div class="sh-deck">
+        <div class="sh-knob" data-knob="k">
+          <svg class="sh-knob__scale" viewBox="0 0 120 120" aria-hidden="true"></svg>
+          <span class="sh-knob__body"><span class="sh-knob__cap"></span></span>
+          <input type="range" min="0" max="100" value="50" aria-label="Stiffness">
+          <span class="sh-knob__name" aria-hidden="true">Stiffness</span>
+        </div>
+        <div class="sh-knob" data-knob="c">
+          <svg class="sh-knob__scale" viewBox="0 0 120 120" aria-hidden="true"></svg>
+          <span class="sh-knob__body"><span class="sh-knob__cap"></span></span>
+          <input type="range" min="0" max="100" value="33" aria-label="Damping">
+          <span class="sh-knob__name" aria-hidden="true">Damping</span>
+        </div>
+        <label class="sh-flip"><input type="checkbox" role="switch" data-rig="repeat"><span class="sh-flip__slot"><span class="sh-flip__lever"></span></span><span class="sh-flip__name">Repeat</span></label>
+        <button class="sh-key sh-key--big" type="button" data-rig="pull"><span class="sh-key__cap">Pull and<br>let go</span></button>
+      </div>
+      <textarea class="sh-panel__css" data-rig="css" readonly hidden rows="4" aria-label="Spring as CSS"></textarea>
+      <p class="sh-sr" role="status" data-rig="say"></p>
+    </section>
+  </div>
+  <p class="sh-hero__note">The panel runs a small spring. Drag the weight down and let go, or press the key. The two knobs change how it settles.</p>
+</header>
+<div class="sh-bar" data-bar>
+  <nav class="sh-bar__links" aria-label="Sections">{{LINKS}}</nav>
+  <div class="sh-bar__tools">
+    <label class="sh-find"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input type="search" placeholder="Filter parts" aria-label="Filter parts" autocomplete="off" spellcheck="false" data-find></label>
+    <fieldset class="sh-seg" data-speed><legend>CSS motion</legend>
+      <label><input type="radio" name="sh-speed" value="1" checked aria-label="Normal speed, CSS motion only"><span>1x</span></label>
+      <label><input type="radio" name="sh-speed" value="0.25" aria-label="Slow motion, a quarter of the speed, CSS motion only"><span>0.25x</span></label>
+    </fieldset>
+    <fieldset class="sh-seg sh-seg--icons" data-theme-pick><legend class="sh-sr">Theme</legend>
+      <label title="Light"><input type="radio" name="sh-theme" value="light" aria-label="Light theme" checked><span>Light</span></label>
+      <label title="Dark"><input type="radio" name="sh-theme" value="dark" aria-label="Dark theme"><span>Dark</span></label>
+      <label title="Follow your system"><input type="radio" name="sh-theme" value="system" aria-label="Auto theme, follows your system"><span>Auto</span></label>
+    </fieldset>
+  </div>
+</div>
+<main id="parts" class="sh-main" tabindex="-1">
+<p class="sh-found" role="status" data-found hidden></p>
+<div class="sh-none" data-none hidden><p>No part matches that word.</p><button type="button" class="sh-plain" data-clear>Clear the filter</button></div>
+{{BANDS}}
+</main>
+<footer class="sh-sources" id="sources" data-band aria-labelledby="sh-h-sources">
+  <h2 class="sh-band__title" id="sh-h-sources">Sources</h2>
+  <div>
+    <p>These public reels showed the techniques. The code and drawings here were made for this page.</p>
+    <ol class="sh-sources__list">
+      <li><a href="https://www.facebook.com/reel/1606757094808793" target="_blank" rel="noopener">David Mraz</a><span>20 animation principles as live tiles</span></li>
+      <li><a href="https://www.facebook.com/reel/3480126862197702" target="_blank" rel="noopener">DucTuyen Design</a><span>56 looping animations, light and dark</span></li>
+      <li><a href="https://www.facebook.com/reel/4455632431417608" target="_blank" rel="noopener">Nathan Cole</a><span>17 polish fixes for a website</span></li>
+      <li><a href="https://www.facebook.com/reel/1115590641265228" target="_blank" rel="noopener">Charles Liu</a><span>10 CSS design rules</span></li>
+      <li><a href="https://www.facebook.com/reel/28231143453248417" target="_blank" rel="noopener">Ania Kubow</a><span>One button, four shadows and a press</span></li>
+      <li><a href="https://www.facebook.com/reel/2286968352177796" target="_blank" rel="noopener">Braxton Bruzzy</a><span>10 component transitions</span></li>
+      <li><a href="https://www.facebook.com/reel/2391411825139165" target="_blank" rel="noopener">David Mraz</a><span>A bento grid that rearranges at each width</span></li>
+      <li><a href="https://www.facebook.com/reel/2260751424834691" target="_blank" rel="noopener">Charles Liu</a><span>4 brand gradients grown from a pale base</span></li>
+      <li><a href="https://www.facebook.com/reel/2159540624770411" target="_blank" rel="noopener">Charles Liu</a><span>20 principles of UX and animation</span></li>
+    </ol>
+  </div>
+</footer>
+<div class="sh-fold" id="sh-fold" role="region" aria-label="Code" hidden>
+  <div class="sh-fold__top">
+    <div class="sh-tabs" role="tablist" aria-label="Source"></div>
+    <div class="sh-fold__acts">
+      <button type="button" class="sh-plain" data-copy="one">Copy CSS</button>
+      <button type="button" class="sh-plain" data-copy="all">Copy all with tokens</button>
+      <button type="button" class="sh-plain sh-plain--x" data-close aria-label="Close code"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+  </div>
+  <p class="sh-fold__msg" role="status"></p>
+  <pre class="sh-fold__code" id="sh-code-view" role="tabpanel" tabindex="0"><code></code></pre>
+</div>
+<script type="application/json" id="sh-data">{{DATA}}</script>
+{{PART_JS}}
+<script>
+{{SHELL_JS}}
+</script>
+</body>
+</html>

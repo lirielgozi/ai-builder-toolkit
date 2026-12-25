@@ -1,0 +1,48 @@
+<!--
+title: Matched icon weight
+rule: Set the icon stroke to the thickness of the letter stems beside it.
+use: Any line icon next to text, in buttons, navigation and headings.
+avoid: Filled icons, and icons that stand alone far from text.
+try: Switch between Before and After
+source: reel 4
+order: 5
+-->
+<style>
+.uc-icon-weight{display:grid;justify-items:center;gap:12px;width:100%;max-width:264px;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-icon-weight *{box-sizing:border-box}
+.uc-icon-weight-demo{display:grid;gap:18px;justify-items:center;align-content:center;height:136px}
+.uc-icon-weight-demo p{display:flex;align-items:center;gap:.32em;margin:0;font-size:42px;font-weight:700;line-height:1;letter-spacing:-.02em}
+/* The icon is sized in em and drawn on a 24 unit grid, so one stroke value fits every text size. */
+.uc-icon-weight-demo svg{width:1.05em;height:1.05em;fill:none;stroke:currentColor;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round;transition:stroke-width var(--slow) var(--ease-out)}
+.uc-icon-weight-demo .uc-icon-weight-small{gap:16px;font-size:15px;letter-spacing:0}
+.uc-icon-weight-small span{display:flex;align-items:center;gap:6px}
+.uc-icon-weight-small svg{stroke-width:2.5}
+.uc-icon-weight:has([value=before]:checked) svg{stroke-width:1}
+/* Before and after switch, the same in every craft file. A second copy on one page needs its own radio name. */
+.uc-icon-weight-note{display:grid;margin:0;font:13px/1.4 ui-monospace,monospace;color:var(--muted);text-align:center}
+.uc-icon-weight-note span{grid-area:1/1;transition:opacity var(--base),visibility var(--base)}
+.uc-icon-weight-note span:first-child,.uc-icon-weight:has([value=before]:checked) .uc-icon-weight-note span:last-child{opacity:0;visibility:hidden}
+.uc-icon-weight:has([value=before]:checked) .uc-icon-weight-note span:first-child{opacity:1;visibility:visible}
+.uc-icon-weight-switch{display:flex;padding:2px;border-radius:99px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.uc-icon-weight-switch label{position:relative;display:grid;place-items:center;min-width:84px;height:44px;border-radius:99px;font-weight:600;color:var(--muted);transition:background-color var(--base),color var(--base)}
+.uc-icon-weight-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.uc-icon-weight-switch label:has(:checked){background:var(--solid);color:var(--on-solid)}
+.uc-icon-weight-switch label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.uc-icon-weight *,.uc-icon-weight *::before,.uc-icon-weight *::after{transition-duration:0s!important}}
+</style>
+<div class="uc-icon-weight">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="uc-icon-weight-box" viewBox="0 0 24 24"><path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4"/></symbol>
+    <symbol id="uc-icon-weight-pin" viewBox="0 0 24 24"><path d="M12 21c4.5-4.7 7-8.2 7-11.5a7 7 0 0 0-14 0C5 12.8 7.5 16.3 12 21zM12 9.5v.1"/></symbol>
+    <symbol id="uc-icon-weight-bell" viewBox="0 0 24 24"><path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10.5 21.5h3"/></symbol>
+  </svg>
+  <div class="uc-icon-weight-demo">
+    <p><svg aria-hidden="true"><use href="#uc-icon-weight-box"/></svg>Archive</p>
+    <p class="uc-icon-weight-small"><span><svg aria-hidden="true"><use href="#uc-icon-weight-pin"/></svg>Places</span><span><svg aria-hidden="true"><use href="#uc-icon-weight-bell"/></svg>Alerts</span></p>
+  </div>
+  <p class="uc-icon-weight-note"><span>stroke-width: 1</span><span>stroke matches the stems</span></p>
+  <div class="uc-icon-weight-switch" role="radiogroup" aria-label="Version">
+    <label><input type="radio" name="uc-icon-weight" value="before">Before</label>
+    <label><input type="radio" name="uc-icon-weight" value="after" checked>After</label>
+  </div>
+</div>

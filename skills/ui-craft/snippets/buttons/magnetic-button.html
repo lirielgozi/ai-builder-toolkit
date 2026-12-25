@@ -1,0 +1,69 @@
+<!--
+title: Magnetic button
+use: A single call to action with space around it, on a page that is meant to be explored
+avoid: Forms, dense screens, more than one per view
+try: Move the pointer near it, then away
+source: reel 6
+-->
+<style>
+/* The root is the field. It is larger than the button so the pull starts before contact. */
+.uc-magnetic-button{display:grid;place-items:center;width:264px;max-width:100%;height:184px}
+.uc-magnetic-button button{
+  --x:0px;--y:0px;
+  position:relative;display:flex;align-items:center;gap:14px;height:60px;padding:0 8px 0 26px;border:0;border-radius:30px;background:none;
+  color:var(--on-solid);font:inherit;font-size:17px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transform:translate(var(--x),var(--y));
+}
+.uc-magnetic-button button::before,.uc-magnetic-button button::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1}
+.uc-magnetic-button button{isolation:isolate}
+.uc-magnetic-button button::after{background:var(--solid);transition:scale var(--base) var(--spring)}
+/* The shadow lags the other way, which reads as height above the page. */
+.uc-magnetic-button button::before{z-index:-2;inset:10px 12px -8px;background:var(--shadow);filter:blur(12px);transform:translate(calc(var(--x)*-.9),calc(var(--y)*-.7))}
+.uc-magnetic-button button:active::after{scale:.965;transition-duration:60ms}
+.uc-magnetic-button button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+/* Label and arrow travel further than the pill, each by its own amount. That is the depth. */
+.uc-magnetic-button .label{transform:translate(calc(var(--x)*.28),calc(var(--y)*.28))}
+.uc-magnetic-button .disc{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--field);color:var(--ink);transform:translate(calc(var(--x)*.16),calc(var(--y)*.16))}
+.uc-magnetic-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<div class="uc-magnetic-button">
+  <button type="button">
+    <span class="label">Book a visit</span>
+    <span class="disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18L18 6M8.5 6H18v9.5"/></svg></span>
+  </button>
+</div>
+<script>
+(() => {
+  const PULL = .3, MAX = 22;       // share of the pointer distance, and the longest reach in px
+  const K = 190, C = 13;           // stiffness and damping. Low damping gives the overshoot on the way home
+  const STEP = 1 / 240;
+  const fine = matchMedia('(hover:hover) and (pointer:fine)'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+  document.querySelectorAll('.uc-magnetic-button').forEach(root => {
+    const btn = root.querySelector('button');
+    let x = 0, y = 0, vx = 0, vy = 0, tx = 0, ty = 0, raf = 0, last = 0;
+    const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    function tick(now) {
+      const n = Math.max(1, Math.round(Math.min((now - last) / 1000, .05) / STEP));
+      last = now;
+      for (let i = 0; i < n; i++) {
+        vx += (K * (tx - x) - C * vx) * STEP; x += vx * STEP;
+        vy += (K * (ty - y) - C * vy) * STEP; y += vy * STEP;
+      }
+      const rest = Math.hypot(tx - x, ty - y) < .05 && Math.hypot(vx, vy) < 1;
+      if (rest || root.closest('[data-paused]')) { x = tx; y = ty; vx = vy = 0; }
+      btn.style.setProperty('--x', x.toFixed(2) + 'px');
+      btn.style.setProperty('--y', y.toFixed(2) + 'px');
+      raf = vx || vy ? requestAnimationFrame(tick) : 0;
+    }
+    root.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch' || !fine.matches || calm.matches) return;
+      const r = root.getBoundingClientRect(); // measured on the still field, never on the moving button
+      const dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
+      const d = Math.hypot(dx, dy) || 1, pull = MAX * Math.tanh(d * PULL / MAX); // soft limit, no hard stop
+      tx = dx / d * pull; ty = dy / d * pull;
+      wake();
+    });
+    root.addEventListener('pointerleave', () => { tx = ty = 0; wake(); });
+  });
+})();
+</script>

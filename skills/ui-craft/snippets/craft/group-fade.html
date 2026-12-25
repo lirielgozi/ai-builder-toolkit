@@ -1,0 +1,44 @@
+<!--
+title: Group fade
+rule: Fade overlapping items by setting opacity on their parent, so they dim as one picture.
+use: Avatar stacks, card piles and any layered object that is disabled or away.
+avoid: Items that do not touch. There the result is the same either way.
+try: Switch between Before and After and look at the overlaps
+source: reel 3
+order: 13
+-->
+<style>
+.uc-group-fade{display:grid;justify-items:center;gap:12px;width:100%;max-width:264px;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-group-fade *{box-sizing:border-box}
+.uc-group-fade-demo{display:grid;gap:10px;justify-items:center;align-content:center;height:140px;color:var(--muted)}
+.uc-group-fade-stack{display:flex;opacity:.5;transition:opacity var(--slow) var(--ease-out)}
+/* Drawn portraits with fixed colours. The parent carries the one opacity. */
+.uc-group-fade-stack i{width:92px;height:92px;border-radius:50%;box-shadow:0 0 0 4px var(--surface);background:radial-gradient(circle at 50% 42%,var(--skin) 0 21%,transparent 22%),radial-gradient(ellipse 40% 36% at 50% 100%,var(--shirt) 98%,transparent),var(--back);transition:opacity var(--slow) var(--ease-out)}
+.uc-group-fade-stack i+i{margin-left:-34px}
+.uc-group-fade:has([value=before]:checked) .uc-group-fade-stack{opacity:1}
+.uc-group-fade:has([value=before]:checked) .uc-group-fade-stack i{opacity:.5}
+/* Before and after switch, the same in every craft file. A second copy on one page needs its own radio name. */
+.uc-group-fade-note{display:grid;margin:0;font:13px/1.4 ui-monospace,monospace;color:var(--muted);text-align:center}
+.uc-group-fade-note span{grid-area:1/1;transition:opacity var(--base),visibility var(--base)}
+.uc-group-fade-note span:first-child,.uc-group-fade:has([value=before]:checked) .uc-group-fade-note span:last-child{opacity:0;visibility:hidden}
+.uc-group-fade:has([value=before]:checked) .uc-group-fade-note span:first-child{opacity:1;visibility:visible}
+.uc-group-fade-switch{display:flex;padding:2px;border-radius:99px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.uc-group-fade-switch label{position:relative;display:grid;place-items:center;min-width:84px;height:44px;border-radius:99px;font-weight:600;color:var(--muted);transition:background-color var(--base),color var(--base)}
+.uc-group-fade-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.uc-group-fade-switch label:has(:checked){background:var(--solid);color:var(--on-solid)}
+.uc-group-fade-switch label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.uc-group-fade *,.uc-group-fade *::before,.uc-group-fade *::after{transition-duration:0s!important}}
+</style>
+<div class="uc-group-fade">
+  <div class="uc-group-fade-demo">
+    <div class="uc-group-fade-stack" role="img" aria-label="Three people, away">
+      <i style="--back:#1f3fd6;--skin:#f0c3a0;--shirt:#ffd84d"></i><i style="--back:#d8412f;--skin:#8a5a3c;--shirt:#ffb9c6"></i><i style="--back:#1d7a4c;--skin:#dba37c;--shirt:#38101a"></i>
+    </div>
+    <span>Night shift, back at 07:00</span>
+  </div>
+  <p class="uc-group-fade-note"><span>opacity on each child</span><span>opacity on the parent</span></p>
+  <div class="uc-group-fade-switch" role="radiogroup" aria-label="Version">
+    <label><input type="radio" name="uc-group-fade" value="before">Before</label>
+    <label><input type="radio" name="uc-group-fade" value="after" checked>After</label>
+  </div>
+</div>

@@ -1,0 +1,45 @@
+<!--
+title: Lit button
+use: The one main action on a page, when it should feel like a real object
+avoid: Rows of equal buttons, toolbars, flat brands
+try: Press and hold it, then let go
+source: reel 5
+-->
+<style>
+.uc-lit-button{
+  display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 20px 1px 22px;border:0;border-radius:11px;
+  font:inherit;font-size:16px;font-weight:650;letter-spacing:-.005em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  color:var(--on-accent);
+  /* The gradient is only white on top of a flat colour, so the colour itself can still transition. */
+  background:linear-gradient(rgb(255 255 255/.15),rgb(255 255 255/0)) var(--accent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255/.42),   /* 1 light catches the top edge */
+    inset 0 -2px 0 rgb(0 0 0/.24),        /* 2 the bottom edge turns away from it */
+    0 1px 2px rgb(0 0 0/.4),              /* 3 tight contact with the page */
+    0 10px 22px -8px color-mix(in oklab,var(--accent) 75%,transparent); /* 4 glow in its own colour */
+  /* Release is slower than the press, like a key coming back up. */
+  transition:box-shadow var(--base) var(--ease-out),translate var(--base) var(--spring),background-color var(--base);
+}
+.uc-lit-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;transition:translate var(--base) var(--ease-out)}
+@media (hover:hover){
+  .uc-lit-button:hover{
+    translate:0 -1px;background-color:color-mix(in oklab,var(--accent),#fff 6%);
+    box-shadow:inset 0 1px 0 rgb(255 255 255/.55),inset 0 -2px 0 rgb(0 0 0/.24),0 2px 3px rgb(0 0 0/.32),0 16px 28px -8px color-mix(in oklab,var(--accent) 85%,transparent);
+  }
+  .uc-lit-button:hover svg{translate:3px 0}
+}
+.uc-lit-button:active{
+  translate:0 1.5px;background-color:color-mix(in oklab,var(--accent),#000 9%);
+  /* The same four layers, reversed: shade falls in from the top lip, and the glow and contact shadow go out. */
+  box-shadow:inset 0 3px 6px rgb(0 0 0/.42),inset 0 -1px 0 rgb(255 255 255/.16),0 0 0 rgb(0 0 0/0),0 1px 3px -2px transparent;
+  transition-duration:40ms;
+}
+.uc-lit-button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){
+  .uc-lit-button,.uc-lit-button svg{translate:none!important}
+}
+</style>
+<button class="uc-lit-button" type="button">
+  Start free trial
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+</button>

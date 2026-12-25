@@ -1,0 +1,79 @@
+<!--
+title: Masked carousel
+use: A row of cards wider than the page, on any background, including photos and gradients.
+avoid: Content everyone must see. Half the visitors never scroll sideways.
+try: Swipe, scroll sideways or use the arrows
+source: reel 4
+size: wide
+-->
+<style>
+/* Registered lengths can transition, so each fade grows and shrinks instead of blinking. */
+@property --uc-masked-carousel-l{syntax:"<length>";inherits:false;initial-value:0px}
+@property --uc-masked-carousel-r{syntax:"<length>";inherits:false;initial-value:0px}
+/* The containment stops a long row from stretching the grid or flex cell around it. */
+.uc-masked-carousel{width:100%;contain:inline-size;color:var(--ink);font-size:14px}
+.uc-masked-carousel *{box-sizing:border-box}
+.uc-masked-carousel-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.uc-masked-carousel-head b{flex:1;font-size:18px;line-height:1.2}
+.uc-masked-carousel-head button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:inherit;cursor:pointer;transition:scale var(--fast),background-color var(--fast)}
+.uc-masked-carousel-head button:hover{background:var(--sunk)}
+.uc-masked-carousel-head button:active{scale:.92}
+.uc-masked-carousel-head button[aria-disabled=true]{cursor:default;scale:1}
+.uc-masked-carousel-head svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.uc-masked-carousel-head [aria-disabled=true] svg{opacity:.35}
+.uc-masked-carousel :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* The mask would hide a ring outside the row, so it sits inside. */
+.uc-masked-carousel .uc-masked-carousel-row:focus-visible{outline-offset:-2px}
+/* The mask is on the scroller, not on the cards, so they fade into whatever is behind. */
+.uc-masked-carousel-row{display:flex;gap:12px;margin:0;padding:4px 0;overflow:auto hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:40px;scrollbar-width:none;list-style:none;border-radius:16px;-webkit-mask:linear-gradient(90deg,transparent,#000 var(--uc-masked-carousel-l),#000 calc(100% - var(--uc-masked-carousel-r)),transparent);mask:linear-gradient(90deg,transparent,#000 var(--uc-masked-carousel-l),#000 calc(100% - var(--uc-masked-carousel-r)),transparent);transition:--uc-masked-carousel-l var(--base),--uc-masked-carousel-r var(--base)}
+.uc-masked-carousel-row::-webkit-scrollbar{display:none}
+/* Fade only a side that has more to show. 56px is about a third of a card. */
+.uc-masked-carousel-row[data-before]{--uc-masked-carousel-l:56px}
+.uc-masked-carousel-row[data-after]{--uc-masked-carousel-r:56px}
+.uc-masked-carousel-row li{flex:0 0 136px;scroll-snap-align:start}
+.uc-masked-carousel-row div{height:112px;margin-bottom:8px;border-radius:12px;background:var(--art)}
+.uc-masked-carousel-row strong,.uc-masked-carousel-row small{display:block;line-height:1.35}
+.uc-masked-carousel-row small{font-size:13px;color:var(--muted)}
+</style>
+<div class="uc-masked-carousel">
+  <div class="uc-masked-carousel-head"><b>Sounds for working</b>
+    <button type="button" aria-label="Previous"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+    <button type="button" aria-label="Next"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+  </div>
+  <ul class="uc-masked-carousel-row" tabindex="0" aria-label="Sounds for working">
+    <li><div style="--art:radial-gradient(circle at 70% 32%,#ffe08a 0 17%,transparent 18%),linear-gradient(#ff8a5c 58%,#a62b46 58%)"></div><strong>Late sun</strong><small>42 minutes</small></li>
+    <li><div style="--art:repeating-radial-gradient(circle at 20% 110%,#12466b 0 9px,#1c6f9c 9px 18px)"></div><strong>Slow tide</strong><small>1 hour</small></li>
+    <li><div style="--art:repeating-linear-gradient(115deg,#d9e6d0 0 3px,#40684a 3px 15px)"></div><strong>Rain on tin</strong><small>55 minutes</small></li>
+    <li><div style="--art:radial-gradient(circle,#2a1116 0 9%,#f7b500 10% 26%,#2a1116 27% 29%,transparent 30%),repeating-radial-gradient(circle,#3a1a21 0 3px,#4c242d 3px 5px)"></div><strong>Side B</strong><small>38 minutes</small></li>
+    <li><div style="--art:conic-gradient(from 45deg,#f4c9d3 25%,#c33b5b 0 50%,#f4c9d3 0 75%,#c33b5b 0) 0 0/38px 38px"></div><strong>Cafe corner</strong><small>1 h 20 min</small></li>
+    <li><div style="--art:radial-gradient(1.5px 1.5px at 20% 30%,#fff 98%,transparent),radial-gradient(2px 2px at 65% 20%,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 85% 55%,#fff 98%,transparent),linear-gradient(#141a3c 60%,#4b3f8f)"></div><strong>Night train</strong><small>2 hours</small></li>
+    <li><div style="--art:linear-gradient(90deg,transparent 48%,#fff6 48% 52%,transparent 52%),repeating-linear-gradient(#e8a13a 0 12px,#d98a1e 12px 24px)"></div><strong>Woodshop</strong><small>47 minutes</small></li>
+  </ul>
+</div>
+<script>
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll('.uc-masked-carousel').forEach((root) => {
+    const row = root.querySelector('ul'), [prev, next] = root.querySelectorAll('button');
+    let goal = null; // where the last press is heading, so quick presses add up
+    const update = () => {
+      const x = row.scrollLeft, end = row.scrollWidth - row.clientWidth;
+      const before = x > 2, after = x < end - 2;
+      row.toggleAttribute('data-before', before); row.toggleAttribute('data-after', after);
+      // aria-disabled keeps keyboard focus on the button, disabled would drop it.
+      prev.setAttribute('aria-disabled', !before); next.setAttribute('aria-disabled', !after);
+    };
+    const go = (dir) => {
+      const step = row.children[1].offsetLeft - row.children[0].offsetLeft, end = row.scrollWidth - row.clientWidth;
+      const page = Math.max(1, Math.floor((row.clientWidth - 80) / step)) * step; // whole cards only
+      goal = Math.min(end, Math.max(0, (goal ?? row.scrollLeft) + dir * page));
+      row.scrollTo({ left: goal, behavior: calm.matches ? 'auto' : 'smooth' });
+    };
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+    row.addEventListener('scroll', update, { passive: true });
+    for (const type of ['scrollend', 'pointerdown', 'wheel']) row.addEventListener(type, () => { goal = null; }, { passive: true });
+    new ResizeObserver(update).observe(row);
+  });
+})();
+</script>

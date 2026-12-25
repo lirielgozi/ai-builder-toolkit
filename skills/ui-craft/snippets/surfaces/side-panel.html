@@ -1,0 +1,79 @@
+<!--
+title: Side panel
+use: Navigation or filters on small screens
+avoid: Wide screens with room to keep the menu open
+try: Click the menu, then click again before it lands
+source: reels 1, 3
+-->
+<style>
+.uc-side-panel{--p:0;--push:138px;position:relative;width:256px;max-width:100%;height:216px;border-radius:20px;background:var(--solid);color:var(--on-solid);overflow:hidden;box-shadow:0 0 0 1px var(--line),0 10px 24px -12px var(--shadow)}
+/* One number, --p, runs from closed (0) to open (1). The page, the menu, the dimming and the icon all read it. */
+.uc-side-panel nav{position:absolute;inset:60px auto 0 0;width:var(--push);padding:0 8px;box-sizing:border-box;transform:translateX(calc((var(--p) - 1)*44px))} /* slower than the page, so it sits behind */
+.uc-side-panel nav button{display:block;width:100%;height:44px;padding:0 12px;border:0;border-radius:11px;background:none;color:inherit;font:inherit;font-size:15px;font-weight:550;text-align:left;cursor:pointer;opacity:.75;-webkit-tap-highlight-color:transparent}
+.uc-side-panel nav button[aria-current]{background:color-mix(in oklab,var(--on-solid) 15%,transparent);opacity:1}
+.uc-side-panel button:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+.uc-side-panel .page{position:absolute;inset:0 -16px 0 0;padding:0 34px 0 18px;background:var(--surface);color:var(--ink);box-shadow:-10px 0 24px rgb(0 0 0/calc(var(--p)*.3));transform:translateX(calc(var(--p)*var(--push)));border-radius:calc(var(--p)*18px)}
+.uc-side-panel .inner{opacity:calc(1 - var(--p)*.5)}
+.uc-side-panel .title{display:block;margin:0 0 6px;padding-left:40px;font-size:17px;font-weight:650;line-height:60px;letter-spacing:-.01em}
+.uc-side-panel ul{margin:0;padding:0;list-style:none}
+.uc-side-panel li{display:flex;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.uc-side-panel li[hidden]{display:none}
+.uc-side-panel li span+span{color:var(--muted)}
+/* The button stays put above both layers, so a second click always hits it. */
+.uc-side-panel .toggle{position:absolute;left:8px;top:8px;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:none;color:color-mix(in oklab,var(--on-solid) calc(var(--p)*100%),var(--ink));cursor:pointer;-webkit-tap-highlight-color:transparent}
+.uc-side-panel .toggle i{position:absolute;left:12px;top:21px;width:20px;height:2.2px;border-radius:2px;background:currentColor}
+.uc-side-panel .toggle i:nth-child(1){transform:translateY(calc((1 - var(--p))*-6px)) rotate(calc(var(--p)*45deg))}
+.uc-side-panel .toggle i:nth-child(2){transform:scaleX(calc(1 - var(--p)));opacity:calc(1 - var(--p))}
+.uc-side-panel .toggle i:nth-child(3){transform:translateY(calc((1 - var(--p))*6px)) rotate(calc(var(--p)*-45deg))}
+</style>
+<div class="uc-side-panel">
+  <nav aria-label="Order filters" inert>
+    <button type="button" aria-current="page">All orders</button>
+    <button type="button" data-kind="table">Tables</button>
+    <button type="button" data-kind="pickup">Pickup</button>
+  </nav>
+  <div class="page"><div class="inner">
+    <span class="title" role="heading" aria-level="4">All orders</span>
+    <ul><li data-kind="table"><span>Table 4, two mains</span><span>$38</span></li><li data-kind="table"><span>Table 9, breakfast</span><span>$21</span></li><li data-kind="pickup"><span>Pickup, Amir</span><span>$16</span></li></ul>
+  </div></div>
+  <button class="toggle" type="button" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
+</div>
+<script>
+(() => {
+  const K = 270, C = 25, STEP = 1 / 240; // slightly under critical, so it settles with a breath rather than a bounce
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  document.querySelectorAll('.uc-side-panel').forEach(root => {
+    const nav = root.querySelector('nav'), page = root.querySelector('.page'), toggle = root.querySelector('.toggle'), title = root.querySelector('.title');
+    let p = 0, v = 0, to = 0, raf = 0, last = 0;
+    function tick(now) {
+      const n = Math.max(1, Math.round(Math.min((now - last) / 1000, .05) / STEP));
+      last = now;
+      for (let i = 0; i < n; i++) { v += (K * (to - p) - C * v) * STEP; p += v * STEP; }
+      const end = Math.abs(to - p) < .0008 && Math.abs(v) < .01 || calm.matches || root.closest('[data-paused]');
+      if (end) { p = to; v = 0; }
+      root.style.setProperty('--p', p.toFixed(4));
+      raf = end ? 0 : requestAnimationFrame(tick);
+    }
+    function set(open) {
+      to = open ? 1 : 0; // only the target changes. Position and speed carry over, so a reversal has weight
+      toggle.setAttribute('aria-expanded', open);
+      nav.inert = !open;
+      page.inert = open;
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+    }
+    root.addEventListener('click', e => {
+      const link = e.target.closest('nav button');
+      if (link) {
+        nav.querySelector('[aria-current]').removeAttribute('aria-current');
+        link.setAttribute('aria-current', 'page');
+        title.textContent = link.textContent;
+        root.querySelectorAll('li').forEach(li => { li.hidden = !!link.dataset.kind && link.dataset.kind !== li.dataset.kind; });
+        toggle.focus({ preventScroll: true });
+        set(false);
+      } else if (e.target.closest('.toggle')) set(!to);
+      else if (to && !e.target.closest('nav')) set(false); // the dimmed page is one big close button
+    });
+    root.addEventListener('keydown', e => { if (e.key === 'Escape' && to) { toggle.focus({ preventScroll: true }); set(false); } });
+  });
+})();
+</script>

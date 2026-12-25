@@ -1,0 +1,60 @@
+<!--
+title: Copy swap
+use: Copy buttons and other small actions people repeat all day
+avoid: Rare, important moments. They deserve more than an icon swap
+try: Click Copy
+source: reels 1, 4
+-->
+<style>
+.uc-copy-swap{display:flex;align-items:center;width:256px;max-width:100%;box-sizing:border-box;padding:5px 5px 5px 16px;border:1px solid var(--line);border-radius:15px;background:var(--sunk);color:var(--ink)}
+.uc-copy-swap code{flex:1;min-width:0;font:500 15px/1 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.02em;font-variant-numeric:slashed-zero;white-space:nowrap}
+.uc-copy-swap button{
+  display:grid;height:44px;padding:0 13px 0 11px;border:0;border-radius:10px;background:var(--raised);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 1px 2px var(--shadow);
+  font:inherit;font-size:14px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out);
+}
+.uc-copy-swap button:active{scale:.96;transition-duration:50ms}
+.uc-copy-swap button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Both faces share one grid cell, so the button is as wide as the longer one and never jumps. */
+.uc-copy-swap .face{grid-area:1/1;display:flex;align-items:center;gap:7px;transition:opacity 180ms,filter 180ms,scale 180ms var(--ease-out)}
+.uc-copy-swap .copied{color:var(--good)}
+/* Without the blur the eye sees two labels crossing. With it, one label changing. */
+.uc-copy-swap .copied,.uc-copy-swap .is-copied .copy{opacity:0;filter:blur(4px);scale:.9}
+.uc-copy-swap .is-copied .copied{opacity:1;filter:none;scale:1}
+.uc-copy-swap svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.uc-copy-swap [role=status]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){
+  .uc-copy-swap button,.uc-copy-swap .face{scale:1!important;filter:none!important}
+}
+</style>
+<div class="uc-copy-swap">
+  <code>HRB-70KQ-08</code>
+  <button type="button" aria-label="Copy gift code">
+    <span class="face copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a1.5 1.5 0 0 1-1.5-1.5v-8A2 2 0 0 1 5.5 3.5h8A1.5 1.5 0 0 1 15 5v.5"/></svg>Copy</span>
+    <span class="face copied"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>Copied</span>
+  </button>
+  <span role="status"></span>
+</div>
+<script>
+(() => {
+  document.querySelectorAll('.uc-copy-swap').forEach(root => {
+    const btn = root.querySelector('button'), code = root.querySelector('code'), status = root.querySelector('[role=status]');
+    let timer = 0;
+    const select = () => { const s = getSelection(); s.selectAllChildren(code); return s; };
+    async function copy() {
+      try { await navigator.clipboard.writeText(code.textContent); return true; }
+      catch { // no permission or not https, so fall back to a selection
+        const s = select(), ok = document.execCommand('copy');
+        if (ok) s.removeAllRanges();
+        return ok;
+      }
+    }
+    btn.addEventListener('click', async () => {
+      if (!await copy()) { status.textContent = 'Code selected, press Control C'; return; }
+      btn.classList.add('is-copied');
+      status.textContent = 'Copied';
+      clearTimeout(timer); // another click keeps the check on, it does not replay
+      timer = setTimeout(() => { btn.classList.remove('is-copied'); status.textContent = ''; }, 1600);
+    });
+  });
+})();
+</script>

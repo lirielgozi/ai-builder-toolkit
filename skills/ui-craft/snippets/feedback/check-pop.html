@@ -1,0 +1,47 @@
+<!--
+title: Check pop
+use: Finishing one thing that matters, such as a daily habit, a lesson or a delivery stop.
+avoid: Dense tables and settings, where a plain checkbox is quicker to read.
+try: Click the ring
+source: reel 1
+-->
+<style>
+.uc-check-pop{display:grid;place-items:center;color:var(--ink)}
+.uc-check-pop-label{position:relative;display:grid;justify-items:center;gap:20px;padding:12px 24px;border-radius:24px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.uc-check-pop-label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.uc-check-pop-label input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.uc-check-pop-mark{position:relative;display:grid;place-items:center;width:84px;height:84px}
+.uc-check-pop-mark>*{grid-area:1/1}
+.uc-check-pop-ring{width:100%;height:100%;border:4px solid var(--muted);border-radius:50%;opacity:.55;transition:scale var(--base) var(--ease-out),opacity var(--base)}
+.uc-check-pop-label:hover .uc-check-pop-ring{opacity:.9}
+.uc-check-pop-label:active .uc-check-pop-ring{scale:.88}
+/* A transition, not keyframes, so a second click turns it round from wherever it is.
+   The linear() curve is the exaggeration. It peaks at 1.42, dips to .9, then rests. */
+.uc-check-pop-disc{width:100%;height:100%;border-radius:50%;background:var(--good);scale:0;transition:scale 160ms var(--ease-in)}
+.uc-check-pop-wave{width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 6px var(--good);opacity:0}
+.uc-check-pop-mark svg{position:relative;width:50px;height:50px;fill:none;stroke:light-dark(#fff,#150609);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset 0s 160ms,opacity var(--fast)}
+.uc-check-pop :checked+.uc-check-pop-mark .uc-check-pop-ring{scale:.6;opacity:0;transition-duration:var(--fast)}
+.uc-check-pop :checked+.uc-check-pop-mark .uc-check-pop-disc{scale:1;transition:scale 620ms linear(0,.55 10%,1.2 21%,1.42 30%,1.34 38%,1.02 53%,.9 63%,.93 72%,1.02 86%,1)}
+.uc-check-pop :checked+.uc-check-pop-mark .uc-check-pop-wave{animation:uc-check-pop-wave 520ms var(--ease-out) 150ms}
+/* The tick is drawn while the disc comes back down. */
+.uc-check-pop :checked+.uc-check-pop-mark svg{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset 280ms var(--ease-out) 190ms,opacity 0s 190ms}
+@keyframes uc-check-pop-wave{from{transform:scale(1.1);opacity:.6}to{transform:scale(1.75);opacity:0}}
+.uc-check-pop-text{display:grid;text-align:center;font-size:16px;font-weight:600;line-height:1.4}
+.uc-check-pop-text span{grid-area:1/1;transition:opacity var(--base),transform var(--slow) var(--ease-out)}
+.uc-check-pop-text span:last-child,.uc-check-pop :checked~.uc-check-pop-text span:first-child{opacity:0}
+.uc-check-pop-text span:last-child{transform:translateY(8px)}
+.uc-check-pop :checked~.uc-check-pop-text span:last-child{opacity:1;transform:none;transition-delay:200ms}
+@media (prefers-reduced-motion:reduce){
+  .uc-check-pop .uc-check-pop-label *{transition-property:opacity!important;transition-delay:0s!important;animation:none!important}
+}
+</style>
+<div class="uc-check-pop">
+  <label class="uc-check-pop-label">
+    <input type="checkbox" aria-label="Mark today's walk as done">
+    <span class="uc-check-pop-mark" aria-hidden="true">
+      <i class="uc-check-pop-ring"></i><i class="uc-check-pop-wave"></i><i class="uc-check-pop-disc"></i>
+      <svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.7 4.7L19 7.8"/></svg>
+    </span>
+    <span class="uc-check-pop-text" aria-hidden="true"><span>Walk 20 minutes</span><span>Walked today</span></span>
+  </label>
+</div>

@@ -1,0 +1,67 @@
+<!--
+title: Card flip
+use: A thing that really has two sides, such as a ticket, a membership card or a flash card.
+avoid: Hiding details people need to compare, or feature tiles that turn on hover. Nobody expects a back there.
+try: Turn it over, then turn it back half way
+source: reel 9
+-->
+<style>
+/* One registered angle drives the turn and the shading, so both can stop and go back at any point. */
+@property --uc-card-flip-a{syntax:"<angle>";inherits:true;initial-value:0deg}
+.uc-card-flip{display:grid;justify-items:center;gap:22px;width:100%;max-width:276px;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-card-flip *{box-sizing:border-box}
+/* The distance to the eye. Without it the card only gets narrower. */
+.uc-card-flip .room{width:100%;perspective:760px}
+.uc-card-flip .card{--uc-card-flip-a:0deg;position:relative;aspect-ratio:1.58;transform-style:preserve-3d;transform:rotateY(var(--uc-card-flip-a));transition:--uc-card-flip-a 620ms var(--ease-in-out)}
+.uc-card-flip .card[data-side=back]{--uc-card-flip-a:180deg}
+.uc-card-flip .face{position:absolute;inset:0;overflow:hidden;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.uc-card-flip .back{transform:rotateY(180deg)}
+/* The light is in front, so a side goes darker as it turns away and is darkest edge on. */
+.uc-card-flip .face::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgb(255 255 255/.22);background:rgb(4 20 32/calc(sin(var(--uc-card-flip-a))*.55));pointer-events:none}
+.uc-card-flip .floor{width:86%;height:12px;margin:12px auto 0;border-radius:50%;background:radial-gradient(closest-side,var(--shadow),transparent)}
+/* The card's own print. A real card keeps its colours in dark mode. */
+.uc-card-flip .front{background:#0a5a78;color:#fff}
+.uc-card-flip .front svg{position:absolute;inset:0;width:100%;height:100%}
+.uc-card-flip .front div{position:absolute;inset:14px 16px;display:grid;align-content:space-between}
+.uc-card-flip .front b{font-size:22px;line-height:1.05;letter-spacing:-.02em}
+.uc-card-flip .front span{font-weight:600}
+.uc-card-flip .back{display:grid;align-content:space-between;padding:14px 16px;background:#f2f6ee;color:#0b3346}
+.uc-card-flip dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0}
+.uc-card-flip dt{font-weight:700}
+.uc-card-flip dd{margin:0}
+.uc-card-flip .code{display:grid;gap:4px;font:600 13px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.04em}
+.uc-card-flip .code svg{width:100%;height:clamp(28px,16cqw,38px);fill:currentColor}
+.uc-card-flip button{height:48px;padding:0 20px;border:0;border-radius:24px;background:var(--solid);color:var(--on-solid);font:inherit;font-size:15px;font-weight:650;cursor:pointer;transition:scale var(--fast)}
+.uc-card-flip button:active{scale:.97}
+.uc-card-flip button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* No turning. The two sides lie flat on each other and cross-fade. */
+@media (prefers-reduced-motion:reduce){
+  .uc-card-flip .card,.uc-card-flip .card[data-side=back]{--uc-card-flip-a:0deg;transition:none}
+  .uc-card-flip .face{transform:none;transition:opacity var(--base)}
+  .uc-card-flip [data-side=front] .back,.uc-card-flip [data-side=back] .front{opacity:0}
+}
+</style>
+<div class="uc-card-flip">
+  <div class="room">
+    <div class="card" data-side="front">
+      <div class="face front"><svg viewBox="0 0 276 175" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#0e7596" d="M0 66c23-12 46-12 69 0s46 12 69 0 46-12 69 0 46 12 69 0v109H0Z"/><path fill="#1b93ae" d="M0 104c23-12 46-12 69 0s46 12 69 0 46-12 69 0 46 12 69 0v71H0Z"/><path fill="none" stroke="#f2c230" stroke-width="7" stroke-linecap="round" d="M150 97c14-26 32-36 44-24"/><circle cx="184" cy="98" r="15" fill="#f2c230"/><path fill="#d44a30" d="M170 93a15 15 0 0 1 28 0Z"/><path fill="#46b3c4" d="M0 128c23-12 46-12 69 0s46 12 69 0 46-12 69 0 46 12 69 0v47H0Z"/></svg><div><b>Harwick<br>Lido</b><span style="color:#062c3b">Season ticket 2026</span></div></div>
+      <div class="face back" inert><dl><dt>Open</dt><dd>1 May to 30 September</dd><dt>Lanes</dt><dd>Before 9 each morning</dd><dt>Guest</dt><dd>One free on Sundays</dd></dl><div class="code"><svg viewBox="0 0 97 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h2v30h-2zM3 0h3v30h-3zM7 0h1v30h-1zM10 0h4v30h-4zM15 0h2v30h-2zM19 0h1v30h-1zM21 0h3v30h-3zM26 0h1v30h-1zM31 0h1v30h-1zM33 0h2v30h-2zM38 0h1v30h-1zM41 0h1v30h-1zM43 0h4v30h-4zM49 0h2v30h-2zM52 0h3v30h-3zM56 0h1v30h-1zM59 0h1v30h-1zM63 0h2v30h-2zM66 0h1v30h-1zM71 0h1v30h-1zM74 0h3v30h-3zM78 0h1v30h-1zM80 0h2v30h-2zM84 0h3v30h-3zM88 0h2v30h-2zM91 0h1v30h-1zM95 0h2v30h-2z"/></svg><span>SAMPLE 0000 1234</span></div></div>
+    </div>
+    <div class="floor"></div>
+  </div>
+  <button type="button">Show the back</button>
+</div>
+<script>
+(() => {
+  document.querySelectorAll('.uc-card-flip').forEach(root => {
+    const card = root.querySelector('.card'), [front, back] = root.querySelectorAll('.face'), button = root.querySelector('button');
+    button.addEventListener('click', () => {
+      const turned = card.dataset.side === 'front';
+      card.dataset.side = turned ? 'back' : 'front';
+      // The hidden side is out of reach for Tab and screen readers from the first moment, not after the turn.
+      front.inert = turned; back.inert = !turned;
+      button.textContent = turned ? 'Show the front' : 'Show the back';
+    });
+  });
+})();
+</script>

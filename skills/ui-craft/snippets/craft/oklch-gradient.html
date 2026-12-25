@@ -1,0 +1,40 @@
+<!--
+title: OKLCH gradient
+rule: Blend distant hues in OKLCH so the middle of the gradient stays a colour instead of turning grey.
+use: Gradients between two saturated colours that sit far apart on the wheel.
+avoid: When the hues it passes through are unwelcome. Use "in oklab" then, which avoids most of the grey and adds less new hue.
+try: Switch between Before and After and watch the middle
+source: reel 4
+order: 4
+-->
+<style>
+.uc-oklch-gradient{display:grid;justify-items:center;gap:12px;width:100%;max-width:264px;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-oklch-gradient *{box-sizing:border-box}
+/* Sample colours, fixed in both themes because the point is the mix between them. */
+.uc-oklch-gradient-bar{--a:#2563eb;--b:#f59e0b;position:relative;width:100%;height:136px;overflow:hidden;border-radius:14px;background:linear-gradient(90deg in oklch,var(--a),var(--b))}
+/* Gradients cannot transition, so the sRGB one lies on top and fades. */
+.uc-oklch-gradient-bar::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--a),var(--b));opacity:0;transition:opacity var(--slow) var(--ease-out)}
+.uc-oklch-gradient:has([value=before]:checked) .uc-oklch-gradient-bar::before{opacity:1}
+/* The lens repeats the exact midpoint colour, large enough to judge. */
+.uc-oklch-gradient-mid{position:absolute;inset:0;margin:auto;width:76px;height:76px;border:4px solid #fff;border-radius:50%;background:color-mix(in oklch,var(--a),var(--b));box-shadow:0 6px 16px rgb(40 10 40/.35);transition:background-color var(--slow) var(--ease-out)}
+.uc-oklch-gradient:has([value=before]:checked) .uc-oklch-gradient-mid{background:color-mix(in srgb,var(--a),var(--b))}
+/* Before and after switch, the same in every craft file. A second copy on one page needs its own radio name. */
+.uc-oklch-gradient-note{display:grid;margin:0;font:13px/1.4 ui-monospace,monospace;color:var(--muted);text-align:center}
+.uc-oklch-gradient-note span{grid-area:1/1;transition:opacity var(--base),visibility var(--base)}
+.uc-oklch-gradient-note span:first-child,.uc-oklch-gradient:has([value=before]:checked) .uc-oklch-gradient-note span:last-child{opacity:0;visibility:hidden}
+.uc-oklch-gradient:has([value=before]:checked) .uc-oklch-gradient-note span:first-child{opacity:1;visibility:visible}
+.uc-oklch-gradient-switch{display:flex;padding:2px;border-radius:99px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.uc-oklch-gradient-switch label{position:relative;display:grid;place-items:center;min-width:84px;height:44px;border-radius:99px;font-weight:600;color:var(--muted);transition:background-color var(--base),color var(--base)}
+.uc-oklch-gradient-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.uc-oklch-gradient-switch label:has(:checked){background:var(--solid);color:var(--on-solid)}
+.uc-oklch-gradient-switch label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.uc-oklch-gradient *,.uc-oklch-gradient *::before,.uc-oklch-gradient *::after{transition-duration:0s!important}}
+</style>
+<div class="uc-oklch-gradient">
+  <div class="uc-oklch-gradient-bar" role="img" aria-label="Gradient from blue to amber with its middle colour enlarged"><div class="uc-oklch-gradient-mid"></div></div>
+  <p class="uc-oklch-gradient-note"><span>90deg, blue, amber</span><span>90deg in oklch, blue, amber</span></p>
+  <div class="uc-oklch-gradient-switch" role="radiogroup" aria-label="Version">
+    <label><input type="radio" name="uc-oklch-gradient" value="before">Before</label>
+    <label><input type="radio" name="uc-oklch-gradient" value="after" checked>After</label>
+  </div>
+</div>

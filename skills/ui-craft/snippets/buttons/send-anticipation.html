@@ -1,0 +1,73 @@
+<!--
+title: Send with a wind-up
+use: Sending or submitting something the person wrote
+avoid: Chats where people send many short messages a minute
+try: Send the message
+source: reel 1
+-->
+<style>
+.uc-send-anticipation{position:relative;display:grid;grid-template-columns:1fr 56px;gap:4px 12px;align-items:end;width:248px;max-width:100%;box-sizing:border-box;padding:16px 14px 14px 18px;border-radius:22px 22px 6px 22px;background:var(--sunk);color:var(--ink)}
+.uc-send-anticipation p{grid-column:1/-1;margin:0;font-size:16px;line-height:1.4;text-wrap:pretty}
+.uc-send-anticipation .state{display:grid;align-self:center;font-size:13px;font-weight:600}
+.uc-send-anticipation .state span{grid-area:1/1;transition:opacity var(--fast),transform var(--base) var(--ease-out)}
+.uc-send-anticipation .state span+span,.uc-send-anticipation.sent .state span{opacity:0;transform:translateY(6px)}
+.uc-send-anticipation.sent .state span{transition-delay:340ms}
+.uc-send-anticipation.sent .state span+span{opacity:1;transform:none;transition-delay:420ms} /* says so once the plane has left */
+.uc-send-anticipation button{position:relative;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:var(--accent);color:var(--on-accent);cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.uc-send-anticipation button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.uc-send-anticipation svg{position:absolute;inset:16px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.uc-send-anticipation .check{stroke-width:2.6;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+/* One 700 ms clock for all three parts. First third: pull back. Then the throw, an empty beat, and the check. */
+.uc-send-anticipation.sent button{animation:uc-send-anticipation-body 700ms both}
+.uc-send-anticipation.sent .plane{animation:uc-send-anticipation-throw 700ms both}
+.uc-send-anticipation.sent .check{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset 240ms var(--ease-out) 400ms,opacity 1ms 400ms}
+@keyframes uc-send-anticipation-body{
+  0%{transform:none;animation-timing-function:var(--ease-out)}
+  34%{transform:translate(-3px,3px) scale(.88);animation-timing-function:var(--ease-in)}
+  52%{transform:translate(2px,-2px) scale(1.09);animation-timing-function:var(--ease-in-out)}
+  76%{transform:scale(.98)}
+  100%{transform:none}
+}
+@keyframes uc-send-anticipation-throw{
+  0%{transform:none;animation-timing-function:var(--ease-out)}
+  34%{transform:translate(-6px,6px) rotate(-14deg) scale(.94);animation-timing-function:var(--ease-in)}
+  54%,100%{transform:translate(46px,-46px) rotate(6deg) scale(1.05)} /* leaves through the edge of the circle */
+}
+/* The next plane taxis in from where the last one wound up. */
+.uc-send-anticipation.back .plane{animation:uc-send-anticipation-return var(--slow) var(--ease-out) both}
+@keyframes uc-send-anticipation-return{from{transform:translate(-40px,40px)}}
+@media (prefers-reduced-motion:reduce){
+  .uc-send-anticipation button,.uc-send-anticipation .plane{animation:none!important;transition:opacity var(--base)}
+  .uc-send-anticipation.sent .plane{opacity:0}
+  .uc-send-anticipation.sent .check{transition:opacity var(--base)}
+  .uc-send-anticipation .state span{transform:none!important}
+}
+</style>
+<div class="uc-send-anticipation">
+  <p>Running ten minutes late, order the bread without me.</p>
+  <span class="state" role="status"><span>To Dana</span><span aria-hidden="true">Sent to Dana</span></span>
+  <button type="button" aria-label="Send message">
+    <svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5L3.8 9.4c-.6.2-.6 1 0 1.3l6.7 2.8 2.8 6.7c.3.6 1.1.6 1.3 0zM10.5 13.5l4-4"/></svg>
+    <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.7 4.7L19.5 7"/></svg>
+  </button>
+</div>
+<script>
+(() => {
+  document.querySelectorAll('.uc-send-anticipation').forEach(root => {
+    const btn = root.querySelector('button'), [draft, sent] = root.querySelectorAll('.state span');
+    const show = on => {
+      root.classList.toggle('sent', on);
+      root.classList.toggle('back', !on);
+      btn.setAttribute('aria-label', on ? 'Message sent' : 'Send message');
+      btn.setAttribute('aria-disabled', on);
+      draft.ariaHidden = String(on);
+      sent.ariaHidden = String(!on);
+    };
+    btn.addEventListener('click', () => {
+      if (root.classList.contains('sent')) return; // one message, one send, however fast the clicks
+      show(true); // send for real here. The demo writes the draft again
+      setTimeout(show, 2400, false);
+    });
+  });
+})();
+</script>

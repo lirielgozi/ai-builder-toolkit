@@ -1,0 +1,61 @@
+<!--
+title: Follow-through
+use: A single card or notice that slides in and has a loose part, such as a tag, a badge or an avatar.
+avoid: Several cards at once, and anything people see many times a day.
+try: Press Replay and watch the tag
+source: reel 1
+-->
+<style>
+.uc-follow-through{display:grid;justify-items:center;gap:18px;width:100%;max-width:280px;color:var(--ink);font-size:14px}
+.uc-follow-through *{box-sizing:border-box}
+.uc-follow-through-stage{width:100%;overflow:clip;padding:10px 12px 34px}
+/* At rest the card is simply there. The class play brings it in, add it when the card arrives. */
+/* The card brakes first. Everything on it keeps going for a moment. */
+.uc-follow-through-card{position:relative;display:flex;align-items:center;gap:14px;height:96px;padding:0 16px;border-radius:16px;background:var(--surface);box-shadow:0 0 0 1px var(--line),0 12px 24px -10px var(--shadow)}
+.uc-follow-through.play .uc-follow-through-card{animation:uc-follow-through-card 460ms var(--ease-out) .15s both}
+.uc-follow-through-face{flex:none;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 50% 41%,#c98a62 0 21%,transparent 23%),radial-gradient(ellipse 42% 38% at 50% 100%,#ffd84d 97%,transparent),#1f3fd6}
+.uc-follow-through.play .uc-follow-through-face{animation:uc-follow-through-face 720ms ease-out .15s both}
+.uc-follow-through-text{display:grid;gap:2px}
+.uc-follow-through.play .uc-follow-through-text{animation:uc-follow-through-text 600ms ease-out .15s both}
+.uc-follow-through-text b{font-size:16px}
+.uc-follow-through-text span{font-size:13px;color:var(--muted)}
+/* A paper tag on a thread. It turns round the top of the thread, so it swings like a pendulum. */
+.uc-follow-through-tag{position:absolute;right:26px;bottom:-30px;width:46px;height:52px;transform-origin:50% 0}
+.uc-follow-through.play .uc-follow-through-tag{animation:uc-follow-through-swing 1.5s ease-in-out .15s both}
+.uc-follow-through-tag::before{content:"";position:absolute;left:50%;top:0;height:24px;border-left:1.5px solid var(--muted)}
+.uc-follow-through-tag span{position:absolute;inset:18px 0 auto;height:32px;border-radius:7px;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:700;line-height:36px;text-align:center}
+.uc-follow-through-tag span::before{content:"";position:absolute;left:50%;top:4px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--surface)}
+@keyframes uc-follow-through-card{from{transform:translateX(-115%)}to{transform:none}}
+@keyframes uc-follow-through-face{0%{transform:translateX(-46px)}38%{transform:translateX(-16px)}62%{transform:translateX(5px)}82%{transform:translateX(-1px)}100%{transform:none}}
+@keyframes uc-follow-through-text{0%{transform:translateX(-22px)}45%{transform:translateX(-7px)}72%{transform:translateX(2px)}100%{transform:none}}
+/* Each swing is smaller than the last. The first, 38 degrees, trails behind the movement. */
+@keyframes uc-follow-through-swing{0%{transform:rotate(38deg)}16%{transform:rotate(34deg)}36%{transform:rotate(-20deg)}54%{transform:rotate(11deg)}71%{transform:rotate(-5deg)}86%{transform:rotate(2deg)}100%{transform:none}}
+.uc-follow-through-replay{min-height:44px;padding:0 20px;border:1px solid var(--line);border-radius:99px;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color var(--fast),scale var(--fast)}
+.uc-follow-through-replay:hover{background:var(--sunk)}
+.uc-follow-through-replay:active{scale:.96}
+.uc-follow-through-replay:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.uc-follow-through.play .uc-follow-through-stage *{animation:none}.uc-follow-through.play .uc-follow-through-stage .uc-follow-through-card{animation:uc-follow-through-fade var(--base) both}}
+@keyframes uc-follow-through-fade{from{opacity:0}}
+</style>
+<div class="uc-follow-through">
+  <div class="uc-follow-through-stage">
+    <div class="uc-follow-through-card">
+      <i class="uc-follow-through-face"></i>
+      <div class="uc-follow-through-text"><b>Dana moved in</b><span>Second floor, door 6</span></div>
+      <div class="uc-follow-through-tag"><span>New</span></div>
+    </div>
+  </div>
+  <button class="uc-follow-through-replay" type="button">Replay</button>
+</div>
+<script>
+(() => {
+  document.querySelectorAll('.uc-follow-through').forEach((root) => {
+    // Restart every part in the same frame, also in the middle of a run.
+    root.querySelector('button').addEventListener('click', () => {
+      root.classList.remove('play');
+      void root.offsetWidth;
+      root.classList.add('play');
+    });
+  });
+})();
+</script>
