@@ -75,23 +75,24 @@ was last checked. The skill has four modes:
 
 | Mode | What you get |
 |---|---|
-| **SPEC** | A few questions, then a "Security, reliability, privacy and legal" section with only the rules that apply, an acceptance test for each, and a list of what does not apply and what would change that. |
+| **SPEC** | A few questions, then a "Security, reliability, privacy and legal" section with only the rules that apply, an acceptance test for each, and a list of what does not apply and what would change that. It opens in plain words for the owner: what could happen, what to decide, what it costs. |
 | **BUILD** | Safe defaults, and the rule's test written with the feature. |
-| **AUDIT** | HAVE IT, PARTLY, MISSING or N/A for each rule, with `file:line` evidence and the real problems ranked. Read-only, and it never touches a live system without your yes. |
+| **AUDIT** | What protects the project, what has a hole, what works but has no test, and what could not be checked, with `file:line` evidence and the real problems ranked. Read-only, and it never touches a live system without your yes. |
 | **LEARN** | A claim from a video or article, or a bug you found, checked against a primary source. Rule changes always arrive as a pull request for you to decide on. The skill never merges them. |
 
 **Plain websites have a short path.** A marketing site, portfolio or landing page with a contact form
-loads only [the rules it needs](skills/secure-by-design/references/site-path.md) (form spam, domain
-and email records, outside scripts, cookies, accessibility, spending cap, uptime), and its spec
-section stays at about a page.
+gets [a spec section of about a page](skills/secure-by-design/references/site-path.md) with the 8 to 10
+decisions that matter. Everything else moves to
+[a launch checklist](skills/secure-by-design/references/site-launch-checklist.md) whose checks need no
+test system.
 
 | Piece | What it does |
 |---|---|
-| [`references/rules-*.md`](skills/secure-by-design/references) | 81 rules in eight areas: website, reliability, access, login, traffic, input, secrets and infrastructure, AI. |
-| [`references/legal-*.md`](skills/secure-by-design/references) | 46 privacy and legal rules: common ones, Israel, EU and UK, US. Each names the place, the threshold and when a lawyer is needed. |
+| [`references/rules-*.md`](skills/secure-by-design/references) | 86 rules in eight areas: website, reliability, access, login, traffic, input, secrets and infrastructure, AI. |
+| [`references/legal-*.md`](skills/secure-by-design/references) | 52 privacy and legal rules: common ones, Israel, EU and UK, Germany, US. Each names the place, the threshold and when a lawyer is needed. |
 | [`references/mode-*.md`](skills/secure-by-design/references) | How SPEC, AUDIT and LEARN work, with templates. |
 | [`rejected-claims.md`](skills/secure-by-design/references/rejected-claims.md), [`changelog.md`](skills/secure-by-design/references/changelog.md) | Claims that were refuted, so they do not come back, and what changed when. |
-| [`scripts/rules_check.py`](skills/secure-by-design/scripts/rules_check.py) | Checks the rule files, prints chosen rules, and lists those due for a new look (after 90 days for legal rules, amounts and versions, 180 for the rest). |
+| [`scripts/rules_check.py`](skills/secure-by-design/scripts/rules_check.py) | Checks the rule files, finds rules by tag, prints chosen ones, and lists those due for a new look (after 90 days for legal rules, amounts and versions, 180 for the rest). |
 
 It is information to build by, not legal advice.
 
@@ -253,16 +254,16 @@ docs/images/               the screenshots on this page
 ## Status
 
 - [x] `readme-writer`, with three scripts and three reference guides
-- [x] `secure-by-design`, with 127 rules, a rule checker and its tests
+- [x] `secure-by-design`, with 138 rules, a rule checker and its tests
 - [x] Installers for macOS, Linux and Windows
 - [ ] A licence: none has been chosen yet, so there is no LICENSE file
 - [ ] More skills
 
 **Known gaps**
 
-- Six of `secure-by-design`'s rules are only partly verified, and `rules_check.py` lists what is
+- Seven of `secure-by-design`'s rules are only partly verified, and `rules_check.py` lists what is
   open. Its Hebrew law texts are a public copy, not the official one. US state laws beyond
-  California and Illinois are not covered.
+  California and Illinois, and national rules of EU countries other than Germany, are not covered.
 - `render_check.py` pins Mermaid 11.4.1, github-markdown-css 5.5.1 and marked 12.0.2. GitHub runs
   its own Mermaid version, which can draw a diagram slightly differently, so look at the README
   on GitHub after pushing. The check also does not reproduce footnotes, math or emoji shortcodes.

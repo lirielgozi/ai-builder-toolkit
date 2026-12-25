@@ -4,8 +4,12 @@
     python rules_check.py                      validate every rule file
     python rules_check.py --stale              also list rules past their own review time
     python rules_check.py --older-than 90      also list rules last checked over 90 days ago
-    python rules_check.py --list               one line per rule: id, title, file
+    python rules_check.py --list               one line per rule: id, title, tags
+    python rules_check.py --list --tags ai,login   only rules with one of these tags
+    python rules_check.py --tags               every tag, with its number of rules
     python rules_check.py --show WS-01 LC-03   print only these rules, in full
+    python rules_check.py --audit --tags login     short form: requirement and test only
+    python rules_check.py --audit AC-01 AC-02      the same for named rules
 
 What validation checks:
   * every rule has a well-formed, unique id, and one id prefix stays in one file;
@@ -14,11 +18,12 @@ What validation checks:
   * "Review every" is a number of days, at most 90 for legal rules and 180 for others;
   * every source is an http(s) URL;
   * a rule that is not fully verified says what is still open;
+  * tags are lower case words with hyphens, separated by commas;
   * rule ids mentioned in any Markdown file exist, and retired ids are not used again;
   * relative links between the skill's Markdown files resolve.
 
-Old rules are information, not an error. The exit code is 1 when validation fails, or when
---show names an unknown rule, and 0 otherwise. Needs only the Python standard library, 3.9+.
+Old rules are information, not an error. The exit code is 1 when validation fails, or when an
+unknown rule or tag is named, and 0 otherwise. Needs only the Python standard library, 3.9+.
 """
 import argparse
 import re
@@ -27,7 +32,7 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-BASE_FIELDS = ["Applies when", "Requirement", "Why", "Test", "Source",
+BASE_FIELDS = ["Tags", "Applies when", "Requirement", "Why", "Test", "Source",
                "Last checked", "Review every", "Status"]
 LEGAL_FIELDS = ["Jurisdiction", "Threshold", "Lawyer"]
 STATUSES = ("verified", "partly verified", "unverified")
@@ -50,6 +55,10 @@ class Rule:
     @property
     def legal(self):
         return self.path.name.startswith("legal-")
+
+    @property
+    def tags(self):
+        return [tag for tag in self.fields.get("Tags", "").split(", ") if tag]
 
     @property
     def last_checked(self):
@@ -118,6 +127,10 @@ def check_rule(rule, today):
     for name in rule.fields:
         if name not in BASE_FIELDS + LEGAL_FIELDS + ["Open"]:
             errors.append(f'{where} has an unknown field "{name}"')
+
+    for tag in rule.tags:
+        if not re.fullmatch(r"[a-z]+(-[a-z]+)*", tag):
+            errors.append(f'{where} has a bad tag "{tag}"')
 
     if rule.fields.get("Last checked"):
         if rule.last_checked is None:
@@ -251,31 +264,53 @@ def main(argv=None):
                         help="list rules past their own review time")
     parser.add_argument("--older-than", type=days_argument, metavar="DAYS",
                         help="list rules last checked more than DAYS days ago")
-    parser.add_argument("--list", action="store_true", help="list every rule")
+    parser.add_argument("--list", action="store_true", help="list rules")
     parser.add_argument("--show", nargs="+", metavar="ID", help="print these rules in full")
+    parser.add_argument("--audit", nargs="*", metavar="ID",
+                        help="print the requirement and test of these rules, or of --tags")
+    parser.add_argument("--tags", nargs="?", const="", metavar="TAG,TAG",
+                        help="choose rules by tag, or list the tags when none is given")
     parser.add_argument("--today", type=date_argument, default=date.today(),
                         help="use this date instead of today")
     args = parser.parse_args(argv)
 
     rules, errors = load(args.skill, args.today)
+    by_id = {rule.id: rule for rule in rules}
+    all_tags = sorted({tag for rule in rules for tag in rule.tags})
+    wanted_tags = [tag for tag in re.split(r"[,\s]+", (args.tags or "").lower()) if tag]
+    unknown = [f"tag {tag}" for tag in wanted_tags if tag not in all_tags]
 
-    if args.show:
-        by_id = {rule.id: rule for rule in rules}
-        wanted = [i.upper() for item in args.show for i in item.split(",") if i]
-        missing = [i for i in wanted if i not in by_id]
-        for rule_id in wanted:
-            if rule_id in by_id:
-                print("\n".join(by_id[rule_id].text).strip() + "\n")
-        if missing:
-            print(f"unknown rules: {', '.join(missing)}", file=sys.stderr)
+    if args.tags == "" and not (args.list or args.show or args.audit is not None):
+        for tag in all_tags:
+            print(f"{tag}  {sum(tag in rule.tags for rule in rules)}")
+        return 1 if errors else 0
+
+    if args.show or args.audit is not None or wanted_tags:
+        ids = [i.upper() for item in (args.show or args.audit or []) for i in item.split(",") if i]
+        unknown += [f"rule {i}" for i in ids if i not in by_id]
+        chosen = [by_id[i] for i in dict.fromkeys(ids) if i in by_id]
+        chosen += [rule for rule in rules
+                   if rule not in chosen and set(rule.tags) & set(wanted_tags)]
+        if args.audit is not None and not ids and not wanted_tags:
+            chosen = rules
+        for rule in chosen:
+            if args.show:
+                print("\n".join(rule.text).strip() + "\n")
+            elif args.audit is not None:
+                print(f"{rule.id} {rule.title}\n  Must: {rule.fields.get('Requirement', '')}\n"
+                      f"  Test: {rule.fields.get('Test', '')}\n")
+            else:
+                print(f"{rule.id}  {rule.title}  [{', '.join(rule.tags)}]")
+        if unknown:
+            print(f"unknown: {', '.join(unknown)}", file=sys.stderr)
         if errors:
-            print(f"the rule files have {len(errors)} problem(s), run without --show",
+            print(f"the rule files have {len(errors)} problem(s), run this script alone to see them",
                   file=sys.stderr)
-        return 1 if missing or errors else 0
+        return 1 if unknown or errors else 0
 
     if args.list:
         for rule in rules:
-            print(f"{rule.id}  {rule.title}  ({rule.path.name})")
+            print(f"{rule.id}  {rule.title}  [{', '.join(rule.tags)}]")
         print()
 
     for problem in errors:

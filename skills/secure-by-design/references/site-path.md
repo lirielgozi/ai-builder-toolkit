@@ -3,83 +3,119 @@
 For a marketing site, portfolio, small business site or landing page, with or without a contact
 form. The visitor has no account, and the site takes no payments itself.
 
-**Leave this path** and use the full [SPEC mode](mode-spec.md) as soon as the site gets a login,
-its own checkout, user uploads, comments, or a chatbot that answers customers. A link to an outside
-shop or booking service does not count, but the service belongs in the provider list.
+**Leave this path** and use the full [SPEC mode](mode-spec.md) as soon as the site gets a login, its
+own checkout, user uploads, comments, or a chatbot that answers customers. A link to an outside shop
+or booking service is fine, and the service goes into the provider list.
 
-## Ask
+Two outputs, and they do not repeat each other:
 
-Ask only what you cannot see, in one message:
+1. **A spec section of about one page** (under about 500 words), with the 8 to 10 decisions that shape
+   the site.
+2. **The launch checklist:** copy the parts that apply from
+   [site-launch-checklist.md](site-launch-checklist.md) into the project. Everything that is simply
+   done and checked lives there, and the spec only links to it.
+
+## 1. Ask, in one message, with your guess for each
 
 1. Which countries are the visitors from, and is the business Israeli?
 2. What does a form collect, and where do messages go? Is there a newsletter?
-3. Do you need visitor statistics or advertising pixels, or is a simple count enough?
-4. Who owns the domain, and who will update the site after launch?
+3. Do you need visitor statistics? Is a simple count without a banner enough?
+4. Who owns the domain today, and who will update the site after launch?
+5. For Israel: is the business an "עוסק פטור", or is its yearly turnover under 100,000 NIS? (LI-06)
 
-## Rules to load
+## 2. Read only what the decisions need
 
-Print them with `rules_check.py --show` and the ids of the rows that apply.
+Most sites need the first command. Add the rows that apply. Then run `rules_check.py --stale` and open
+the source of any rule in the list that is due.
 
-| When | Rules |
+```bash
+python scripts/rules_check.py --show WS-01 WS-02 SI-04 LC-01 LC-02 LC-03 LC-17
+```
+
+| When | Add |
 |---|---|
-| **Every site** | WS-02 domain and DNS, WS-03 email authentication, WS-04 outside scripts, WS-06 only the site is published, TR-07 HTTPS and headers, SI-01 no secrets, SI-04 spending cap, SI-09 backup, RE-07 real 404, RE-10 uptime, RE-13 real phone, LC-01 privacy policy, LC-03 cookies, LC-05 own fonts, LC-12 true claims, LC-13 licences, LC-17 accessibility |
-| Contact or quote form | WS-01, LC-02, RE-01, SI-06 |
-| Newsletter or offers | LC-07 and the country rule for marketing |
-| WordPress or another CMS | WS-05, LG-04 |
-| Build tools or packages | SI-07 |
-| Your own server instead of a site host | SI-03, SI-08, TR-06 |
-| Statistics, pixels, chat, replay | LC-04, LC-06 |
-| **Visitors in Israel** | LI-01, LI-06, plus LI-05 for marketing and LI-08 for providers abroad |
-| **Visitors in the EU or UK** | LE-01, LE-03, plus LE-04 for marketing and LE-05 for a service to consumers |
-| **Visitors in the US** | LU-02, LU-08, plus LU-03 for chat, replay or pixels and LU-04 for marketing |
+| Visitors in Israel | LI-01, LI-06, and LI-05 for a newsletter |
+| Visitors in the EU or UK | LE-01, LE-03, LE-05, and LE-04 for a newsletter |
+| Visitors in Germany | also LD-01 |
+| Visitors in the US | LU-02, LU-08, and LU-04 for a newsletter |
+| WordPress or another CMS | WS-05 |
+| Statistics from Google, pixels, live chat, screen recording | the block below, WS-04, LC-04 |
+| Your own server instead of a site host | SI-03, SI-08, SI-14, TR-06 |
 
-## Good defaults
+The tests in the rules are written for larger projects. For a site on this path, the checklist's
+tests replace them.
+
+## 3. Good defaults
 
 These settle most questions before they come up:
 
 - A static site on a managed host, so there is no server to patch.
-- No banner, because there is nothing to consent to: self-hosted fonts, statistics without cookies,
+- No banner, because nothing needs consent: fonts from the site itself, statistics without cookies,
   videos and maps that load on click.
-- A form with name, contact and message only, sent through a small function or a form service with a
-  fixed recipient.
-- The domain, the host and the mail account in the owner's name, with MFA.
-- The repository as the backup of a static site, plus a copy of anything kept only in a CMS or form
-  service.
-- A spending cap where the host has one, and an alert everywhere else.
+- A form with name, contact and message only, sent by a small function or form service to one fixed
+  address.
+- Domain, host and mail accounts in the owner's name, with MFA.
+- The repository as the backup, plus a copy of anything that exists only in a CMS or form service.
+- A plan that stops instead of charging more, if the host has one. On Netlify's credit plans (read on
+  2026-12-25) the free plan stops at its monthly credits, and paid plans pause the site when the
+  credits run out, unless automatic recharge is turned on. Decide which is worse for this owner: a
+  paused site or an extra charge.
 
-## The spec section, about one page
+## If the owner wants Google Analytics
+
+Say the trade-off first: it gives more detail, and in return it brings cookies, a consent banner in the
+EU and UK, data sent to Google, and a longer privacy policy. Many visitors refuse, so the numbers
+are partial anyway. A simple counter without cookies needs none of that. If they still want it:
+
+- **Load nothing from Google before a yes.** Google calls this the basic form of consent mode. In the
+  advanced form, signals go to Google even before a choice and after a no, so do not use it here.
+- "No" is as easy as "yes", and a link in the footer changes the choice.
+- Turn advertising features off, choose the shortest storage time, and list Google in the policy and
+  the provider list.
+- **EU and UK:** consent is needed (LE-03). Do not count on the UK exception for statistics when the
+  data goes to an outside company that may use it.
+- **Israel:** we found no Israeli rule that names cookies. The notice duty holds (LI-01). The Privacy
+  Protection Authority published its opinion on consent in February 2026. According to a law firm
+  summary, continued browsing can sometimes count as consent, and an active choice is expected for
+  profiling. The full text was not read. Asking first is the safe choice, and the owner may ask a
+  lawyer whether less is enough.
+- **Test:** in a clean browser, before a choice and after "no", there is no request to a Google address
+  and no new cookie. After "yes", only the listed addresses appear.
+
+Sources: [consent mode](https://support.google.com/analytics/answer/9976101),
+[summary of the Israeli opinion](https://www.shibolet.com/גילוי-דעת-סופי-בנושא-הסכמה-מטעם-הרשות/),
+[Netlify credits](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/configure-auto-recharge/).
+
+## 4. The spec section
+
+If there is no spec yet, write half a page about the site first: who it is for, its pages, who
+updates it. Then add this. Keep 8 to 10 rows, merge what belongs together, and write each row so
+that the owner understands it. Ids go last.
 
 ```markdown
 ## Security, reliability, privacy and legal
 
-**Profile:** plain website. Visitors: Israel. Form: name, phone, message. Statistics: without cookies.
-**Rules checked on:** YYYY-MM-DD
+**In plain words:** <what could realistically go wrong with this site, in two sentences.>
+**You decide:** <each open choice, with a recommendation.>
+**Cost:** <money per month and time per year, or "not known yet, check X".>
 
-| Rule | In this project | Done when |
+**The site:** visitors in <countries>, form with <fields>, statistics <how>, hosted at <host>.
+**Assumed:** <what nobody confirmed.>
+
+| Decision | How we know it is done | Rules |
 |---|---|---|
-| WS-01 form | Goes to one fixed address, 5 per hour per IP | Direct post with a second recipient is refused, live test message arrives |
-| SI-04 cap | Host pauses at 20 USD, alert at 10 | Dated screenshot, alert arrived once |
-| RE-07 404 | Own page with a link home | `/no-such-page` answers 404 |
-| ... | | |
+| Domain, hosting and mail belong to you, with two-step login and automatic renewal | Dated screenshots | WS-02 |
+| Form messages go to one address, with limits against spam, and are never lost silently | A real message arrives, a wrong one is refused, a broken mail key raises an alert | WS-01, SI-06 |
+| ... 6 to 8 more | | |
 
-**Does not apply, because:** login and access rules (no accounts), payments (link to an outside shop),
-cookie consent (nothing non-essential is stored).
-**This changes if:** a pixel is added (LC-03, LC-04), a newsletter starts (LC-07), clients get accounts
-(full spec).
-**Open for the owner:** ...
+| Data | Why | Who gets it (country) | Deleted after |
+|---|---|---|---|
+| Name, phone, message | To answer | You, the mail service (US) | 12 months |
+
+**Everything else** is in the launch checklist: `docs/launch-checklist.md`. Rules checked on YYYY-MM-DD.
+**Not needed:** login, payments, uploads, AI. **This changes if** <the two or three likely additions>.
 ```
 
-Group rules that share one test, and leave out rules that only repeat a default of the host. Keep
-the table to what someone must do or check.
-
-## Check before launch
-
-Most of it is one browser test plus a short list by hand:
-
-- Load every page in a clean browser. No request goes to a host that is not on the list, there are no
-  unexpected cookies, the headers are there, and an accessibility checker finds nothing serious.
-- Post the form the wrong ways of WS-01, then send one real message and see it arrive.
-- Ask for a missing page, `/.git/config` and `/.env` on your own site.
-- Read SPF, DKIM and DMARC as "pass" in a received message.
-- Walk through on a real phone, and once by keyboard only.
-- See the uptime alert arrive once, and find the backup.
+Rows that nearly every site has: accounts and domain, form, statistics and banner, privacy notice and
+policy, accessibility, spending, updates and who does them, backup and uptime. The rest depends on the
+site. If a row holds no choice and nothing special for this site, it belongs in the checklist.

@@ -6,6 +6,7 @@ checked, mainly California and Illinois. Other states have their own privacy, br
 laws that are not listed here.
 
 ### LU-01: California consumer privacy (CCPA)
+- **Tags:** us, personal-data
 - **Applies when:** A business handles personal data of Californians and meets a threshold.
 - **Jurisdiction:** California, CCPA.
 - **Threshold:** Any one of these: yearly revenue above $26,625,000 ($28,488,750 from 1 January 2027), or data of 100,000 or more Californians or households, or half or more of the revenue from selling or sharing data.
@@ -19,6 +20,7 @@ laws that are not listed here.
 - **Status:** verified
 
 ### LU-02: California requires a posted privacy policy
+- **Tags:** us, site, personal-data
 - **Applies when:** A commercial site or online service collects personal data from people in California.
 - **Jurisdiction:** California, CalOPPA, Business and Professions Code section 22575.
 - **Threshold:** None by size.
@@ -32,6 +34,7 @@ laws that are not listed here.
 - **Status:** verified
 
 ### LU-03: California wiretap claims over chat, replay and pixels
+- **Tags:** us, analytics
 - **Applies when:** A third-party chat, replay, pixel or call recording tool runs for visitors in California.
 - **Jurisdiction:** California, CIPA (Penal Code sections 631, 632 and 637.2).
 - **Threshold:** The first visitor. $5,000 per violation.
@@ -45,6 +48,7 @@ laws that are not listed here.
 - **Status:** verified
 
 ### LU-04: Commercial email (CAN-SPAM)
+- **Tags:** us, marketing
 - **Applies when:** The project sends commercial email to people in the US.
 - **Jurisdiction:** US federal. One-click unsubscribe is a Gmail rule and not part of this law.
 - **Threshold:** The first message. Up to $53,088 per email. The Gmail rule applies to those who send more than 5,000 messages a day to Gmail.
@@ -58,33 +62,37 @@ laws that are not listed here.
 - **Status:** verified
 
 ### LU-05: Texts and automatic calls (TCPA)
+- **Tags:** us, messages, marketing
 - **Applies when:** The project texts or calls people in the US by automatic means.
 - **Jurisdiction:** US federal, 47 U.S.C. 227.
 - **Threshold:** $500 per violation, up to $1,500 when it is wilful.
-- **Requirement:** Get prior express consent, in writing for marketing, and store the proof. Honour STOP at once. Respect the do-not-call list and quiet hours. Prefer email or an app message where it does the job.
+- **Requirement:** Marketing needs signed written consent, and an electronic signature counts. Store the proof. Send only between 8 a.m. and 9 p.m. in the recipient's local time, and respect the do-not-call list. The law allows up to 10 business days to honour STOP, but do it at once. Prefer email or an app message where it does the job.
 - **Why:** Damages are counted per message, so one campaign can be enough to end a small company.
-- **Test:** Assert that no number is texted without stored consent, and that STOP blocks every later message, from every system.
-- **Lawyer:** Yes before the first campaign. How the statute treats texts, and the detailed rules on written consent and hours, come from FCC rules and court cases that we did not check.
-- **Source:** https://www.law.cornell.edu/uscode/text/47/227
+- **Test:** Assert that no number is texted without stored consent, and that STOP blocks every later message, from every system. Queue a message for a number where it is night, and expect it to wait.
+- **Lawyer:** Yes before the first campaign.
+- **Source:** https://www.law.cornell.edu/uscode/text/47/227, https://www.law.cornell.edu/cfr/text/47/64.1200
 - **Last checked:** 2026-12-25
 - **Review every:** 90 days
 - **Status:** partly verified
-- **Open:** The FCC rules on texts, written consent, STOP and quiet hours were not checked.
+- **Open:** The opt-out rules are reported to have changed on 25 November 2026, and the final text was not read.
 
 ### LU-06: Children under 13 (COPPA)
+- **Tags:** us, children
 - **Applies when:** The service is directed to children, or you actually know that a user is under 13.
 - **Jurisdiction:** US federal, COPPA.
 - **Threshold:** Under 13. Up to $53,088 per violation.
-- **Requirement:** Follow LC-10. A service for children treats every visitor as a child, and gets verifiable consent from a parent before collecting data. A general site has no general duty to ask for age, but must act once it knows.
-- **Why:** The rule was amended in 2025, so older guides may be out of date.
+- **Requirement:** Follow LC-10. A service aimed mainly at children treats every visitor as a child, and gets verifiable consent from a parent before collecting data. A mixed audience service may ask for age in a neutral way before it collects anything else. A general site has no general duty to ask for age, but must act once it knows.
+- **Why:** The rule was amended in 2025, and the main date to comply was 22 April 2026, so older guides may be out of date.
 - **Test:** The tests of LC-10. Also assert that a report about a child leads to deletion or parental consent.
 - **Lawyer:** Yes for a service that may be directed to children.
-- **Source:** https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions
+- **Source:** https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions, https://www.govinfo.gov/content/pkg/FR-2025-04-22/html/2025-05904.htm
 - **Last checked:** 2026-12-25
 - **Review every:** 90 days
-- **Status:** verified
+- **Status:** partly verified
+- **Open:** For apps: California law on age signals from phone systems and app stores is reported to start on 1 January 2027, and an app that receives the signal is treated as knowing the age. Its final text was not read.
 
 ### LU-07: Biometrics in Illinois (BIPA)
+- **Tags:** us, health
 - **Applies when:** The project collects face geometry, voiceprints, fingerprints or similar from people in Illinois.
 - **Jurisdiction:** Illinois, 740 ILCS 14.
 - **Threshold:** The first person. $1,000 for a negligent and $5,000 for a reckless or intentional violation. Since the August 2024 change, repeated collection from one person in the same way counts as one recovery.
@@ -98,6 +106,7 @@ laws that are not listed here.
 - **Status:** verified
 
 ### LU-08: Accessible websites (ADA)
+- **Tags:** us, site, app-ui
 - **Applies when:** A business open to the public in the US has a website or app.
 - **Jurisdiction:** US federal, ADA Title III, as the Department of Justice reads it.
 - **Threshold:** The guidance names no size limit and no required technical standard for private businesses.
@@ -111,6 +120,7 @@ laws that are not listed here.
 - **Status:** verified
 
 ### LU-09: Subscriptions that renew (ROSCA)
+- **Tags:** us, subscriptions, payments
 - **Applies when:** The project charges people in the US again and again, or turns a free trial into a paid plan.
 - **Jurisdiction:** US federal, 15 U.S.C. 8403. Many states add their own rules.
 - **Threshold:** The first subscriber.
@@ -124,19 +134,21 @@ laws that are not listed here.
 - **Status:** verified
 
 ### LU-10: Copyright takedown (DMCA)
+- **Tags:** us, user-content
 - **Applies when:** Users can upload content that others see, and people in the US use the service.
 - **Jurisdiction:** US federal, 17 U.S.C. 512.
 - **Threshold:** The first user upload.
-- **Requirement:** To get the safe harbour, register an agent with the Copyright Office and show the contact on the site, remove material quickly after a proper notice, and have a policy that ends the accounts of repeat infringers.
-- **Why:** The protection is not automatic. Without a registered agent, it is lost.
+- **Requirement:** To get the safe harbour, register an agent with the Copyright Office and show the contact on the site, renew the registration at least every three years (put a reminder in the calendar), remove material quickly after a proper notice, and have a policy that ends the accounts of repeat infringers.
+- **Why:** The protection is not automatic. Without a registered agent, or after the registration has run out, it can be lost.
 - **Test:** Find the agent on the site and in the public directory. Send a test notice through LC-14 and time the removal.
 - **Lawyer:** For the first real dispute.
-- **Source:** https://www.law.cornell.edu/uscode/text/17/512
+- **Source:** https://www.law.cornell.edu/uscode/text/17/512, https://www.copyright.gov/rulemaking/onlinesp/NPR/faq.html
 - **Last checked:** 2026-12-25
 - **Review every:** 90 days
 - **Status:** verified
 
 ### LU-11: Health records (HIPAA)
+- **Tags:** us, health
 - **Applies when:** The project handles health information for a US health provider, health plan or clearinghouse.
 - **Jurisdiction:** US federal, 45 CFR 160.103.
 - **Threshold:** Being a covered entity, or a business associate that works for one. A wellness app that sells straight to consumers is often outside HIPAA, but other laws can apply.

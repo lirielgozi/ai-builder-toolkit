@@ -14,53 +14,56 @@ every rule in this skill comes with a test, and a rule without a passing test is
 
 This is information to build and test by, not legal advice. Rules marked "Lawyer: Yes" need one.
 
-## Pick the mode
+## First: is it a plain website?
+
+No login, no payments of its own, no user content? Then use
+[references/site-path.md](references/site-path.md) for a new site or a check of one. It gives a spec
+section of about a page and a launch checklist, and nothing else needs loading. A long list of things
+that do not apply hides the ones that do.
+
+## Otherwise pick the mode
 
 | The user wants | Mode | Read |
 |---|---|---|
-| A new project, site or feature, a spec, PRD or plan | **SPEC** | [references/mode-spec.md](references/mode-spec.md) |
+| A new project or feature, a spec, PRD or plan | **SPEC** | [references/mode-spec.md](references/mode-spec.md) |
 | Code for a project that has a spec, or a risky feature | **BUILD** | the section below |
 | To know if something is safe, legal, solid or ready to launch | **AUDIT** | [references/mode-audit.md](references/mode-audit.md) |
 | A reel, article or bug checked, or the rules refreshed | **LEARN** | [references/mode-learn.md](references/mode-learn.md) |
 
-**Plain website?** If it has no login, no payments of its own and no user content, use the short path
-in [references/site-path.md](references/site-path.md). It names the few rules that matter and keeps
-the spec section to about a page. Do not load the app rules for a brochure site, since a long list
-of things that do not apply hides the ones that do.
+## Load single rules, not whole files
 
-## Load only the rules that apply
-
-| File | Load it when the project has |
-|---|---|
-| [rules-website.md](references/rules-website.md) | public pages, a contact form, a domain, a CMS, outside scripts |
-| [rules-reliability.md](references/rules-reliability.md) | users, or anything that runs unattended |
-| [rules-secrets-infra.md](references/rules-secrets-infra.md) | a deployment, a key, a bill, payments, backups |
-| [rules-access.md](references/rules-access.md) | private pages, an API, or a database the browser reaches |
-| [rules-login.md](references/rules-login.md) | accounts, sessions, tokens, single sign-on |
-| [rules-traffic.md](references/rules-traffic.md) | its own server, proxy, CDN or WebSockets |
-| [rules-input.md](references/rules-input.md) | forms, an API, uploads, URLs it fetches, GraphQL, XML |
-| [rules-ai.md](references/rules-ai.md) | a language model in it |
-| [legal-common.md](references/legal-common.md) | users other than its owner |
-| [legal-israel.md](references/legal-israel.md) | users in Israel |
-| [legal-eu-uk.md](references/legal-eu-uk.md) | users in the EU or UK |
-| [legal-us.md](references/legal-us.md) | users in the US |
-
-The script prints single rules, so a few rules do not cost a whole file. Run it by its full path in
-this skill's folder:
+The rules are big. List them first, choose by title and tag, and print only the chosen ones. Run the
+script by its full path in this skill's folder:
 
 ```bash
-python scripts/rules_check.py --list                  # one line per rule
-python scripts/rules_check.py --show WS-01 LC-02      # these rules in full
-python scripts/rules_check.py --stale                 # rules that need a new look
+python scripts/rules_check.py --list                      # every rule: id, title, tags
+python scripts/rules_check.py --list --tags ai,health     # rules with one of these tags
+python scripts/rules_check.py --show AC-01 LG-04          # these rules in full
+python scripts/rules_check.py --audit --tags login        # requirement and test only
+python scripts/rules_check.py --stale                     # rules that need a new look
 ```
 
-Refer to rules by id (such as AC-03) in specs, tests, commits and reports. Ids never change.
+| Rules | Area |
+|---|---|
+| [WS](references/rules-website.md) | public pages, contact form, domain, CMS, outside scripts |
+| [RE](references/rules-reliability.md) | errors, timeouts, retries, monitoring, automatic actions |
+| [SI](references/rules-secrets-infra.md) | secrets, spending, payments, backups, containers, the build machine |
+| [AC](references/rules-access.md) | who may reach what, limits on a valid session |
+| [LG](references/rules-login.md) | accounts, sessions, tokens, single sign-on |
+| [TR](references/rules-traffic.md) | headers, limits, proxies, sockets. A managed host covers part of it |
+| [IN](references/rules-input.md) | forms, APIs, uploads, fetching URLs, GraphQL, XML |
+| [AI](references/rules-ai.md) | a language model in the project |
+| [LC](references/legal-common.md) | privacy and legal, for every project with users besides its owner |
+| [LI](references/legal-israel.md), [LE](references/legal-eu-uk.md), [LD](references/legal-germany.md), [LU](references/legal-us.md) | users in Israel, the EU or UK, Germany, the US |
+
+Refer to rules by id (such as AC-03) in specs, tests, commits and reports. Ids never change. In text
+for the owner, say it in words first and put the id at the end.
 
 ## BUILD: safe defaults, tests with the feature
 
 1. Find the "Security, reliability, privacy and legal" section of the spec. If there is none, run
    SPEC first, in short form for a small change.
-2. Before a feature, load its rules. Prefer the framework's own protection and a well-kept library
+2. Before a feature, print its rules by tag or id. Prefer the framework's own protection and a well-kept library
    over new code, above all for login, encryption, parsing and HTML cleaning.
 3. Start closed. New routes are private, new inputs have a schema and a size cap, new outside calls
    have a timeout, new keys have the fewest rights, and new trackers are off.

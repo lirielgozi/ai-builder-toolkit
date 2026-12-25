@@ -18,7 +18,7 @@ TODAY = date(2026, 12, 25)
 
 def rule(rule_id="AA-01", legal=False, **changes):
     fields = {
-        "Applies when": "Always.", "Requirement": "Do it.", "Why": "Because.",
+        "Tags": "site, api", "Applies when": "Always.", "Requirement": "Do it.", "Why": "Because.",
         "Test": "Try it.", "Source": "https://example.org/a",
         "Last checked": "2026-12-01", "Review every": "90 days", "Status": "verified",
     }
@@ -188,6 +188,36 @@ class RulesCheck(unittest.TestCase):
         code, _, err = self.run_main("--show", "AA-01,AA-07")
         self.assertEqual(code, 1)
         self.assertIn("AA-07", err)
+
+
+    def test_bad_tag(self):
+        self.write("references/rules-a.md", rule(Tags="site, Big Tag"))
+        self.assertProblem('bad tag "Big Tag"')
+
+    def test_tags_choose_rules(self):
+        self.write("references/rules-a.md", rule(), rule("AA-02", Tags="login"))
+        code, out, _ = self.run_main("--list", "--tags", "login")
+        self.assertEqual(code, 0)
+        self.assertEqual(out.strip(), "AA-02  A title  [login]")
+        code, out, _ = self.run_main("--tags", "login,site")
+        self.assertIn("AA-01", out)
+        self.assertIn("AA-02", out)
+        code, out, _ = self.run_main("--tags")
+        self.assertEqual(out.split("\n")[:3], ["api  1", "login  1", "site  1"])
+        code, _, err = self.run_main("--list", "--tags", "logn")
+        self.assertEqual(code, 1)
+        self.assertIn("tag logn", err)
+
+    def test_audit_prints_the_short_form(self):
+        self.write("references/rules-a.md", rule(), rule("AA-02", Tags="login"))
+        code, out, _ = self.run_main("--audit", "AA-01")
+        self.assertEqual(code, 0)
+        self.assertEqual(out.strip().split("\n"),
+                         ["AA-01 A title", "  Must: Do it.", "  Test: Try it."])
+        self.assertIn("AA-02", self.run_main("--audit", "--tags", "login")[1])
+        out = self.run_main("--audit")[1]
+        self.assertTrue("AA-01" in out and "AA-02" in out)
+        self.assertEqual(self.run_main("--audit", "AA-09")[0], 1)
 
 
 class RealSkill(unittest.TestCase):
