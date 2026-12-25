@@ -4,8 +4,9 @@
 
 <p align="center">
   Each skill is a folder with a <code>SKILL.md</code> that the agent loads when a request matches it.
-  The first, <b>readme-writer</b>, writes a README from what is really in a repository and proves it
-  renders. It wrote this one.
+  <b>secure-by-design</b> builds security, reliability, privacy and legal rules into new websites and
+  projects, each with a test. <b>readme-writer</b> writes a README from what is really in a repository
+  and proves it renders. It wrote this one.
 </p>
 
 <p align="center">
@@ -50,6 +51,7 @@ flowchart LR
 
 <p align="center">
   <a href="#skills">Skills</a> ·
+  <a href="#how-secure-by-design-works">How secure-by-design works</a> ·
   <a href="#how-readme-writer-works">How readme-writer works</a> ·
   <a href="#what-a-readme-made-with-it-looks-like">Example</a> ·
   <a href="#install">Install</a> ·
@@ -63,6 +65,36 @@ flowchart LR
 | Skill | When it triggers |
 |---|---|
 | [**readme-writer**](skills/readme-writer/SKILL.md)<br>Writes or rewrites a README from what is really in the repo, with real screenshots, diagrams drawn from the code and a render check. | You ask to write, rewrite, polish or restructure a README, document a repo, or add screenshots, badges or a diagram to one. Not for API docs, changelogs, contributing guides or a one-line fix. |
+| [**secure-by-design**](skills/secure-by-design/SKILL.md)<br>Puts security, reliability, privacy and legal rules into the spec of a new website or project, each with a test and a source, and keeps the rules up to date. | You start a project, app, API or plain website, write a spec or plan, add login, payments, uploads, email or AI, ask if something is safe to launch, or bring a reel or article to check. English or Hebrew. Not for testing other people's systems, legal advice or reviewing one diff. |
+
+## How secure-by-design works
+
+A feature can exist and still not protect: a login that works is no help if the pages behind it also
+open without it. So every rule has a **test**, next to the reason, the source and the date the source
+was last checked. The skill has four modes:
+
+| Mode | What you get |
+|---|---|
+| **SPEC** | A few questions, then a "Security, reliability, privacy and legal" section with only the rules that apply, an acceptance test for each, and a list of what does not apply and what would change that. It opens in plain words for the owner: what could happen, what to decide, what it costs. |
+| **BUILD** | Safe defaults, and the rule's test written with the feature. |
+| **AUDIT** | What protects the project, what has a hole, what works but has no test, and what could not be checked, with `file:line` evidence and the real problems ranked. Read-only, and it never touches a live system without your yes. |
+| **LEARN** | A claim from a video or article, or a bug you found, checked against a primary source. Rule changes always arrive as a pull request for you to decide on. The skill never merges them. |
+
+**Plain websites have a short path.** A marketing site, portfolio or landing page with a contact form
+gets [a spec section of about a page](skills/secure-by-design/references/site-path.md) with the 8 to 10
+decisions that matter. Everything else moves to
+[a launch checklist](skills/secure-by-design/references/site-launch-checklist.md) whose checks need no
+test system.
+
+| Piece | What it does |
+|---|---|
+| [`references/rules-*.md`](skills/secure-by-design/references) | 86 rules in eight areas: website, reliability, access, login, traffic, input, secrets and infrastructure, AI. |
+| [`references/legal-*.md`](skills/secure-by-design/references) | 52 privacy and legal rules: common ones, Israel, EU and UK, Germany, US. Each names the place, the threshold and when a lawyer is needed. |
+| [`references/mode-*.md`](skills/secure-by-design/references) | How SPEC, AUDIT and LEARN work, with templates. |
+| [`rejected-claims.md`](skills/secure-by-design/references/rejected-claims.md), [`changelog.md`](skills/secure-by-design/references/changelog.md) | Claims that were refuted, so they do not come back, and what changed when. |
+| [`scripts/rules_check.py`](skills/secure-by-design/scripts/rules_check.py) | Checks the rule files, finds rules by tag, prints chosen ones, and lists those due for a new look (after 90 days for legal rules, amounts and versions, 180 for the rest). |
+
+It is information to build by, not legal advice.
 
 ## How readme-writer works
 
@@ -93,7 +125,7 @@ This README, before and after, as `render_check.py` draws it in GitHub's 830 px 
     <td width="50%"><img src="docs/images/after-first-screen-dark.webp" alt="The same first screen in dark mode" width="100%"></td>
   </tr>
   <tr>
-    <td><b>After, light.</b> The first screen of this page.</td>
+    <td><b>After, light.</b> The first screen of this page as first published.</td>
     <td><b>After, dark.</b> The same, in GitHub's dark theme.</td>
   </tr>
 </table>
@@ -165,6 +197,8 @@ removed as a link, so the files it points to stay. A real folder of that name (s
 and exits non-zero. Rerun with `--force` / `-Force` to move the folder to a timestamped backup and
 install.
 
+**What secure-by-design's script needs.** Python 3.9 or later and nothing else.
+
 **What readme-writer's scripts need.** The skill itself is Markdown. Its scripts need:
 
 | Needs | For |
@@ -199,6 +233,10 @@ skills/
     SKILL.md               the workflow and rules the agent follows
     scripts/               the three scripts above
     references/            guides the agent reads at each step
+  secure-by-design/
+    SKILL.md               the four modes and which rules to load
+    scripts/               the rule checker and its tests
+    references/            the rules by area, the mode guides, the changelog
 docs/images/               the screenshots on this page
 ```
 
@@ -216,12 +254,16 @@ docs/images/               the screenshots on this page
 ## Status
 
 - [x] `readme-writer`, with three scripts and three reference guides
+- [x] `secure-by-design`, with 138 rules, a rule checker and its tests
 - [x] Installers for macOS, Linux and Windows
 - [ ] A licence: none has been chosen yet, so there is no LICENSE file
 - [ ] More skills
 
 **Known gaps**
 
+- Seven of `secure-by-design`'s rules are only partly verified, and `rules_check.py` lists what is
+  open. Its Hebrew law texts are a public copy, not the official one. US state laws beyond
+  California and Illinois, and national rules of EU countries other than Germany, are not covered.
 - `render_check.py` pins Mermaid 11.4.1, github-markdown-css 5.5.1 and marked 12.0.2. GitHub runs
   its own Mermaid version, which can draw a diagram slightly differently, so look at the README
   on GitHub after pushing. The check also does not reproduce footnotes, math or emoji shortcodes.
