@@ -1,0 +1,49 @@
+<!--
+title: Alignment edges
+rule: Give a card one left edge and start everything on it.
+use: Cards, forms and any small block that mixes a logo, text, a list and a button.
+avoid: Nothing. A second edge is fine when it means something, such as an indented list.
+try: Switch between Before and After and count the lines
+source: reel 3
+order: 14
+-->
+<style>
+.uc-alignment-edges{display:grid;justify-items:center;gap:12px;width:100%;max-width:264px;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-alignment-edges *{box-sizing:border-box}
+/* --x is how far each part strays from the shared edge in the Before state. */
+.uc-alignment-edges-card{position:relative;display:grid;gap:3px;justify-items:start;align-content:center;width:100%;height:148px;padding:0 24px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line);font-size:13px}
+.uc-alignment-edges-card>*{transition:transform var(--slow) var(--ease-out)}
+.uc-alignment-edges:has([value=before]:checked) .uc-alignment-edges-card>*{transform:translateX(var(--x))}
+.uc-alignment-edges-card b{font-size:17px;line-height:1.1}
+.uc-alignment-edges-logo{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,var(--accent) 50%,var(--field) 50%)}
+.uc-alignment-edges-button{margin-top:5px;padding:6px 14px;border-radius:9px;background:var(--solid);color:var(--on-solid);font-weight:600}
+/* One guide per part. In the After state they lie on top of each other. */
+.uc-alignment-edges-card i{position:absolute;inset:0 auto 0 23px;border-left:1.5px solid var(--good);opacity:.8;transition:transform var(--slow) var(--ease-out),border-color var(--slow)}
+.uc-alignment-edges:has([value=before]:checked) i{border-color:var(--bad)}
+/* Before and after switch, the same in every craft file. A second copy on one page needs its own radio name. */
+.uc-alignment-edges-note{display:grid;margin:0;font:13px/1.4 ui-monospace,monospace;color:var(--muted);text-align:center}
+.uc-alignment-edges-note span{grid-area:1/1;transition:opacity var(--base),visibility var(--base)}
+.uc-alignment-edges-note span:first-child,.uc-alignment-edges:has([value=before]:checked) .uc-alignment-edges-note span:last-child{opacity:0;visibility:hidden}
+.uc-alignment-edges:has([value=before]:checked) .uc-alignment-edges-note span:first-child{opacity:1;visibility:visible}
+.uc-alignment-edges-switch{display:flex;padding:2px;border-radius:99px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.uc-alignment-edges-switch label{position:relative;display:grid;place-items:center;min-width:84px;height:44px;border-radius:99px;font-weight:600;color:var(--muted);transition:background-color var(--base),color var(--base)}
+.uc-alignment-edges-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.uc-alignment-edges-switch label:has(:checked){background:var(--solid);color:var(--on-solid)}
+.uc-alignment-edges-switch label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.uc-alignment-edges *,.uc-alignment-edges *::before,.uc-alignment-edges *::after{transition-duration:0s!important}}
+</style>
+<div class="uc-alignment-edges">
+  <div class="uc-alignment-edges-card">
+    <i style="--x:0px"></i><i style="--x:44px"></i><i style="--x:12px"></i><i style="--x:28px"></i><i style="--x:62px"></i>
+    <span class="uc-alignment-edges-logo" style="--x:0px"></span>
+    <b style="--x:44px">Version 4.2</b>
+    <span style="--x:12px">Faster search on old phones</span>
+    <span style="--x:28px">Folders keep their order</span>
+    <span class="uc-alignment-edges-button" style="--x:62px">Update now</span>
+  </div>
+  <p class="uc-alignment-edges-note"><span>five left edges</span><span>one left edge</span></p>
+  <div class="uc-alignment-edges-switch" role="radiogroup" aria-label="Version">
+    <label><input type="radio" name="uc-alignment-edges" value="before">Before</label>
+    <label><input type="radio" name="uc-alignment-edges" value="after" checked>After</label>
+  </div>
+</div>

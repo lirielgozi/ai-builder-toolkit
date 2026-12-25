@@ -1,0 +1,45 @@
+<!--
+title: One hue neutrals
+rule: Give every neutral the same hue, so paper, text, lines and buttons belong to one page.
+use: The first step of any palette. Pick a hue, then make every grey a tint or shade of it.
+avoid: Status colours and the accent, which are allowed to leave the family.
+try: Switch between Before and After. The chips show the five neutrals in use
+source: reel 3
+order: 9
+-->
+<style>
+.uc-one-hue-neutrals{display:grid;justify-items:center;gap:12px;width:100%;max-width:264px;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-one-hue-neutrals *{box-sizing:border-box}
+/* After, all five come from the tokens, which share one hue. */
+.uc-one-hue-neutrals-card{--paper:var(--sunk);--text:var(--ink);--soft:var(--muted);--rule:var(--field);--btn:var(--solid);--on:var(--on-solid);width:100%;padding:14px;border-radius:14px;background:var(--paper);color:var(--text);transition:background-color var(--slow) var(--ease-out),color var(--slow) var(--ease-out)}
+/* Before, greys collected from five places. Kraft paper, slate text, green grey, blue line, zinc button. */
+.uc-one-hue-neutrals:has([value=before]:checked) .uc-one-hue-neutrals-card{--paper:light-dark(#efe3c6,#2f2a18);--text:light-dark(#1e3a5f,#dbeafe);--soft:light-dark(#5c7a6b,#8fb3a0);--rule:light-dark(#a9c4e4,#3b5a80);--btn:light-dark(#52525b,#a1a1aa);--on:light-dark(#fff,#18181b)}
+.uc-one-hue-neutrals-card *{transition:background-color var(--slow) var(--ease-out),color var(--slow) var(--ease-out),border-color var(--slow) var(--ease-out)}
+.uc-one-hue-neutrals-card p{margin:0 0 10px;padding-bottom:10px;border-bottom:2px solid var(--rule);font-size:13px;color:var(--soft)}
+.uc-one-hue-neutrals-card b{display:block;font-size:16px;color:var(--text)}
+.uc-one-hue-neutrals-foot{display:flex;align-items:center;gap:5px}
+.uc-one-hue-neutrals-foot i{width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px var(--line)}
+.uc-one-hue-neutrals-foot span{margin-left:auto;padding:8px 14px;border-radius:9px;background:var(--btn);color:var(--on);font-size:13px;font-weight:600}
+/* Before and after switch, the same in every craft file. A second copy on one page needs its own radio name. */
+.uc-one-hue-neutrals-note{display:grid;margin:0;font:13px/1.4 ui-monospace,monospace;color:var(--muted);text-align:center}
+.uc-one-hue-neutrals-note span{grid-area:1/1;transition:opacity var(--base),visibility var(--base)}
+.uc-one-hue-neutrals-note span:first-child,.uc-one-hue-neutrals:has([value=before]:checked) .uc-one-hue-neutrals-note span:last-child{opacity:0;visibility:hidden}
+.uc-one-hue-neutrals:has([value=before]:checked) .uc-one-hue-neutrals-note span:first-child{opacity:1;visibility:visible}
+.uc-one-hue-neutrals-switch{display:flex;padding:2px;border-radius:99px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.uc-one-hue-neutrals-switch label{position:relative;display:grid;place-items:center;min-width:84px;height:44px;border-radius:99px;font-weight:600;color:var(--muted);transition:background-color var(--base),color var(--base)}
+.uc-one-hue-neutrals-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.uc-one-hue-neutrals-switch label:has(:checked){background:var(--solid);color:var(--on-solid)}
+.uc-one-hue-neutrals-switch label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.uc-one-hue-neutrals *,.uc-one-hue-neutrals *::before,.uc-one-hue-neutrals *::after{transition-duration:0s!important}}
+</style>
+<div class="uc-one-hue-neutrals">
+  <div class="uc-one-hue-neutrals-card">
+    <p><b>Saturday bread class</b>Two seats left, starts at 10:00</p>
+    <div class="uc-one-hue-neutrals-foot"><i style="--c:var(--paper)"></i><i style="--c:var(--rule)"></i><i style="--c:var(--soft)"></i><i style="--c:var(--btn)"></i><i style="--c:var(--text)"></i><span>Book a seat</span></div>
+  </div>
+  <p class="uc-one-hue-neutrals-note"><span>five neutrals, five hues</span><span>five neutrals, one hue</span></p>
+  <div class="uc-one-hue-neutrals-switch" role="radiogroup" aria-label="Version">
+    <label><input type="radio" name="uc-one-hue-neutrals" value="before">Before</label>
+    <label><input type="radio" name="uc-one-hue-neutrals" value="after" checked>After</label>
+  </div>
+</div>

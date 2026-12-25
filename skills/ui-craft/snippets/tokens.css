@@ -1,0 +1,29 @@
+/* Shared tokens. Swap the values for the project's own. Every neutral shares the oxblood hue. */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#fff,#1d0a0e);
+  --surface:light-dark(#fff,#2a1116);
+  --raised:light-dark(#fff,#3a1a21);
+  --field:light-dark(#f8b3c0,#5a1826);
+  --sunk:light-dark(#f7ecee,#150609);
+  --ink:light-dark(#38101a,#fbeaed);
+  --muted:light-dark(#7a4f59,#cfa3ad);
+  --line:light-dark(rgb(56 16 26/.14),rgb(255 226 232/.16));
+  --solid:light-dark(#4a1220,#fbdfe5);
+  --on-solid:light-dark(#fff,#38101a);
+  --accent:light-dark(#1f3fd6,#9db0ff);
+  --on-accent:light-dark(#fff,#150609);
+  --good:light-dark(#2f6b3c,#9ad1a3);
+  --bad:light-dark(#c2261d,#ff9a8c);
+  --shadow:light-dark(rgb(74 18 32/.22),rgb(0 0 0/.5));
+  --radius:14px;
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-in:cubic-bezier(.5,0,.9,.4);
+  --ease-in-out:cubic-bezier(.65,0,.35,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --fast:120ms;
+  --base:220ms;
+  --slow:420ms;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}

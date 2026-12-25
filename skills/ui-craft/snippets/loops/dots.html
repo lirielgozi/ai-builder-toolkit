@@ -1,0 +1,179 @@
+<!--
+title: Dot loaders
+use: Small waits inside a button, a chat bubble or a table cell.
+avoid: Filling a whole screen. Three dots do not explain a long wait.
+try: Slow them down and look at the delay between one dot and the next
+source: reel 2
+size: wide
+order: 2
+-->
+<style>
+.uc-dots{container-type:inline-size;width:100%}
+.uc-dots__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 8px;margin:0;padding:0;list-style:none}
+@container (min-width:560px){.uc-dots__grid{grid-template-columns:repeat(8,1fr)}}
+.uc-dots__item{display:grid;justify-items:center;gap:10px;min-width:0;color:var(--ink);font-size:13px;line-height:1.2;text-align:center}
+
+/* Wave: start */
+.uc-dots-wave__dot{fill:currentColor;stroke:none}
+.uc-dots-wave__on{fill:var(--accent)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-dots-wave__dot{animation:uc-dots-wave-rise 1.35s var(--ease-in-out) infinite;animation-delay:calc(var(--i)*150ms)}
+}
+@keyframes uc-dots-wave-rise{0%,60%,100%{transform:none}30%{transform:translateY(-11px)}}
+/* Wave: end */
+
+/* Fade: start */
+.uc-dots-fade__dot{fill:currentColor;stroke:none}
+.uc-dots-fade__on{fill:var(--accent)}
+.uc-dots-fade__dot{opacity:calc(1 - var(--i)*.32)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-dots-fade__dot{animation:uc-dots-fade-pass 1.6s var(--ease-in-out) infinite;animation-delay:calc(var(--i)*260ms)}
+}
+@keyframes uc-dots-fade-pass{0%,70%,100%{opacity:.2}30%{opacity:1}}
+/* Fade: end */
+
+/* Stairs: start */
+.uc-dots-stairs__dot{fill:currentColor;stroke:none}
+.uc-dots-stairs__on{fill:var(--accent)}
+.uc-dots-stairs__dot{transform:translateY(calc(var(--i)*-8px))}
+@media (prefers-reduced-motion:no-preference){
+  .uc-dots-stairs__dot{animation:uc-dots-stairs-climb 2.4s var(--ease-in-out) infinite}
+}
+@keyframes uc-dots-stairs-climb{0%,8%,100%{transform:none}25%,42%{transform:translateY(calc(var(--i)*-9px))}55%,60%{transform:none}75%,90%{transform:translateY(calc((2 - var(--i))*-9px))}}
+/* Stairs: end */
+
+/* Swell: start */
+.uc-dots-swell__dot{fill:currentColor;stroke:none}
+.uc-dots-swell__on{fill:var(--accent)}
+.uc-dots-swell__dot{transform-box:fill-box;transform-origin:center;transform:scale(.6)}
+.uc-dots-swell__on{transform:scale(1.3)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-dots-swell__dot{animation:uc-dots-swell-size 1.6s var(--ease-in-out) infinite;animation-delay:calc(var(--i)*220ms)}
+}
+@keyframes uc-dots-swell-size{0%,65%,100%{transform:scale(.5)}30%{transform:scale(1.35)}}
+/* Swell: end */
+
+/* Merge: start */
+.uc-dots-merge__dot{fill:currentColor;stroke:none}
+.uc-dots-merge__on{fill:var(--accent)}
+.uc-dots-merge__dot{--x:-8px;transform:translateX(var(--x))}
+.uc-dots-merge__on{--x:8px;opacity:.85}
+@media (prefers-reduced-motion:no-preference){
+  .uc-dots-merge__dot{animation:uc-dots-merge-meet 1.9s var(--ease-in-out) infinite alternate}
+}
+@keyframes uc-dots-merge-meet{from{transform:translateX(calc(var(--x)*1.4))}to{transform:translateX(calc(var(--x)*-.1))}}
+/* Merge: end */
+
+/* Trio: start */
+.uc-dots-trio__dot{fill:currentColor;stroke:none}
+.uc-dots-trio__on{fill:var(--accent)}
+.uc-dots-trio{transform-origin:50% 54%}
+@media (prefers-reduced-motion:no-preference){
+  .uc-dots-trio{animation:uc-dots-trio-turn 2.4s var(--ease-in-out) infinite}
+}
+@keyframes uc-dots-trio-turn{to{transform:rotate(1turn)}}
+/* Trio: end */
+
+/* Shuffle: start */
+.uc-dots-shuffle__dot{fill:currentColor;stroke:none}
+.uc-dots-shuffle__on{fill:var(--accent)}
+.uc-dots-shuffle__dot:nth-child(2){transform:translate(11px,19px)}
+.uc-dots-shuffle__dot:nth-child(3){transform:translate(-11px,19px)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-dots-shuffle__dot{animation:uc-dots-shuffle-swap 3s var(--ease-in-out) infinite;animation-delay:calc(var(--i)*-1s)}
+}
+@keyframes uc-dots-shuffle-swap{0%,18%,100%{transform:none}33%,51%{transform:translate(11px,19px)}66%,84%{transform:translate(-11px,19px)}}
+/* Shuffle: end */
+
+/* Switch: start */
+.uc-dots-switch__dot{fill:currentColor;stroke:none}
+.uc-dots-switch__on{fill:var(--accent)}
+.uc-dots-switch__pair{transform-origin:24px 24px}
+@media (prefers-reduced-motion:no-preference){
+  .uc-dots-switch__pair{animation:uc-dots-switch-turn 2.6s infinite}
+}
+@keyframes uc-dots-switch-turn{0%{transform:none;animation-timing-function:var(--ease-in-out)}50%{transform:rotate(180deg);animation-timing-function:var(--ease-in-out)}100%{transform:rotate(360deg)}}
+/* Switch: end */
+</style>
+<div class="uc-dots">
+  <ul class="uc-dots__grid">
+    <!-- Wave: start -->
+    <li class="uc-dots__item">
+      <svg class="uc-dots-wave" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle class="uc-dots-wave__dot" style="--i:0" cx="10" cy="24" r="4.5"/>
+        <circle class="uc-dots-wave__dot uc-dots-wave__on" style="--i:1" cx="24" cy="24" r="4.5"/>
+        <circle class="uc-dots-wave__dot" style="--i:2" cx="38" cy="24" r="4.5"/>
+      </svg>
+      Wave
+    </li>
+    <!-- Wave: end -->
+    <!-- Fade: start -->
+    <li class="uc-dots__item">
+      <svg class="uc-dots-fade" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle class="uc-dots-fade__dot uc-dots-fade__on" style="--i:0" cx="10" cy="24" r="4.5"/>
+        <circle class="uc-dots-fade__dot" style="--i:1" cx="24" cy="24" r="4.5"/>
+        <circle class="uc-dots-fade__dot" style="--i:2" cx="38" cy="24" r="4.5"/>
+      </svg>
+      Fade
+    </li>
+    <!-- Fade: end -->
+    <!-- Stairs: start -->
+    <li class="uc-dots__item">
+      <svg class="uc-dots-stairs" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle class="uc-dots-stairs__dot" style="--i:0" cx="10" cy="33" r="4.5"/>
+        <circle class="uc-dots-stairs__dot" style="--i:1" cx="24" cy="33" r="4.5"/>
+        <circle class="uc-dots-stairs__dot uc-dots-stairs__on" style="--i:2" cx="38" cy="33" r="4.5"/>
+      </svg>
+      Stairs
+    </li>
+    <!-- Stairs: end -->
+    <!-- Swell: start -->
+    <li class="uc-dots__item">
+      <svg class="uc-dots-swell" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle class="uc-dots-swell__dot" style="--i:0" cx="10" cy="24" r="4.5"/>
+        <circle class="uc-dots-swell__dot uc-dots-swell__on" style="--i:1" cx="24" cy="24" r="4.5"/>
+        <circle class="uc-dots-swell__dot" style="--i:2" cx="38" cy="24" r="4.5"/>
+      </svg>
+      Swell
+    </li>
+    <!-- Swell: end -->
+    <!-- Merge: start -->
+    <li class="uc-dots__item">
+      <svg class="uc-dots-merge" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle class="uc-dots-merge__dot" style="--i:0" cx="24" cy="24" r="7.5"/>
+        <circle class="uc-dots-merge__dot uc-dots-merge__on" style="--i:1" cx="24" cy="24" r="7.5"/>
+      </svg>
+      Merge
+    </li>
+    <!-- Merge: end -->
+    <!-- Trio: start -->
+    <li class="uc-dots__item">
+      <svg class="uc-dots-trio" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle class="uc-dots-trio__dot uc-dots-trio__on" cx="24" cy="14" r="5"/>
+        <circle class="uc-dots-trio__dot" cx="34.4" cy="32" r="5"/>
+        <circle class="uc-dots-trio__dot" cx="13.6" cy="32" r="5"/>
+      </svg>
+      Trio
+    </li>
+    <!-- Trio: end -->
+    <!-- Shuffle: start -->
+    <li class="uc-dots__item">
+      <svg class="uc-dots-shuffle" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle class="uc-dots-shuffle__dot uc-dots-shuffle__on" style="--i:0" cx="24" cy="14" r="5"/>
+        <circle class="uc-dots-shuffle__dot" style="--i:1" cx="24" cy="14" r="5"/>
+        <circle class="uc-dots-shuffle__dot" style="--i:2" cx="24" cy="14" r="5"/>
+      </svg>
+      Shuffle
+    </li>
+    <!-- Shuffle: end -->
+    <!-- Switch: start -->
+    <li class="uc-dots__item">
+      <svg class="uc-dots-switch" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle class="uc-dots-switch__dot" cx="24" cy="24" r="2"/>
+        <g class="uc-dots-switch__pair"><circle class="uc-dots-switch__dot" cx="11" cy="24" r="6"/><circle class="uc-dots-switch__dot uc-dots-switch__on" cx="37" cy="24" r="6"/></g>
+      </svg>
+      Switch
+    </li>
+    <!-- Switch: end -->
+  </ul>
+</div>

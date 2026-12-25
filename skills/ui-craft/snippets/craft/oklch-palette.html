@@ -1,0 +1,48 @@
+<!--
+title: OKLCH palette
+rule: Hold lightness still in OKLCH and turn only the hue, so every colour in a set looks equally bright.
+use: Chart series, tags, calendars and any set of colours that should rank the same.
+avoid: Sets that need to survive greyscale printing or colour blindness. Equal lightness removes that cue, so add labels.
+try: Switch between Before and After. Bar height is real lightness
+source: reel 4
+order: 3
+-->
+<style>
+.uc-oklch-palette{display:grid;justify-items:center;gap:12px;width:100%;max-width:264px;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-oklch-palette *{box-sizing:border-box}
+.uc-oklch-palette-bars{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:100%;height:124px;margin:0;padding:0;list-style:none}
+.uc-oklch-palette-bars li{display:grid;grid-template-rows:1fr auto;gap:4px;overflow:hidden;text-align:center;font-size:13px;color:var(--muted);counter-reset:l 76}
+.uc-oklch-palette-bars li::after{content:counter(l);background:inherit}
+/* Same lightness and chroma, only --h changes. */
+.uc-oklch-palette-bars span{border-radius:8px 8px 0 0;background:oklch(76% .125 var(--h));transition:background-color var(--slow) var(--ease-out),transform var(--slow) var(--ease-out);transform:translateY(33%)}
+.uc-oklch-palette-bars div{overflow:hidden;display:grid}
+/* The hsl() set claims 50% for all six. Its measured OKLCH lightness is --l, drawn here from 40 to 95. */
+.uc-oklch-palette:has([value=before]:checked) li{counter-reset:l var(--l)}
+.uc-oklch-palette:has([value=before]:checked) li span{background:hsl(var(--hsl) 90% 50%);transform:translateY(calc((93 - var(--l))*1.85%))}
+/* Before and after switch, the same in every craft file. A second copy on one page needs its own radio name. */
+.uc-oklch-palette-note{display:grid;margin:0;font:13px/1.4 ui-monospace,monospace;color:var(--muted);text-align:center}
+.uc-oklch-palette-note span{grid-area:1/1;transition:opacity var(--base),visibility var(--base)}
+.uc-oklch-palette-note span:first-child,.uc-oklch-palette:has([value=before]:checked) .uc-oklch-palette-note span:last-child{opacity:0;visibility:hidden}
+.uc-oklch-palette:has([value=before]:checked) .uc-oklch-palette-note span:first-child{opacity:1;visibility:visible}
+.uc-oklch-palette-switch{display:flex;padding:2px;border-radius:99px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.uc-oklch-palette-switch label{position:relative;display:grid;place-items:center;min-width:84px;height:44px;border-radius:99px;font-weight:600;color:var(--muted);transition:background-color var(--base),color var(--base)}
+.uc-oklch-palette-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.uc-oklch-palette-switch label:has(:checked){background:var(--solid);color:var(--on-solid)}
+.uc-oklch-palette-switch label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.uc-oklch-palette *,.uc-oklch-palette *::before,.uc-oklch-palette *::after{transition-duration:0s!important}}
+</style>
+<div class="uc-oklch-palette">
+  <ul class="uc-oklch-palette-bars" aria-label="Measured lightness of six colours">
+    <li style="--h:25;--hsl:0;--l:61"><div><span></span></div></li>
+    <li style="--h:65;--hsl:40;--l:78"><div><span></span></div></li>
+    <li style="--h:105;--hsl:60;--l:93"><div><span></span></div></li>
+    <li style="--h:150;--hsl:130;--l:84"><div><span></span></div></li>
+    <li style="--h:250;--hsl:215;--l:57"><div><span></span></div></li>
+    <li style="--h:300;--hsl:265;--l:50"><div><span></span></div></li>
+  </ul>
+  <p class="uc-oklch-palette-note"><span>hsl(h 90% 50%)</span><span>oklch(76% .125 h)</span></p>
+  <div class="uc-oklch-palette-switch" role="radiogroup" aria-label="Version">
+    <label><input type="radio" name="uc-oklch-palette" value="before">Before</label>
+    <label><input type="radio" name="uc-oklch-palette" value="after" checked>After</label>
+  </div>
+</div>

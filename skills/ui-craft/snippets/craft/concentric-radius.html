@@ -1,0 +1,44 @@
+<!--
+title: Concentric radius
+rule: The inner radius is the outer radius minus the padding, and never below zero.
+use: Any rounded box inside another rounded box, such as a photo in a card or a button in a bar.
+avoid: When the padding is larger than the outer radius. The inner corner is then square, or picks its own small radius.
+try: Switch between Before and After
+source: reel 4
+order: 1
+-->
+<style>
+.uc-concentric-radius{display:grid;justify-items:center;gap:12px;width:100%;max-width:264px;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-concentric-radius *{box-sizing:border-box}
+.uc-concentric-radius-crop{position:relative;width:100%;height:140px;overflow:hidden;border-radius:12px;background:var(--sunk)}
+.uc-concentric-radius-card{--outer:64px;--pad:24px;position:absolute;inset:16px -60px -80px 16px;padding:var(--pad);border-radius:var(--outer);background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+/* The rule. 64 minus 24 leaves 40, so both curves share one centre. */
+.uc-concentric-radius-photo{height:100%;border-radius:max(0px,calc(var(--outer) - var(--pad)));background:var(--field);transition:border-radius var(--slow) var(--ease-out)}
+.uc-concentric-radius:has([value=before]:checked) .uc-concentric-radius-photo{border-radius:var(--outer)}
+/* Two rulers. The side gap is fixed, the corner ruler grows with the mistake. */
+.uc-concentric-radius-card i{position:absolute;width:24px;height:4px;border-radius:1px;background:var(--good);transform-origin:0 50%;transition:scale var(--slow) var(--ease-out),background-color var(--slow)}
+.uc-concentric-radius-side{left:0;top:88px}
+.uc-concentric-radius-corner{left:18.7px;top:16.7px;rotate:45deg}
+.uc-concentric-radius:has([value=before]:checked) .uc-concentric-radius-corner{scale:1.41 1;background:var(--bad)}
+/* Before and after switch, the same in every craft file. A second copy on one page needs its own radio name. */
+.uc-concentric-radius-note{display:grid;margin:0;font:13px/1.4 ui-monospace,monospace;color:var(--muted);text-align:center}
+.uc-concentric-radius-note span{grid-area:1/1;transition:opacity var(--base),visibility var(--base)}
+.uc-concentric-radius-note span:first-child,.uc-concentric-radius:has([value=before]:checked) .uc-concentric-radius-note span:last-child{opacity:0;visibility:hidden}
+.uc-concentric-radius:has([value=before]:checked) .uc-concentric-radius-note span:first-child{opacity:1;visibility:visible}
+.uc-concentric-radius-switch{display:flex;padding:2px;border-radius:99px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.uc-concentric-radius-switch label{position:relative;display:grid;place-items:center;min-width:84px;height:44px;border-radius:99px;font-weight:600;color:var(--muted);transition:background-color var(--base),color var(--base)}
+.uc-concentric-radius-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.uc-concentric-radius-switch label:has(:checked){background:var(--solid);color:var(--on-solid)}
+.uc-concentric-radius-switch label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.uc-concentric-radius *,.uc-concentric-radius *::before,.uc-concentric-radius *::after{transition-duration:0s!important}}
+</style>
+<div class="uc-concentric-radius">
+  <div class="uc-concentric-radius-crop" role="img" aria-label="Zoomed corner of a card with a photo inside">
+    <div class="uc-concentric-radius-card"><div class="uc-concentric-radius-photo"></div><i class="uc-concentric-radius-side"></i><i class="uc-concentric-radius-corner"></i></div>
+  </div>
+  <p class="uc-concentric-radius-note"><span>Side gap 24px, corner 34px</span><span>24px all the way round</span></p>
+  <div class="uc-concentric-radius-switch" role="radiogroup" aria-label="Version">
+    <label><input type="radio" name="uc-concentric-radius" value="before">Before</label>
+    <label><input type="radio" name="uc-concentric-radius" value="after" checked>After</label>
+  </div>
+</div>

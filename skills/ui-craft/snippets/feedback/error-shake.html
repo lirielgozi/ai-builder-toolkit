@@ -1,0 +1,75 @@
+<!--
+title: Error shake
+use: A short form sent with a value that cannot work, such as a wrong code or reference.
+avoid: Checking while someone types, several fields at once, or errors that are not theirs, such as a lost connection.
+try: Press Find, fix what it asks for, then press again
+source: reel 9
+-->
+<style>
+.uc-error-shake{width:100%;max-width:264px;color:var(--ink);font-size:15px;line-height:1.35}
+.uc-error-shake *{box-sizing:border-box}
+.uc-error-shake label{display:block;margin-bottom:8px;font-weight:600}
+.uc-error-shake .row{position:relative}
+.uc-error-shake input{width:100%;height:52px;padding:0 44px 0 14px;border:1.5px solid var(--muted);border-radius:12px;background:var(--surface);color:inherit;font:600 19px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;outline:0 solid transparent;transition:border-color var(--fast),box-shadow var(--slow) var(--ease-out)}
+.uc-error-shake input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* The state shows in the border, the icon and the words, so it never rests on colour alone. */
+.uc-error-shake [aria-invalid=true]{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad),0 0 0 7px color-mix(in srgb,var(--bad) 20%,transparent)}
+.uc-error-shake [data-state=ok] input{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good)}
+.uc-error-shake svg{position:absolute;right:13px;top:15px;width:22px;height:22px;opacity:0;scale:.5;pointer-events:none;transition:opacity var(--fast),scale var(--base) var(--spring)}
+.uc-error-shake [data-state=bad] .no,.uc-error-shake [data-state=ok] .yes{opacity:1;scale:1}
+.uc-error-shake .no{fill:var(--bad)}
+.uc-error-shake .yes{fill:none;stroke:var(--good);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+/* Room for two lines is kept, so the button does not jump when the message comes. */
+.uc-error-shake p{min-height:2.7em;margin:10px 0 12px;color:var(--muted)}
+.uc-error-shake [data-state=bad] p{color:var(--bad);font-weight:600}
+.uc-error-shake [data-state=ok] p{color:var(--good);font-weight:600}
+.uc-error-shake button{width:100%;height:48px;border:0;border-radius:12px;background:var(--solid);color:var(--on-solid);font:inherit;font-weight:650;cursor:pointer;transition:scale var(--fast)}
+.uc-error-shake button:active{scale:.98}
+.uc-error-shake button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.uc-error-shake :is(svg,button){scale:1;transition:opacity var(--fast)}}
+</style>
+<form class="uc-error-shake" novalidate>
+  <div class="move">
+    <label for="uc-error-shake-ref">Booking reference</label>
+    <div class="row"><input id="uc-error-shake-ref" value="K7M2" autocomplete="off" spellcheck="false" aria-describedby="uc-error-shake-say">
+      <svg class="no" viewBox="0 0 22 22" aria-hidden="true"><path fill-rule="evenodd" d="M11 1a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM9.6 5.500h2.800l-.4 7h-2zM11 14.200a1.400 1.400 0 1 0 0 2.800 1.400 1.400 0 0 0 0-2.800Z"/></svg>
+      <svg class="yes" viewBox="0 0 22 22" aria-hidden="true"><path d="m4 11.500 4.700 4.700L18 6.500"/></svg></div>
+    <p id="uc-error-shake-say" aria-live="polite">It is in your confirmation email.</p>
+  </div>
+  <button>Find my booking</button>
+</form>
+<script>
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll('.uc-error-shake').forEach(root => {
+    const box = root.querySelector('.move'), field = root.querySelector('input'), say = root.querySelector('p');
+    const hint = say.textContent;
+    let shake;
+    // The words say what to do next. "Invalid value" would leave the person to guess.
+    const problem = v => !v ? 'Type the 6 characters from your confirmation email.'
+      : /[^a-z0-9]/i.test(v) ? 'Use only letters and numbers, like K7M2QX.'
+      : v.length !== 6 ? `This has ${v.length} character${v.length > 1 ? 's' : ''}. A reference has 6, like K7M2QX.` : '';
+    const read = () => field.value.replace(/[\s-]/g, ''); // spaces and dashes are not worth an error
+    function show(state, text) {
+      box.dataset.state = state;
+      if (state === 'bad') field.setAttribute('aria-invalid', 'true'); else field.removeAttribute('aria-invalid');
+      if (say.textContent !== text) say.textContent = text;
+    }
+    root.addEventListener('submit', e => {
+      e.preventDefault();
+      const wrong = problem(read());
+      if (!wrong) return show('ok', 'That works. Opening your booking.');
+      show('bad', wrong);
+      field.focus(); // and what was typed stays
+      if (calm.matches) return;
+      const x = parseFloat(getComputedStyle(box).translate) || 0; // a second press starts from where it is now
+      shake?.cancel();
+      shake = box.animate({ translate: [`${x}px`, '-6px', '5px', '-3px', '2px', '0px'] }, { duration: 350, easing: 'ease-out' });
+    });
+    // Typing never raises an error. It only takes one away, as soon as the value is right.
+    field.addEventListener('input', () => {
+      if (box.dataset.state === 'ok' || (box.dataset.state === 'bad' && !problem(read()))) show('', hint);
+    });
+  });
+})();
+</script>

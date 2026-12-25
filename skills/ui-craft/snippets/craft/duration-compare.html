@@ -1,0 +1,48 @@
+<!--
+title: Durations compared
+rule: About 100 ms for a press, 200 to 300 ms for something that moves, and close to a second only when it is worth watching.
+use: Setting the time of any transition. Same distance and same curve in all three.
+avoid: Longer times for things people do all day. They are waiting, not watching.
+try: Press Replay
+source: reel 1
+order: 17
+-->
+<style>
+.uc-duration-compare{display:grid;justify-items:center;gap:12px;width:100%;max-width:264px;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-duration-compare *{box-sizing:border-box}
+.uc-duration-compare-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin:0;padding:0;list-style:none;text-align:center;font-size:13px;line-height:1.3;color:var(--muted)}
+.uc-duration-compare-slot{position:relative;height:112px;margin-bottom:8px;overflow:hidden;border-radius:12px;background:var(--sunk)}
+/* A small sheet opens from below, the most common move in an app. */
+.uc-duration-compare-slot i{position:absolute;inset:26px 8px -12px;border-radius:9px;background:linear-gradient(var(--muted) 0 0) 10px 12px/45% 6px no-repeat,linear-gradient(var(--line) 0 0) 10px 26px/65% 5px no-repeat,linear-gradient(var(--line) 0 0) 10px 38px/55% 5px no-repeat,var(--raised);box-shadow:0 0 0 1px var(--line)}
+/* The sheets rest open. Replay adds the class play. */
+.uc-duration-compare.play .uc-duration-compare-slot i{animation:uc-duration-compare-open var(--time) var(--ease-out) .3s both}
+.uc-duration-compare-cols b{display:block;font-size:16px;color:var(--ink)}
+/* The middle one is the default to reach for, so it is the only one in colour. */
+.uc-duration-compare-pick .uc-duration-compare-slot{background:var(--field)}
+@keyframes uc-duration-compare-open{from{transform:translateY(100%)}to{transform:none}}
+.uc-duration-compare-replay{min-height:44px;padding:0 20px;border:1px solid var(--line);border-radius:99px;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color var(--fast),scale var(--fast)}
+.uc-duration-compare-replay:hover{background:var(--sunk)}
+.uc-duration-compare-replay:active{scale:.96}
+.uc-duration-compare-replay:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.uc-duration-compare.play .uc-duration-compare-slot i{animation:none}}
+</style>
+<div class="uc-duration-compare">
+  <ul class="uc-duration-compare-cols">
+    <li><div class="uc-duration-compare-slot"><i style="--time:100ms"></i></div><b>100 ms</b>A blink</li>
+    <li class="uc-duration-compare-pick"><div class="uc-duration-compare-slot"><i style="--time:300ms"></i></div><b>300 ms</b>Just right</li>
+    <li><div class="uc-duration-compare-slot"><i style="--time:1000ms"></i></div><b>1 s</b>Waiting</li>
+  </ul>
+  <button class="uc-duration-compare-replay" type="button">Replay</button>
+</div>
+<script>
+(() => {
+  document.querySelectorAll('.uc-duration-compare').forEach((root) => {
+    // All three start together, also when pressed in the middle of a run.
+    root.querySelector('button').addEventListener('click', () => {
+      root.classList.remove('play');
+      void root.offsetWidth;
+      root.classList.add('play');
+    });
+  });
+})();
+</script>

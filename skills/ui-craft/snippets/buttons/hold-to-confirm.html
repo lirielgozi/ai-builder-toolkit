@@ -1,0 +1,97 @@
+<!--
+title: Hold to confirm
+use: Destructive actions that are hard to undo, instead of a second dialog
+avoid: Everyday actions, or anything that can simply offer Undo
+try: Hold it down, or let go early
+source: reel 6
+-->
+<style>
+.uc-hold-to-confirm{display:inline-block}
+.uc-hold-to-confirm button{
+  --p:0; /* 0 to 1, how far the hold has come. Written by the script. */
+  position:relative;padding:0;border:0;border-radius:12px;background:color-mix(in oklab,var(--bad) 11%,var(--surface));color:var(--bad);
+  font:inherit;font-size:15px;font-weight:600;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  scale:calc(1 - var(--p)*.04); /* gives way slightly under the finger */
+  transition:transform var(--slow) var(--ease-out); /* for the way back from done */
+}
+.uc-hold-to-confirm button:focus-visible{outline:2px solid var(--bad);outline-offset:3px}
+.uc-hold-to-confirm .face{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 20px 0 17px;border-radius:inherit}
+/* The script clones the face in solid red. The wipe inverts the label exactly along its edge. */
+.uc-hold-to-confirm .fill{position:absolute;inset:0;background:var(--bad);color:var(--on-accent);clip-path:inset(0 calc(100% - var(--p)*100%) 0 0)}
+.uc-hold-to-confirm svg{width:20px;height:20px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* The lid lifts a crack during the hold, then flips open from its left hinge. */
+.uc-hold-to-confirm .lid{transform-origin:4px 7px;transform:rotate(calc(var(--p)*-9deg));transition:transform var(--slow) var(--spring)}
+.uc-hold-to-confirm .labels{display:grid;text-align:left}
+.uc-hold-to-confirm .labels span{grid-area:1/1;transition:opacity var(--base),filter var(--base)}
+.uc-hold-to-confirm .after,.uc-hold-to-confirm .done .before{opacity:0;filter:blur(4px)}
+.uc-hold-to-confirm .done .after{opacity:1;filter:none}
+.uc-hold-to-confirm .done{animation:uc-hold-to-confirm-pop var(--slow) var(--ease-out)}
+.uc-hold-to-confirm .done .lid{transform:translate(-1px,-2px) rotate(-34deg)}
+@keyframes uc-hold-to-confirm-pop{0%{transform:none}35%{transform:scale(1.1)}70%{transform:scale(1.03)}100%{transform:scale(1.04)}}
+.uc-hold-to-confirm .done{transform:scale(1.04)} /* cancels the 4 percent give, so it rests at full size */
+.uc-hold-to-confirm [role=status]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){
+  .uc-hold-to-confirm button{scale:none;transform:none!important;animation:none!important}
+  .uc-hold-to-confirm .fill{clip-path:none;opacity:var(--p)} /* the hold still shows, as a fade */
+  .uc-hold-to-confirm .lid{transition:none}
+}
+</style>
+<div class="uc-hold-to-confirm">
+  <button type="button" aria-label="Hold to delete project">
+    <span class="face">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="lid" d="M4 7h16M9 7V4.8c0-.5.4-.8.8-.8h4.4c.5 0 .8.4.8.8V7"/><path d="M6 7l.9 12.1c.1.8.7 1.4 1.5 1.4h7.2c.8 0 1.4-.6 1.5-1.4L18 7M12 11.5v5"/></svg>
+      <span class="labels"><span class="before">Hold to delete</span><span class="after">Deleted</span></span>
+    </span>
+  </button>
+  <span role="status"></span>
+</div>
+<script>
+(() => {
+  const HOLD = 1.2; // seconds. Long enough to change your mind, short enough not to annoy
+  document.querySelectorAll('.uc-hold-to-confirm').forEach(root => {
+    const btn = root.querySelector('button'), status = root.querySelector('[role=status]');
+    const fill = btn.querySelector('.face').cloneNode(true);
+    fill.classList.add('fill');
+    fill.setAttribute('aria-hidden', 'true');
+    btn.append(fill);
+    let p = 0, held = false, done = false, raf = 0, last = 0, armed = 0;
+    const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    function tick(now) {
+      const dt = Math.min(Math.max(now - last, 0) / 1000, .05);
+      last = now;
+      if (root.closest('[data-paused]')) held = false;
+      // Steady while held, so the wait is predictable. Released, it drains fast and then slows.
+      p = held ? Math.min(1, p + dt / HOLD) : Math.max(0, p - (p * 8 + .5) * dt);
+      btn.style.setProperty('--p', p);
+      raf = 0;
+      if (held && p === 1) finish(); else if (held || p > 0) raf = requestAnimationFrame(tick);
+    }
+    const press = () => { if (!done) { held = true; run(); } };
+    const release = () => { held = false; };
+    function finish() {
+      held = false; done = true;
+      btn.style.setProperty('--p', p = 1);
+      btn.classList.add('done');
+      status.textContent = 'Project deleted';
+      // Do the real work here. The demo puts everything back.
+      setTimeout(() => { done = false; btn.classList.remove('done'); status.textContent = ''; run(); }, 2200);
+    }
+    btn.addEventListener('pointerdown', e => { if (e.button === 0) press(); });
+    ['pointerup', 'pointerleave', 'pointercancel', 'blur', 'keyup'].forEach(t => btn.addEventListener(t, release));
+    btn.addEventListener('contextmenu', e => e.preventDefault()); // a long touch would open it
+    btn.addEventListener('keydown', e => {
+      if (e.key !== ' ' && e.key !== 'Enter') return;
+      e.preventDefault();
+      if (!e.repeat) press();
+    });
+    btn.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); }); // Firefox clicks on release, and a tap must not confirm
+    // Screen readers send a bare click and cannot hold, so they confirm by activating twice.
+    btn.addEventListener('click', e => {
+      if (e.detail || done) return;
+      if (Date.now() - armed < 5000) { armed = 0; return finish(); }
+      armed = Date.now();
+      status.textContent = 'Activate again to delete the project';
+    });
+  });
+})();
+</script>

@@ -1,0 +1,40 @@
+<!--
+title: Alpha borders
+rule: Draw borders in transparent black on light surfaces and transparent white on dark ones, so each border takes the colour under it.
+use: Cards, inputs and dividers that sit on more than one background colour.
+avoid: Borders that must meet a contrast ratio on their own, such as the only edge of a form field. Make those stronger.
+try: Switch between Before and After
+source: reel 4
+order: 2
+-->
+<style>
+.uc-alpha-borders{display:grid;justify-items:center;gap:12px;width:100%;max-width:264px;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-alpha-borders *{box-sizing:border-box}
+.uc-alpha-borders-row{display:grid;grid-template-columns:repeat(3,1fr);width:100%;overflow:hidden;border-radius:14px}
+.uc-alpha-borders-row div{display:grid;place-items:center;height:140px;color:var(--ink)}
+/* The three surfaces are fixed samples. Each one declares its own scheme, so light-dark() picks the right alpha. */
+.uc-alpha-borders-row>:nth-child(1){color-scheme:light;background:#f6dfae}
+.uc-alpha-borders-row>:nth-child(2){color-scheme:light;background:#8fb8f4}
+.uc-alpha-borders-row>:nth-child(3){color-scheme:dark;background:#4a1428}
+.uc-alpha-borders-row span{display:grid;place-items:center;width:66px;height:84px;border:2px solid light-dark(rgb(0 0 0/.14),rgb(255 255 255/.2));border-radius:12px;font-weight:600;transition:border-color var(--slow) var(--ease-out)}
+.uc-alpha-borders:has([value=before]:checked) .uc-alpha-borders-row span{border-color:#e4e4e7}
+/* Before and after switch, the same in every craft file. A second copy on one page needs its own radio name. */
+.uc-alpha-borders-note{display:grid;margin:0;font:13px/1.4 ui-monospace,monospace;color:var(--muted);text-align:center}
+.uc-alpha-borders-note span{grid-area:1/1;transition:opacity var(--base),visibility var(--base)}
+.uc-alpha-borders-note span:first-child,.uc-alpha-borders:has([value=before]:checked) .uc-alpha-borders-note span:last-child{opacity:0;visibility:hidden}
+.uc-alpha-borders:has([value=before]:checked) .uc-alpha-borders-note span:first-child{opacity:1;visibility:visible}
+.uc-alpha-borders-switch{display:flex;padding:2px;border-radius:99px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.uc-alpha-borders-switch label{position:relative;display:grid;place-items:center;min-width:84px;height:44px;border-radius:99px;font-weight:600;color:var(--muted);transition:background-color var(--base),color var(--base)}
+.uc-alpha-borders-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.uc-alpha-borders-switch label:has(:checked){background:var(--solid);color:var(--on-solid)}
+.uc-alpha-borders-switch label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.uc-alpha-borders *,.uc-alpha-borders *::before,.uc-alpha-borders *::after{transition-duration:0s!important}}
+</style>
+<div class="uc-alpha-borders">
+  <div class="uc-alpha-borders-row"><div><span>Sand</span></div><div><span>Sky</span></div><div><span>Wine</span></div></div>
+  <p class="uc-alpha-borders-note"><span>#e4e4e7 on everything</span><span>black 14%, white 20% on dark</span></p>
+  <div class="uc-alpha-borders-switch" role="radiogroup" aria-label="Version">
+    <label><input type="radio" name="uc-alpha-borders" value="before">Before</label>
+    <label><input type="radio" name="uc-alpha-borders" value="after" checked>After</label>
+  </div>
+</div>

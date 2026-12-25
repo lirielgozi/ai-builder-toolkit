@@ -1,0 +1,176 @@
+<!--
+title: Ring loaders
+use: A wait of one to ten seconds with no known length. Pick one and use it everywhere.
+avoid: Waits under half a second, or when you know the progress. Show a bar instead.
+try: Compare Dashes with Orbit. Even speed feels like a machine, eased speed feels alive
+source: reel 2
+size: wide
+order: 1
+-->
+<style>
+.uc-loaders{container-type:inline-size;width:100%}
+.uc-loaders__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 8px;margin:0;padding:0;list-style:none}
+@container (min-width:560px){.uc-loaders__grid{grid-template-columns:repeat(8,1fr)}}
+.uc-loaders__item{display:grid;justify-items:center;gap:10px;min-width:0;color:var(--ink);font-size:13px;line-height:1.2;text-align:center}
+
+/* Sweep: start */
+.uc-loaders-sweep{color:color-mix(in srgb,var(--ink) 18%,transparent)}
+.uc-loaders-sweep__arc{stroke:var(--accent);stroke-dasharray:60 40;transform-origin:24px 24px}
+@media (prefers-reduced-motion:no-preference){
+  .uc-loaders-sweep__arc{animation:uc-loaders-sweep-grow 1.6s var(--ease-in-out) infinite,uc-loaders-sweep-turn 2.4s linear infinite}
+}
+@keyframes uc-loaders-sweep-grow{0%{stroke-dasharray:1 99;stroke-dashoffset:0}50%{stroke-dasharray:72 28;stroke-dashoffset:-12}100%{stroke-dasharray:1 99;stroke-dashoffset:-99}}
+@keyframes uc-loaders-sweep-turn{to{transform:rotate(1turn)}}
+/* Sweep: end */
+
+/* Chase: start */
+.uc-loaders-chase{width:37px;height:37px;margin:9.5px;border-radius:50%;background:conic-gradient(transparent 6%,var(--accent) 48%,transparent 48% 56%,var(--ink) 98%,transparent 98%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
+@media (prefers-reduced-motion:no-preference){
+  .uc-loaders-chase{animation:uc-loaders-chase-turn 1.7s linear infinite}
+}
+@keyframes uc-loaders-chase-turn{to{transform:rotate(1turn)}}
+/* Chase: end */
+
+/* Orbit: start */
+.uc-loaders-orbit__track{opacity:.18}
+.uc-loaders-orbit__moon{color:var(--accent);transform-origin:24px 24px}
+.uc-loaders-orbit__moon circle{fill:currentColor}
+@media (prefers-reduced-motion:no-preference){
+  .uc-loaders-orbit__moon{animation:uc-loaders-orbit-turn 1.9s var(--ease-in-out) infinite}
+}
+@keyframes uc-loaders-orbit-turn{to{transform:rotate(1turn)}}
+/* Orbit: end */
+
+/* Split: start */
+.uc-loaders-split{transform-origin:center}
+.uc-loaders-split__half{stroke-dasharray:62 100;stroke-dashoffset:-19}
+.uc-loaders-split__on{stroke:var(--accent)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-loaders-split{animation:uc-loaders-split-turn 3.2s var(--ease-in-out) infinite}
+  .uc-loaders-split__half{animation:uc-loaders-split-part 1.6s var(--ease-in-out) infinite}
+}
+@keyframes uc-loaders-split-turn{0%{transform:rotate(0);animation-timing-function:var(--ease-in-out)}50%{transform:rotate(180deg);animation-timing-function:var(--ease-in-out)}100%{transform:rotate(360deg)}}
+@keyframes uc-loaders-split-part{0%,100%{stroke-dasharray:96 100;stroke-dashoffset:-2}50%{stroke-dasharray:36 100;stroke-dashoffset:-32}}
+/* Split: end */
+
+/* Ticks: start */
+.uc-loaders-ticks__tick{stroke:var(--accent);opacity:calc(.15 + var(--i)*.075)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-loaders-ticks__tick{animation:uc-loaders-ticks-fade 1.08s linear infinite;animation-delay:calc(var(--i)*90ms - 1.08s)}
+}
+@keyframes uc-loaders-ticks-fade{0%{opacity:1}100%{opacity:.15}}
+/* Ticks: end */
+
+/* Comet: start */
+.uc-loaders-comet{position:relative;width:37px;height:37px;margin:9.5px}
+.uc-loaders-comet::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 12%,var(--ink));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
+.uc-loaders-comet::after{content:"";position:absolute;left:50%;top:-3px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--accent)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-loaders-comet{animation:uc-loaders-comet-turn 1.8s linear infinite}
+}
+@keyframes uc-loaders-comet-turn{to{transform:rotate(1turn)}}
+/* Comet: end */
+
+/* Dashes: start */
+.uc-loaders-dashes__ring{stroke-linecap:butt;stroke-width:4;stroke-dasharray:1 1 1 1 1 1 1 1 1 1 1 13;transform-origin:24px 24px}
+.uc-loaders-dashes__on{stroke:var(--accent);stroke-dasharray:1 23}
+@media (prefers-reduced-motion:no-preference){
+  .uc-loaders-dashes__ring{animation:uc-loaders-dashes-turn 3.2s linear infinite}
+}
+@keyframes uc-loaders-dashes-turn{from{transform:rotate(-1turn)}}
+/* Dashes: end */
+
+/* Beads: start */
+.uc-loaders-beads__bead{fill:var(--accent);stroke:none;transform-box:fill-box;transform-origin:center;transform:scale(calc(.4 + var(--i)*.085))}
+@media (prefers-reduced-motion:no-preference){
+  .uc-loaders-beads__bead{animation:uc-loaders-beads-swell 1.2s var(--ease-in-out) infinite;animation-delay:calc(var(--i)*150ms - 1.2s)}
+}
+@keyframes uc-loaders-beads-swell{0%,100%{transform:scale(1)}50%{transform:scale(.4)}}
+/* Beads: end */
+</style>
+<div class="uc-loaders">
+  <ul class="uc-loaders__grid">
+    <!-- Sweep: start -->
+    <li class="uc-loaders__item">
+      <svg class="uc-loaders-sweep" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="24" cy="24" r="17"/>
+        <circle class="uc-loaders-sweep__arc" cx="24" cy="24" r="17" pathLength="100"/>
+      </svg>
+      Sweep
+    </li>
+    <!-- Sweep: end -->
+    <!-- Chase: start -->
+    <li class="uc-loaders__item">
+      <span class="uc-loaders-chase" aria-hidden="true"></span>
+      Chase
+    </li>
+    <!-- Chase: end -->
+    <!-- Orbit: start -->
+    <li class="uc-loaders__item">
+      <svg class="uc-loaders-orbit" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle class="uc-loaders-orbit__track" cx="24" cy="24" r="17"/>
+        <g class="uc-loaders-orbit__moon"><path d="M7.26 21.05A17 17 0 0 1 24 7"/><circle cx="24" cy="7" r="3.5" stroke="none"/></g>
+      </svg>
+      Orbit
+    </li>
+    <!-- Orbit: end -->
+    <!-- Split: start -->
+    <li class="uc-loaders__item">
+      <svg class="uc-loaders-split" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path class="uc-loaders-split__half" pathLength="100" d="M24 7A17 17 0 0 1 24 41"/>
+        <path class="uc-loaders-split__half uc-loaders-split__on" pathLength="100" d="M24 41A17 17 0 0 1 24 7"/>
+      </svg>
+      Split
+    </li>
+    <!-- Split: end -->
+    <!-- Ticks: start -->
+    <li class="uc-loaders__item">
+      <svg class="uc-loaders-ticks" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path class="uc-loaders-ticks__tick" style="--i:0" d="M24 12L24 6"/>
+        <path class="uc-loaders-ticks__tick" style="--i:1" d="M30 13.61L33 8.41"/>
+        <path class="uc-loaders-ticks__tick" style="--i:2" d="M34.39 18L39.59 15"/>
+        <path class="uc-loaders-ticks__tick" style="--i:3" d="M36 24L42 24"/>
+        <path class="uc-loaders-ticks__tick" style="--i:4" d="M34.39 30L39.59 33"/>
+        <path class="uc-loaders-ticks__tick" style="--i:5" d="M30 34.39L33 39.59"/>
+        <path class="uc-loaders-ticks__tick" style="--i:6" d="M24 36L24 42"/>
+        <path class="uc-loaders-ticks__tick" style="--i:7" d="M18 34.39L15 39.59"/>
+        <path class="uc-loaders-ticks__tick" style="--i:8" d="M13.61 30L8.41 33"/>
+        <path class="uc-loaders-ticks__tick" style="--i:9" d="M12 24L6 24"/>
+        <path class="uc-loaders-ticks__tick" style="--i:10" d="M13.61 18L8.41 15"/>
+        <path class="uc-loaders-ticks__tick" style="--i:11" d="M18 13.61L15 8.41"/>
+      </svg>
+      Ticks
+    </li>
+    <!-- Ticks: end -->
+    <!-- Comet: start -->
+    <li class="uc-loaders__item">
+      <span class="uc-loaders-comet" aria-hidden="true"></span>
+      Comet
+    </li>
+    <!-- Comet: end -->
+    <!-- Dashes: start -->
+    <li class="uc-loaders__item">
+      <svg class="uc-loaders-dashes" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle class="uc-loaders-dashes__ring" cx="24" cy="24" r="17" pathLength="24"/>
+        <circle class="uc-loaders-dashes__ring uc-loaders-dashes__on" cx="24" cy="24" r="17" pathLength="24"/>
+      </svg>
+      Dashes
+    </li>
+    <!-- Dashes: end -->
+    <!-- Beads: start -->
+    <li class="uc-loaders__item">
+      <svg class="uc-loaders-beads" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle class="uc-loaders-beads__bead" style="--i:0" cx="24" cy="8" r="3.6"/>
+        <circle class="uc-loaders-beads__bead" style="--i:1" cx="35.31" cy="12.69" r="3.6"/>
+        <circle class="uc-loaders-beads__bead" style="--i:2" cx="40" cy="24" r="3.6"/>
+        <circle class="uc-loaders-beads__bead" style="--i:3" cx="35.31" cy="35.31" r="3.6"/>
+        <circle class="uc-loaders-beads__bead" style="--i:4" cx="24" cy="40" r="3.6"/>
+        <circle class="uc-loaders-beads__bead" style="--i:5" cx="12.69" cy="35.31" r="3.6"/>
+        <circle class="uc-loaders-beads__bead" style="--i:6" cx="8" cy="24" r="3.6"/>
+        <circle class="uc-loaders-beads__bead" style="--i:7" cx="12.69" cy="12.69" r="3.6"/>
+      </svg>
+      Beads
+    </li>
+    <!-- Beads: end -->
+  </ul>
+</div>

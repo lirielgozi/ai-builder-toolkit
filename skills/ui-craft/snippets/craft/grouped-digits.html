@@ -1,0 +1,92 @@
+<!--
+title: Grouped digits
+rule: Break long numbers into groups of three or four so they can be read, checked and typed.
+use: Card, phone, account and tracking numbers.
+avoid: Numbers in a sum, which want a thousands separator, and codes whose real form has no groups.
+try: Switch between Before and After, edit the card number, or copy either one
+source: reel 9
+order: 18
+-->
+<style>
+.uc-grouped-digits{display:grid;justify-items:center;gap:12px;width:100%;max-width:264px;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-grouped-digits *{box-sizing:border-box}
+.uc-grouped-digits-card{display:grid;gap:4px;width:100%;padding:13px 16px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.uc-grouped-digits-card :is(label,b){font-weight:600}
+.uc-grouped-digits-card input{width:100%;height:44px;margin-bottom:5px;padding:0 10px;border:1.5px solid var(--muted);border-radius:10px;background:var(--surface);color:inherit;font:inherit;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.uc-grouped-digits-card input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* No spaces in the text. The gaps are drawn, so a copied number is plain digits. */
+.uc-grouped-digits-phone{font-size:20px;font-weight:650;line-height:34px;white-space:nowrap;font-variant-numeric:tabular-nums;user-select:all}
+.uc-grouped-digits-phone span{position:relative;display:inline-block;transition:translate var(--base) var(--ease-out)}
+.uc-grouped-digits-phone span::before{content:"";position:absolute;z-index:-1;inset:2px -5px;border-radius:7px;background:var(--field);transition:opacity var(--base)}
+.uc-grouped-digits-phone{isolation:isolate}
+.uc-grouped-digits-phone span:nth-child(1){translate:5px 0}
+.uc-grouped-digits-phone span:nth-child(2){translate:20px 0}
+.uc-grouped-digits-phone span:nth-child(3){translate:35px 0}
+.uc-grouped-digits:has([value=before]:checked) .uc-grouped-digits-phone span{translate:0 0}
+.uc-grouped-digits:has([value=before]:checked) .uc-grouped-digits-phone span::before{opacity:0}
+/* Before and after switch, the same in every craft file. A second copy on one page needs its own radio name. */
+.uc-grouped-digits-note{display:grid;margin:0;font:13px/1.4 ui-monospace,monospace;color:var(--muted);text-align:center}
+.uc-grouped-digits-note span{grid-area:1/1;transition:opacity var(--base),visibility var(--base)}
+.uc-grouped-digits-note span:first-child,.uc-grouped-digits:has([value=before]:checked) .uc-grouped-digits-note span:last-child{opacity:0;visibility:hidden}
+.uc-grouped-digits:has([value=before]:checked) .uc-grouped-digits-note span:first-child{opacity:1;visibility:visible}
+.uc-grouped-digits-switch{display:flex;padding:2px;border-radius:99px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.uc-grouped-digits-switch label{position:relative;display:grid;place-items:center;min-width:84px;height:44px;border-radius:99px;font-weight:600;color:var(--muted);transition:background-color var(--base),color var(--base)}
+.uc-grouped-digits-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.uc-grouped-digits-switch label:has(:checked){background:var(--solid);color:var(--on-solid)}
+.uc-grouped-digits-switch label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.uc-grouped-digits *,.uc-grouped-digits *::before,.uc-grouped-digits *::after{transition-duration:0s!important}}
+</style>
+<div class="uc-grouped-digits">
+  <div class="uc-grouped-digits-card">
+    <!-- A real card field also needs autocomplete="cc-number" -->
+    <label for="uc-grouped-digits-in">Card number</label>
+    <input id="uc-grouped-digits-in" type="text" inputmode="numeric" autocomplete="off" value="1234567890123456">
+    <b>Phone</b>
+    <div class="uc-grouped-digits-phone"><span>202</span><span>555</span><span>0143</span></div>
+  </div>
+  <p class="uc-grouped-digits-note"><span>one long string</span><span>4 4 4 4 and 3 3 4</span></p>
+  <div class="uc-grouped-digits-switch" role="radiogroup" aria-label="Version">
+    <label><input type="radio" name="uc-grouped-digits" value="before">Before</label>
+    <label><input type="radio" name="uc-grouped-digits" value="after" checked>After</label>
+  </div>
+</div>
+<script>
+(() => {
+  const plain = s => s.replace(/\D/g, '');
+  const group = s => s.replace(/(\d{4})(?=\d)/g, '$1 ');
+  document.querySelectorAll('.uc-grouped-digits').forEach(root => {
+    const field = root.querySelector('input'), before = root.querySelector('[value=before]');
+    function show() {
+      // Keep the caret behind the same digit, whatever spaces come and go.
+      const digits = plain(field.value).slice(0, 16), left = plain(field.value.slice(0, field.selectionStart)).length;
+      const text = before.checked ? digits : group(digits);
+      if (text === field.value) return;
+      const here = field.ownerDocument.activeElement === field;
+      field.value = text;
+      if (!here) return;
+      let at = 0;
+      for (let n = 0; at < text.length && n < left; at++) if (text[at] !== ' ') n++;
+      field.setSelectionRange(at, at);
+    }
+    // Pasted spaces and dashes fall away here too.
+    field.addEventListener('input', show);
+    // Delete the digit beside a gap and not the gap itself.
+    field.addEventListener('beforeinput', e => {
+      const at = field.selectionStart;
+      if (at !== field.selectionEnd) return;
+      if (e.inputType === 'deleteContentBackward' && field.value[at - 1] === ' ') field.setSelectionRange(at - 1, at - 1);
+      if (e.inputType === 'deleteContentForward' && field.value[at] === ' ') field.setSelectionRange(at + 1, at + 1);
+    });
+    // The spaces are for the eye. The clipboard, and the form you send, get plain digits.
+    for (const type of ['copy', 'cut']) field.addEventListener(type, e => {
+      const from = field.selectionStart, to = field.selectionEnd;
+      if (from === to) return;
+      e.preventDefault();
+      e.clipboardData.setData('text/plain', plain(field.value.slice(from, to)));
+      if (type === 'cut') { field.setRangeText('', from, to, 'end'); show(); }
+    });
+    root.addEventListener('change', e => { if (e.target.type === 'radio') show(); });
+    show();
+  });
+})();
+</script>

@@ -1,0 +1,181 @@
+<!--
+title: Signal icons
+use: A device that is searching, pairing, casting or on air.
+avoid: Leaving it running once connected. Stop on the still state.
+try: Turn on reduced motion in your system. Each icon stops on a state that still reads
+source: reel 2
+size: wide
+order: 6
+-->
+<style>
+.uc-signals{container-type:inline-size;width:100%}
+.uc-signals__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 8px;margin:0;padding:0;list-style:none}
+@container (min-width:560px){.uc-signals__grid{grid-template-columns:repeat(8,1fr)}}
+.uc-signals__item{display:grid;justify-items:center;gap:10px;min-width:0;color:var(--ink);font-size:13px;line-height:1.2;text-align:center}
+
+/* Wi-Fi: start */
+.uc-signals-wi-fi__dot{fill:currentColor;stroke:none}
+.uc-signals-wi-fi__wave{stroke:var(--accent);opacity:calc(1 - var(--i)*0.3)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-signals-wi-fi__wave{animation:uc-signals-wi-fi-light 1.8s var(--ease-in-out) infinite;animation-delay:calc(var(--i)*150ms)}
+}
+@keyframes uc-signals-wi-fi-light{0%,65%,100%{opacity:.2}25%{opacity:1}}
+/* Wi-Fi: end */
+
+/* Tap to pay: start */
+.uc-signals-tap-to-pay__dot{fill:currentColor;stroke:none}
+.uc-signals-tap-to-pay__wave{stroke:var(--accent);opacity:calc(1 - var(--i)*0.24)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-signals-tap-to-pay__wave{animation:uc-signals-tap-to-pay-light 1.6s var(--ease-in-out) infinite;animation-delay:calc(var(--i)*120ms)}
+}
+@keyframes uc-signals-tap-to-pay-light{0%,65%,100%{opacity:.2}25%{opacity:1}}
+/* Tap to pay: end */
+
+/* Radar: start */
+.uc-signals-radar__beam{fill:var(--accent);stroke:none;opacity:.3;transform-origin:24px 24px}
+.uc-signals-radar__blip{fill:var(--accent);stroke:none}
+@media (prefers-reduced-motion:no-preference){
+  .uc-signals-radar__beam{animation:uc-signals-radar-turn 2.4s linear infinite}
+  .uc-signals-radar__blip{animation:uc-signals-radar-ping 2.4s linear infinite}
+}
+@keyframes uc-signals-radar-turn{to{transform:rotate(1turn)}}
+/* The blip sits at 45 degrees, one eighth of the way round */
+@keyframes uc-signals-radar-ping{0%,11%{opacity:.1}13%{opacity:1}80%,100%{opacity:.1}}
+/* Radar: end */
+
+/* Link: start */
+.uc-signals-link__flow{stroke:var(--accent);stroke-dasharray:2 5}
+@media (prefers-reduced-motion:no-preference){
+  .uc-signals-link__flow{animation:uc-signals-link-send .8s linear infinite}
+}
+@keyframes uc-signals-link-send{to{stroke-dashoffset:-7}}
+/* Link: end */
+
+/* Beacon: start */
+.uc-signals-beacon__dot{fill:var(--accent);stroke:none;opacity:calc(.25 + var(--i)*.25)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-signals-beacon__dot{animation:uc-signals-beacon-climb 1.8s var(--ease-in-out) infinite;animation-delay:calc(var(--i)*-180ms)}
+}
+@keyframes uc-signals-beacon-climb{0%,60%,100%{opacity:.2}30%{opacity:1}}
+/* Beacon: end */
+
+/* Antenna: start */
+.uc-signals-antenna__dot{fill:currentColor;stroke:none}
+.uc-signals-antenna__wave{stroke:var(--accent);opacity:calc(1 - var(--i)*0.45)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-signals-antenna__wave{animation:uc-signals-antenna-light 1.7s var(--ease-in-out) infinite;animation-delay:calc(var(--i)*170ms)}
+}
+@keyframes uc-signals-antenna-light{0%,65%,100%{opacity:.2}25%{opacity:1}}
+/* Antenna: end */
+
+/* Reception: start */
+.uc-signals-reception__bar{stroke:var(--accent);stroke-width:4.5}
+.uc-signals-reception__bar:nth-child(4){opacity:.2}
+@media (prefers-reduced-motion:no-preference){
+  .uc-signals-reception__bar{animation:uc-signals-reception-climb 2s steps(1) infinite;animation-delay:calc(var(--i)*220ms)}
+}
+@keyframes uc-signals-reception-climb{0%{opacity:1}55%,100%{opacity:.2}}
+/* Reception: end */
+
+/* Broadcast: start */
+.uc-signals-broadcast__dot{fill:currentColor;stroke:none}
+.uc-signals-broadcast__wave{stroke:var(--accent);opacity:calc(1 - var(--i)*0.3)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-signals-broadcast__wave{animation:uc-signals-broadcast-light 2s var(--ease-in-out) infinite;animation-delay:calc(var(--i)*140ms)}
+}
+@keyframes uc-signals-broadcast-light{0%,65%,100%{opacity:.2}25%{opacity:1}}
+/* Broadcast: end */
+</style>
+<div class="uc-signals">
+  <ul class="uc-signals__grid">
+    <!-- Wi-Fi: start -->
+    <li class="uc-signals__item">
+      <svg class="uc-signals-wi-fi" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle class="uc-signals-wi-fi__dot" cx="24" cy="37" r="3"/>
+        <path class="uc-signals-wi-fi__wave" style="--i:0" d="M17.31 29.57A10 10 0 0 1 30.69 29.57"/>
+        <path class="uc-signals-wi-fi__wave" style="--i:1" d="M11.96 23.62A18 18 0 0 1 36.04 23.62"/>
+        <path class="uc-signals-wi-fi__wave" style="--i:2" d="M6.6 17.68A26 26 0 0 1 41.4 17.68"/>
+      </svg>
+      Wi-Fi
+    </li>
+    <!-- Wi-Fi: end -->
+    <!-- Tap to pay: start -->
+    <li class="uc-signals__item">
+      <svg class="uc-signals-tap-to-pay" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle class="uc-signals-tap-to-pay__dot" cx="9" cy="24" r="3"/>
+        <path class="uc-signals-tap-to-pay__wave" style="--i:0" d="M15.39 18A12 12 0 0 1 15.39 30"/>
+        <path class="uc-signals-tap-to-pay__wave" style="--i:1" d="M21.45 14.5A19 19 0 0 1 21.45 33.5"/>
+        <path class="uc-signals-tap-to-pay__wave" style="--i:2" d="M27.52 11A26 26 0 0 1 27.52 37"/>
+        <path class="uc-signals-tap-to-pay__wave" style="--i:3" d="M33.58 7.5A33 33 0 0 1 33.58 40.5"/>
+      </svg>
+      Tap to pay
+    </li>
+    <!-- Tap to pay: end -->
+    <!-- Radar: start -->
+    <li class="uc-signals__item">
+      <svg class="uc-signals-radar" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path class="uc-signals-radar__beam" d="M24 24 11.01 16.5A15 15 0 0 1 24 9Z"/>
+        <circle cx="24" cy="24" r="18"/>
+        <circle class="uc-signals-radar__blip" cx="31" cy="17" r="2.75"/>
+      </svg>
+      Radar
+    </li>
+    <!-- Radar: end -->
+    <!-- Link: start -->
+    <li class="uc-signals__item">
+      <svg class="uc-signals-link" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="9.5" cy="24" r="5"/>
+        <circle cx="38.5" cy="24" r="5"/>
+        <path class="uc-signals-link__flow" d="M18 24h13"/>
+      </svg>
+      Link
+    </li>
+    <!-- Link: end -->
+    <!-- Beacon: start -->
+    <li class="uc-signals__item">
+      <svg class="uc-signals-beacon" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle class="uc-signals-beacon__dot" style="--i:0" cx="24" cy="8" r="3.4"/>
+        <circle class="uc-signals-beacon__dot" style="--i:1" cx="24" cy="17.5" r="3.4"/>
+        <circle class="uc-signals-beacon__dot" style="--i:2" cx="24" cy="27" r="3.4"/>
+        <circle class="uc-signals-beacon__dot" style="--i:3" cx="24" cy="36.5" r="3.4"/>
+        <path d="M13 6v32a4 4 0 0 0 4 4h14a4 4 0 0 0 4-4V6"/>
+      </svg>
+      Beacon
+    </li>
+    <!-- Beacon: end -->
+    <!-- Antenna: start -->
+    <li class="uc-signals__item">
+      <svg class="uc-signals-antenna" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle class="uc-signals-antenna__dot" cx="24" cy="16" r="3"/>
+        <path d="M24 19v24M17 43h14"/>
+        <path class="uc-signals-antenna__wave" style="--i:0" d="M31.09 10.46A9 9 0 0 1 31.09 21.54M16.91 21.54A9 9 0 0 1 16.91 10.46"/>
+        <path class="uc-signals-antenna__wave" style="--i:1" d="M36.61 6.15A16 16 0 0 1 36.61 25.85M11.39 25.85A16 16 0 0 1 11.39 6.15"/>
+      </svg>
+      Antenna
+    </li>
+    <!-- Antenna: end -->
+    <!-- Reception: start -->
+    <li class="uc-signals__item">
+      <svg class="uc-signals-reception" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path class="uc-signals-reception__bar" style="--i:0" d="M9 38v-4"/>
+        <path class="uc-signals-reception__bar" style="--i:1" d="M19 38v-12"/>
+        <path class="uc-signals-reception__bar" style="--i:2" d="M29 38v-20"/>
+        <path class="uc-signals-reception__bar" style="--i:3" d="M39 38v-28"/>
+      </svg>
+      Reception
+    </li>
+    <!-- Reception: end -->
+    <!-- Broadcast: start -->
+    <li class="uc-signals__item">
+      <svg class="uc-signals-broadcast" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle class="uc-signals-broadcast__dot" cx="24" cy="20" r="3"/>
+        <path d="m24 20-8 23M24 20l8 23M19 35h10"/>
+        <path class="uc-signals-broadcast__wave" style="--i:0" d="M30.88 15A8.5 8.5 0 0 1 30.88 25M17.12 25A8.5 8.5 0 0 1 17.12 15"/>
+        <path class="uc-signals-broadcast__wave" style="--i:1" d="M35.73 11.48A14.5 14.5 0 0 1 35.73 28.52M12.27 28.52A14.5 14.5 0 0 1 12.27 11.48"/>
+        <path class="uc-signals-broadcast__wave" style="--i:2" d="M40.58 7.95A20.5 20.5 0 0 1 40.58 32.05M7.42 32.05A20.5 20.5 0 0 1 7.42 7.95"/>
+      </svg>
+      Broadcast
+    </li>
+    <!-- Broadcast: end -->
+  </ul>
+</div>
