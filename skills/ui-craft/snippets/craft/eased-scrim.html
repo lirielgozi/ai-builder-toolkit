@@ -1,0 +1,54 @@
+<!--
+title: Eased scrim
+rule: Fade a scrim out along a curve with several stops, so the eye finds no line where it ends.
+use: Dark fades behind text on photos, and fades at the end of scrolling areas.
+avoid: Text that crosses a busy picture. A solid panel is easier to read.
+try: Switch between Before and After. The strip on the right plots the darkness
+source: reel 3
+order: 8
+-->
+<style>
+.uc-eased-scrim{display:grid;justify-items:center;gap:12px;width:100%;max-width:264px;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-eased-scrim *{box-sizing:border-box}
+.uc-eased-scrim-demo{display:grid;grid-template-columns:1fr 48px;gap:10px;width:100%;height:144px}
+.uc-eased-scrim-photo{position:relative;overflow:hidden;border-radius:14px;color:#fff}
+.uc-eased-scrim-photo svg{width:100%;height:100%}
+/* Same dark at the bottom. The eased one has seven stops and lets go slowly, stop by stop. */
+.uc-eased-scrim-photo::before,.uc-eased-scrim-photo::after{content:"";position:absolute;inset:0;transition:opacity var(--slow) var(--ease-out)}
+.uc-eased-scrim-photo::before{background:linear-gradient(to top,rgb(38 10 20/.88) 0%,rgb(38 10 20/.76) 19%,rgb(38 10 20/.57) 34%,rgb(38 10 20/.39) 47%,rgb(38 10 20/.2) 61%,rgb(38 10 20/.06) 80%,transparent)}
+.uc-eased-scrim-photo::after{background:linear-gradient(to top,rgb(38 10 20/.88) 26%,transparent 50%);opacity:0}
+.uc-eased-scrim:has([value=before]:checked) .uc-eased-scrim-photo::before{opacity:0}
+.uc-eased-scrim:has([value=before]:checked) .uc-eased-scrim-photo::after{opacity:1}
+.uc-eased-scrim-photo p{position:absolute;z-index:1;inset:auto 14px 12px;margin:0;font-size:17px;font-weight:700;line-height:1.15}
+.uc-eased-scrim-plot{width:48px;height:100%;overflow:visible;border-radius:8px;background:var(--sunk);fill:none;stroke-width:3}
+.uc-eased-scrim-plot path{transition:opacity var(--slow)}
+.uc-eased-scrim-hard{stroke:var(--bad);opacity:0}
+.uc-eased-scrim-soft{stroke:var(--good)}
+.uc-eased-scrim:has([value=before]:checked) .uc-eased-scrim-hard{opacity:1}
+.uc-eased-scrim:has([value=before]:checked) .uc-eased-scrim-soft{opacity:0}
+/* Before and after switch, the same in every craft file. A second copy on one page needs its own radio name. */
+.uc-eased-scrim-note{display:grid;margin:0;font:13px/1.4 ui-monospace,monospace;color:var(--muted);text-align:center}
+.uc-eased-scrim-note span{grid-area:1/1;transition:opacity var(--base),visibility var(--base)}
+.uc-eased-scrim-note span:first-child,.uc-eased-scrim:has([value=before]:checked) .uc-eased-scrim-note span:last-child{opacity:0;visibility:hidden}
+.uc-eased-scrim:has([value=before]:checked) .uc-eased-scrim-note span:first-child{opacity:1;visibility:visible}
+.uc-eased-scrim-switch{display:flex;padding:2px;border-radius:99px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.uc-eased-scrim-switch label{position:relative;display:grid;place-items:center;min-width:84px;height:44px;border-radius:99px;font-weight:600;color:var(--muted);transition:background-color var(--base),color var(--base)}
+.uc-eased-scrim-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.uc-eased-scrim-switch label:has(:checked){background:var(--solid);color:var(--on-solid)}
+.uc-eased-scrim-switch label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.uc-eased-scrim *,.uc-eased-scrim *::before,.uc-eased-scrim *::after{transition-duration:0s!important}}
+</style>
+<div class="uc-eased-scrim">
+  <div class="uc-eased-scrim-demo">
+    <div class="uc-eased-scrim-photo">
+      <svg viewBox="0 0 206 144" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#ffe3b8" d="M0 0h206v144H0z"/><circle cx="150" cy="44" r="20" fill="#fff6e2"/><path fill="#f7bd94" d="M0 74 46 44l38 30 34-20 88 44v46H0z"/><path fill="#ee9f80" d="M0 100c50-22 120-18 206 0v44H0z"/></svg>
+      <p>First light over the pass</p>
+    </div>
+    <svg class="uc-eased-scrim-plot" viewBox="0 0 48 144" aria-hidden="true"><path class="uc-eased-scrim-hard" d="M42 140V107L6 72V4"/><path class="uc-eased-scrim-soft" d="M42 140C38 112 28 86 18 60 12 42 6 24 6 4"/></svg>
+  </div>
+  <p class="uc-eased-scrim-note"><span>two stops, a visible edge</span><span>seven stops, no edge</span></p>
+  <div class="uc-eased-scrim-switch" role="radiogroup" aria-label="Version">
+    <label><input type="radio" name="uc-eased-scrim" value="before">Before</label>
+    <label><input type="radio" name="uc-eased-scrim" value="after" checked>After</label>
+  </div>
+</div>

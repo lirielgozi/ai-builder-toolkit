@@ -1,0 +1,51 @@
+<!--
+title: Multiply product photos
+rule: On a light surface, blend photos that have a white background with multiply and the white box disappears.
+use: Shop grids and logo rows where the pictures arrive on white. Light surfaces only.
+avoid: Dark surfaces, where the product turns black, and strong colours, which stain it. Use cut out images there.
+try: Switch between Before and After
+source: reel 4
+order: 7
+-->
+<style>
+.uc-multiply-photos{display:grid;justify-items:center;gap:12px;width:100%;max-width:264px;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-multiply-photos *{box-sizing:border-box}
+/* The shelf stays light in both themes, because multiply only works on a light surface. */
+.uc-multiply-photos-shelf{position:relative;width:100%;aspect-ratio:264/140;overflow:hidden;border-radius:14px;background:#f1ddc4;isolation:isolate}
+.uc-multiply-photos-shelf svg{position:absolute;inset:0;width:100%;height:100%}
+.uc-multiply-photos-photos{mix-blend-mode:multiply}
+/* Blend modes cannot transition. A normal copy lies on top and is wiped away from left to right. */
+.uc-multiply-photos-raw{clip-path:inset(0 0 0 100%);transition:clip-path 600ms var(--ease-in-out)}
+.uc-multiply-photos:has([value=before]:checked) .uc-multiply-photos-raw{clip-path:inset(0)}
+/* Before and after switch, the same in every craft file. A second copy on one page needs its own radio name. */
+.uc-multiply-photos-note{display:grid;margin:0;font:13px/1.4 ui-monospace,monospace;color:var(--muted);text-align:center}
+.uc-multiply-photos-note span{grid-area:1/1;transition:opacity var(--base),visibility var(--base)}
+.uc-multiply-photos-note span:first-child,.uc-multiply-photos:has([value=before]:checked) .uc-multiply-photos-note span:last-child{opacity:0;visibility:hidden}
+.uc-multiply-photos:has([value=before]:checked) .uc-multiply-photos-note span:first-child{opacity:1;visibility:visible}
+.uc-multiply-photos-switch{display:flex;padding:2px;border-radius:99px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.uc-multiply-photos-switch label{position:relative;display:grid;place-items:center;min-width:84px;height:44px;border-radius:99px;font-weight:600;color:var(--muted);transition:background-color var(--base),color var(--base)}
+.uc-multiply-photos-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.uc-multiply-photos-switch label:has(:checked){background:var(--solid);color:var(--on-solid)}
+.uc-multiply-photos-switch label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.uc-multiply-photos *,.uc-multiply-photos *::before,.uc-multiply-photos *::after{transition-duration:0s!important}}
+</style>
+<div class="uc-multiply-photos">
+  <div class="uc-multiply-photos-shelf" role="img" aria-label="Product photos of a mug, a lamp and a vase">
+    <svg class="uc-multiply-photos-photos" viewBox="0 0 264 140">
+      <g id="uc-multiply-photos-set">
+        <path fill="#fff" d="M12 22h72v96H12zM96 22h72v96H96zM180 22h72v96h-72z"/>
+        <g fill="#d9d9d9"><ellipse cx="48" cy="99" rx="26" ry="4"/><ellipse cx="132" cy="103" rx="24" ry="4"/><ellipse cx="216" cy="103" rx="22" ry="4"/></g>
+        <path fill="none" stroke="#24507a" stroke-width="6" d="M62 66h6a9 9 0 0 1 0 20h-6"/>
+        <path fill="#2f6696" d="M26 56h38v32a10 10 0 0 1-10 10H36a10 10 0 0 1-10-10z"/><path fill="#5b91bf" d="M31 60h5v30h-5z"/>
+        <path fill="#5b3a29" d="M130 66h4v32h-4zM118 98h28v4h-28z"/><path fill="#e2a21b" d="M120 36h24l12 32h-48z"/><path fill="#f3c65a" d="M122 40h5l-7 24h-6z"/>
+        <path fill="#a8402c" d="M209 58h14v10c14 8 13 34 2 34h-18c-11 0-12-26 2-34z"/><path fill="none" stroke="#4d7a43" stroke-width="3" stroke-linecap="round" d="M216 58c0-10-2-16-8-24M216 52c2-8 6-12 12-14"/><path fill="#cb6a52" d="M206 76h5v18h-5z"/>
+      </g>
+    </svg>
+    <svg class="uc-multiply-photos-raw" viewBox="0 0 264 140"><use href="#uc-multiply-photos-set"/></svg>
+  </div>
+  <p class="uc-multiply-photos-note"><span>mix-blend-mode: normal</span><span>multiply, light surfaces only</span></p>
+  <div class="uc-multiply-photos-switch" role="radiogroup" aria-label="Version">
+    <label><input type="radio" name="uc-multiply-photos" value="before">Before</label>
+    <label><input type="radio" name="uc-multiply-photos" value="after" checked>After</label>
+  </div>
+</div>

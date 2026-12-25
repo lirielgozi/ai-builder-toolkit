@@ -1,0 +1,71 @@
+<!--
+title: Slider tilt
+use: One playful slider where the number matters, such as a budget or a goal
+avoid: Rows of technical sliders, or values that need exact entry
+try: Drag it fast and stop suddenly
+source: reel 6
+-->
+<style>
+.uc-slider-tilt{display:block;width:208px;max-width:100%;padding-top:56px;color:var(--ink)}
+.uc-slider-tilt .rail{position:relative;display:block;height:44px}
+.uc-slider-tilt .rail::before,.uc-slider-tilt .bar{content:"";position:absolute;left:0;right:0;top:19px;height:6px;border-radius:3px;background:color-mix(in oklab,var(--ink) 18%,var(--surface))}
+.uc-slider-tilt .bar{background:var(--accent);clip-path:inset(0 calc(100% - var(--x,50%)) 0 0 round 3px)}
+.uc-slider-tilt .at{position:absolute;left:0;top:0;width:0;height:44px;transform:translateX(var(--x,120px));pointer-events:none}
+.uc-slider-tilt .knob{position:absolute;left:-13px;top:9px;width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:7px solid var(--accent);background:var(--on-accent);box-shadow:0 2px 6px var(--shadow);transition:scale var(--base) var(--spring)}
+.uc-slider-tilt input:active~.at .knob{scale:1.14}
+/* The bubble hangs on its own tip, so the whole number swings from the knob. */
+.uc-slider-tilt output{position:absolute;left:-29px;bottom:44px;width:58px;height:38px;border-radius:11px;background:var(--accent);color:var(--on-accent);font-size:16px;font-weight:650;line-height:38px;text-align:center;font-variant-numeric:tabular-nums;transform-origin:50% calc(100% + 8px);transform:rotate(var(--tilt,0deg))}
+.uc-slider-tilt output::after{content:"";position:absolute;left:50%;bottom:-5px;width:12px;height:12px;margin-left:-6px;border-radius:2px;background:inherit;rotate:45deg;z-index:-1}
+/* The real input is on top and invisible. It does the dragging, the keys and the screen reader part. */
+.uc-slider-tilt input{position:absolute;inset:0;width:100%;height:44px;margin:0;opacity:0;cursor:grab;touch-action:pan-y}
+.uc-slider-tilt input:active{cursor:grabbing}
+.uc-slider-tilt input:focus-visible~.at .knob{outline:2px solid var(--accent);outline-offset:3px}
+.uc-slider-tilt .name{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+</style>
+<label class="uc-slider-tilt">
+  <span class="rail">
+    <span class="bar"></span>
+    <input type="range" min="100" max="900" step="10" value="420" aria-label="Monthly savings goal">
+    <span class="at"><output>$420</output><span class="knob"></span></span>
+  </span>
+  <span class="name"><span>Monthly savings goal</span><span>up to $900</span></span>
+</label>
+<script>
+(() => {
+  const KNOB = 13, STEP = 1 / 240;
+  const FOLLOW = [2600, 96];  // knob to value: tight, no bounce, but smooth enough for arrow keys to glide
+  const SWING = [230, 13];    // bubble to lean: loose, so it swings past upright when the drag stops
+  const LEAN = .055, MAX = 38; // degrees per px a second, and the furthest lean
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  document.querySelectorAll('.uc-slider-tilt').forEach(root => {
+    const input = root.querySelector('input'), out = root.querySelector('output');
+    let x = 0, v = 0, to = 0, tilt = 0, w = 0, raf = 0, last = 0;
+    const paint = () => {
+      root.style.setProperty('--x', x.toFixed(2) + 'px');
+      root.style.setProperty('--tilt', tilt.toFixed(2) + 'deg');
+    };
+    function tick(now) {
+      const n = Math.max(1, Math.round(Math.min((now - last) / 1000, .05) / STEP));
+      last = now;
+      for (let i = 0; i < n; i++) {
+        v += (FOLLOW[0] * (to - x) - FOLLOW[1] * v) * STEP; x += v * STEP;
+        const lean = MAX * Math.tanh(-v * LEAN / MAX); // against the direction of travel, with a soft limit
+        w += (SWING[0] * (lean - tilt) - SWING[1] * w) * STEP; tilt += w * STEP;
+      }
+      const end = Math.abs(to - x) < .05 && Math.abs(v) < 1 && Math.abs(tilt) < .05 && Math.abs(w) < 1 || root.closest('[data-paused]');
+      if (end) { x = to; v = tilt = w = 0; }
+      paint();
+      raf = end ? 0 : requestAnimationFrame(tick);
+    }
+    function read(jump) {
+      const t = (input.value - input.min) / (input.max - input.min);
+      to = KNOB + t * (input.offsetWidth - KNOB * 2);
+      out.textContent = '$' + input.value;
+      if (jump || calm.matches) { x = to; v = tilt = w = 0; paint(); }
+      else if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+    }
+    input.addEventListener('input', () => read(false));
+    new ResizeObserver(() => read(true)).observe(input);
+  });
+})();
+</script>

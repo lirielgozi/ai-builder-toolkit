@@ -1,0 +1,48 @@
+<!--
+title: Highlight outside the column
+rule: Let a row highlight stick out past the column, so the text inside it never moves.
+use: Active and hovered rows in lists, menus and sidebars.
+avoid: Columns that touch the edge of the screen, where there is no room to stick out.
+try: Switch between Before and After and follow the dashed line
+source: reel 3
+order: 11
+-->
+<style>
+.uc-highlight-outside{display:grid;justify-items:center;gap:12px;width:100%;max-width:264px;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-highlight-outside *{box-sizing:border-box}
+.uc-highlight-outside-panel{position:relative;width:100%;height:144px;padding:12px 28px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.uc-highlight-outside-panel::before{content:"";position:absolute;inset:0 auto 0 27px;border-left:1.5px dashed var(--good);transition:border-color var(--slow)}
+.uc-highlight-outside:has([value=before]:checked) .uc-highlight-outside-panel::before{border-color:var(--bad)}
+.uc-highlight-outside-panel p{position:relative;margin:0;padding:6px 0;font-weight:600}
+.uc-highlight-outside-panel p:first-child{font-size:13px;color:var(--muted)}
+.uc-highlight-outside-panel span{display:flex;align-items:center;gap:8px;position:relative;transition:transform var(--slow) var(--ease-out)}
+.uc-highlight-outside-panel svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}
+/* The bar extends 12px past the text on both sides. Its left edge is animated because scaling would bend the corners. */
+.uc-highlight-outside-on::before{content:"";position:absolute;inset:0 -12px;border-radius:9px;background:var(--field);transition:left var(--slow) var(--ease-out)}
+.uc-highlight-outside:has([value=before]:checked) .uc-highlight-outside-on::before{left:0}
+.uc-highlight-outside:has([value=before]:checked) .uc-highlight-outside-on span{transform:translateX(12px)}
+/* Before and after switch, the same in every craft file. A second copy on one page needs its own radio name. */
+.uc-highlight-outside-note{display:grid;margin:0;font:13px/1.4 ui-monospace,monospace;color:var(--muted);text-align:center}
+.uc-highlight-outside-note span{grid-area:1/1;transition:opacity var(--base),visibility var(--base)}
+.uc-highlight-outside-note span:first-child,.uc-highlight-outside:has([value=before]:checked) .uc-highlight-outside-note span:last-child{opacity:0;visibility:hidden}
+.uc-highlight-outside:has([value=before]:checked) .uc-highlight-outside-note span:first-child{opacity:1;visibility:visible}
+.uc-highlight-outside-switch{display:flex;padding:2px;border-radius:99px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.uc-highlight-outside-switch label{position:relative;display:grid;place-items:center;min-width:84px;height:44px;border-radius:99px;font-weight:600;color:var(--muted);transition:background-color var(--base),color var(--base)}
+.uc-highlight-outside-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.uc-highlight-outside-switch label:has(:checked){background:var(--solid);color:var(--on-solid)}
+.uc-highlight-outside-switch label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.uc-highlight-outside *,.uc-highlight-outside *::before,.uc-highlight-outside *::after{transition-duration:0s!important}}
+</style>
+<div class="uc-highlight-outside">
+  <div class="uc-highlight-outside-panel">
+    <p>Notebooks</p>
+    <p><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h10v12H3zM6.5 2v12"/></svg>Garden diary</span></p>
+    <p class="uc-highlight-outside-on"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h10v12H3zM6.5 2v12"/></svg>Kitchen repairs</span></p>
+    <p><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h10v12H3zM6.5 2v12"/></svg>Bike routes</span></p>
+  </div>
+  <p class="uc-highlight-outside-note"><span>padding: 0 12px</span><span>plus margin-inline: -12px</span></p>
+  <div class="uc-highlight-outside-switch" role="radiogroup" aria-label="Version">
+    <label><input type="radio" name="uc-highlight-outside" value="before">Before</label>
+    <label><input type="radio" name="uc-highlight-outside" value="after" checked>After</label>
+  </div>
+</div>

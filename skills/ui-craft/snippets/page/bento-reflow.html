@@ -1,0 +1,330 @@
+<!--
+title: Bento reflow
+use: A first screen or overview made of parts that are truly different, such as a picture, a price list, a map and a date, where one clearly leads.
+avoid: Equal points in equal boxes. Bento is itself a common generated look, so without different contents and a clear leader use a list, a table or plain sections.
+try: Drag the handle across a tick, press a screen, or focus the handle and use the arrow keys
+source: reel 7
+size: full
+-->
+<style>
+/* 1. The part to copy: one grid, nine named tiles. Only the map of areas changes per width, small screen first. */
+/* The query is @container because a frame resized inside a page never triggers @media. On a real page put the same areas in @container, or in @media if the grid is as wide as the window. */
+.uc-bento-reflow .screen{container-type:inline-size}
+/* Areas move what people see, not the Tab or reading order. So the tiles are written in the order of the single column, and every map below still reads in that order, row by row. */
+.uc-bento-reflow .grid{position:relative;display:grid;height:760px;padding:10px;gap:10px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,2.5fr) repeat(7,minmax(0,1fr)) minmax(0,.5fr);grid-template-areas:"lead" "cloth" "price" "class" "wind" "hours" "repair" "map" "tail"}
+@container (width >= 480px){.uc-bento-reflow .grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr)) minmax(0,.5fr);grid-template-areas:"lead lead" "lead lead" "cloth price" "class price" "wind hours" "repair map" "tail tail"}}
+@container (width >= 768px){.uc-bento-reflow .grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr)) minmax(0,.6fr);grid-template-areas:"lead lead cloth" "lead lead price" "class wind price" "hours repair map" "tail tail tail"}}
+@container (width >= 1024px){.uc-bento-reflow .grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));grid-template-areas:"lead lead cloth price" "lead lead class price" "lead lead wind hours" "repair map tail tail"}}
+.uc-bento-reflow .lead{grid-area:lead}
+.uc-bento-reflow .cloth{grid-area:cloth}
+.uc-bento-reflow .price{grid-area:price}
+.uc-bento-reflow .class{grid-area:class}
+.uc-bento-reflow .wind{grid-area:wind}
+.uc-bento-reflow .hours{grid-area:hours}
+.uc-bento-reflow .repair{grid-area:repair}
+.uc-bento-reflow .map{grid-area:map}
+.uc-bento-reflow .tail{grid-area:tail}
+/* Each tile is a container too, so its inside answers to the tile and not to the screen. Size containment ignores the content's height, so the rows need a height of their own. */
+.uc-bento-reflow .tile{container-type:size;position:relative;overflow:hidden;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+
+/* 2. Inside the tiles. The base is the short tile: picture beside text. */
+.uc-bento-reflow *{box-sizing:border-box}
+.uc-bento-reflow .in{display:flex;align-items:center;gap:12px;height:100%;padding:10px 12px}
+.uc-bento-reflow .say{flex:1;min-width:0}
+.uc-bento-reflow :is(h4,p,ul){margin:0;padding:0;list-style:none}
+.uc-bento-reflow h4{font-size:16px;line-height:1.2;font-weight:650;letter-spacing:-.01em}
+.uc-bento-reflow .say p{margin-top:2px;font-size:14px;line-height:1.3;color:var(--muted)}
+.uc-bento-reflow .tile svg{display:block;flex:none}
+@container (height >= 130px){
+  .uc-bento-reflow .in{flex-direction:column;align-items:stretch;justify-content:space-between;padding:16px}
+  .uc-bento-reflow .say{flex:none}
+  .uc-bento-reflow h4{font-size:19px}
+  .uc-bento-reflow .say p{font-size:15px}
+}
+
+.uc-bento-reflow .grid{--dye:#2b4de0}
+.uc-bento-reflow .grid:has([value=sun]:checked){--dye:#f7b500}
+.uc-bento-reflow .grid:has([value=poppy]:checked){--dye:#e0354b}
+.uc-bento-reflow .grid:has([value=leaf]:checked){--dye:#2f8a57}
+
+.uc-bento-reflow .lead{background:var(--field);box-shadow:none}
+.uc-bento-reflow .lead .in{padding:14px 0 14px 16px;gap:0;flex-direction:row;align-items:stretch}
+.uc-bento-reflow .lead .say{position:relative;z-index:1;flex:0 0 56%;align-self:center}
+.uc-bento-reflow .lead h4{font-size:clamp(20px,5.4cqi,40px);line-height:1.04;letter-spacing:-.03em;text-wrap:balance}
+.uc-bento-reflow .lead .say p{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--ink)}
+.uc-bento-reflow .lead svg{overflow:visible;position:absolute;inset:-4% -3% -4% auto;width:56%;height:108%}
+@container (height >= 200px){.uc-bento-reflow .lead .in{padding:22px 0 22px 24px}.uc-bento-reflow .lead .say p{margin-bottom:12px;font-size:16px}}
+@container (height >= 420px){
+  .uc-bento-reflow .lead .in{padding:28px}
+  .uc-bento-reflow .lead .say{flex:none;align-self:end;width:100%}
+  .uc-bento-reflow .lead h4{font-size:clamp(38px,8.2cqi,52px)}
+  .uc-bento-reflow .lead svg{inset:-3% 0 auto auto;width:100%;height:71%}
+}
+.uc-bento-reflow .p1{fill:var(--dye)}
+.uc-bento-reflow .p2{fill:color-mix(in oklab,var(--dye),#1d0a0e 24%)}
+.uc-bento-reflow .p3{fill:color-mix(in oklab,var(--dye),#fff 34%)}
+.uc-bento-reflow :is(.p1,.p2,.p3){transition:fill var(--base)}
+.uc-bento-reflow .halo{fill:light-dark(#fcd5dc,#712437)}
+.uc-bento-reflow .cord{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.uc-bento-reflow .far{fill:var(--ink)}
+
+/* The visible diamond is small, the label around it is the 44px target. */
+.uc-bento-reflow .dyes{display:flex;gap:4px}
+.uc-bento-reflow .dyes label{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;cursor:pointer}
+.uc-bento-reflow .dyes input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.uc-bento-reflow .dyes i{width:24px;height:24px;pointer-events:none;rotate:45deg;border-radius:4px;background:var(--c);box-shadow:0 0 0 0 var(--surface),0 0 0 0 var(--ink);transition:box-shadow var(--fast),scale var(--fast)}
+.uc-bento-reflow .dyes :checked+i{scale:.86;box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--ink)}
+.uc-bento-reflow .dyes label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:-1px}
+@container (80px <= height < 130px){.uc-bento-reflow .cloth .in{flex-direction:column;align-items:stretch;justify-content:center;gap:4px;padding-block:8px}.uc-bento-reflow .cloth .say{flex:none}.uc-bento-reflow .cloth .say p{display:none}}
+@container (height < 80px){.uc-bento-reflow .cloth .say p{display:none}.uc-bento-reflow .dyes{gap:0}}
+@container (height >= 130px){.uc-bento-reflow .dyes{margin-left:-8px;gap:8px}.uc-bento-reflow .dyes i{width:28px;height:28px}}
+
+/* Three rows when the tile is tall, one row of three when it is short. */
+.uc-bento-reflow .price{background:var(--solid);color:var(--on-solid);box-shadow:none}
+.uc-bento-reflow .price h4{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.uc-bento-reflow .price ul{flex:1;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between}
+.uc-bento-reflow .price li{display:grid;font-size:15px;line-height:1.3}
+.uc-bento-reflow .price b{font-weight:650;font-variant-numeric:tabular-nums}
+.uc-bento-reflow .price svg{display:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+@container (height >= 130px){
+  .uc-bento-reflow .price h4{position:static;width:auto;height:auto;clip-path:none}
+  .uc-bento-reflow .price ul{grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);margin-top:6px}
+  .uc-bento-reflow .price li{grid-template-columns:30px 1fr auto;gap:10px;align-items:center;font-size:17px;border-top:1px solid color-mix(in srgb,currentColor 24%,transparent)}
+  .uc-bento-reflow .price svg{display:block;width:30px;height:30px}
+}
+@container (height >= 300px){.uc-bento-reflow .price li{grid-template-columns:48px 1fr auto;font-size:19px}.uc-bento-reflow .price svg{width:48px;height:48px;stroke-width:1.3}}
+
+.uc-bento-reflow .date{flex:none;display:grid;grid-template-rows:auto 1fr;width:46px;height:46px;border-radius:7px;overflow:hidden;text-align:center;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);font-weight:700;font-size:12px;line-height:16px}
+.uc-bento-reflow .date span{background:#c2261d;color:#fff}
+.uc-bento-reflow .date b{align-self:center;font-size:22px;line-height:1;letter-spacing:-.03em}
+@container (80px <= height < 130px){.uc-bento-reflow .date{width:58px;height:66px}.uc-bento-reflow .date b{font-size:32px}}
+@container (height >= 130px){.uc-bento-reflow .class .in{flex-direction:row;align-items:center;gap:16px;justify-content:start}.uc-bento-reflow .class .say{flex:1}.uc-bento-reflow .date{width:84px;height:104px;font-size:14px;line-height:24px;border-radius:10px}.uc-bento-reflow .date b{font-size:50px}}
+
+.uc-bento-reflow .wind{background:light-dark(#dbe4ff,#1f2a55);box-shadow:none;--muted:var(--ink)}
+.uc-bento-reflow .wind svg{order:1;overflow:visible;width:76px;height:46px}
+@container (80px <= height < 130px){.uc-bento-reflow .wind svg{width:88px;height:68px}}
+@container (height >= 130px){.uc-bento-reflow .wind h4{font-size:36px;letter-spacing:-.04em;line-height:1}.uc-bento-reflow .wind .say p{margin-top:6px;max-width:9em}.uc-bento-reflow .wind svg{position:absolute;right:14px;bottom:0;width:40%;height:92%}}
+.uc-bento-reflow .s1{fill:#e0354b}
+.uc-bento-reflow .s2{fill:#fff}
+
+.uc-bento-reflow .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;width:128px;font-size:12px;font-weight:700;text-align:center}
+.uc-bento-reflow .week li{padding:14px 0 4px;border-radius:4px;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+.uc-bento-reflow .week .on{background:light-dark(#f7b500,#ffc83d);color:#38101a;box-shadow:none}
+@container (80px <= height < 130px){.uc-bento-reflow .hours .in{flex-direction:column;align-items:stretch;justify-content:center;gap:8px}.uc-bento-reflow .hours .say{flex:none}.uc-bento-reflow .week{width:auto}.uc-bento-reflow .week li{padding-top:6px}}
+@container (height >= 130px){.uc-bento-reflow .week{width:auto;gap:4px;font-size:14px}.uc-bento-reflow .week li{padding:26px 0 6px}}
+
+.uc-bento-reflow .repair{background:var(--accent);color:var(--on-accent);box-shadow:none;--muted:var(--on-accent)}
+.uc-bento-reflow .repair svg{width:46px;height:46px}
+@container (80px <= height < 130px){.uc-bento-reflow .repair svg{width:64px;height:64px}}
+@container (height >= 130px){.uc-bento-reflow .repair svg{order:-1;width:72px;height:72px;margin:-4px 0 0 -4px}}
+
+.uc-bento-reflow .map .in{padding-right:0;height:100%}
+.uc-bento-reflow .map .in>svg{order:1;align-self:stretch;width:42%;height:auto;margin-block:-10px}
+.uc-bento-reflow .land{fill:light-dark(#efe3d3,#43242b)}
+.uc-bento-reflow .sea{fill:light-dark(#a9c4f5,#2b3b78)}
+.uc-bento-reflow .road{fill:none;stroke:light-dark(#fff,#6d434d);stroke-width:7;stroke-linejoin:round}
+.uc-bento-reflow .block{fill:light-dark(#dcc9b2,#573039)}
+.uc-bento-reflow .pin{fill:var(--accent)}
+.uc-bento-reflow .eye{fill:var(--on-accent)}
+@container (height >= 130px){
+  .uc-bento-reflow .map .in{justify-content:end;padding:8px}
+  .uc-bento-reflow .map .in>svg{position:absolute;inset:0;width:100%;height:100%;margin:0}
+  .uc-bento-reflow .map .say{position:relative;order:2;align-self:start;max-width:100%;padding:7px 11px 8px;border-radius:6px;background:var(--surface)}
+  .uc-bento-reflow .map h4{font-size:16px}
+  .uc-bento-reflow .map .say p{margin:0;font-size:14px}
+}
+
+.uc-bento-reflow .tail{background:light-dark(#fff3cf,#4a3410);box-shadow:none}
+.uc-bento-reflow .tail svg{position:absolute;inset:0;width:100%;height:100%}
+.uc-bento-reflow .tail h4{position:absolute;left:0;top:0;display:flex;align-items:center;height:100%;padding:0 10px 0 12px;font-size:14px;background:light-dark(#fff3cf,#4a3410)}
+@container (height >= 130px){.uc-bento-reflow .tail h4{left:16px;top:14px;height:auto;padding:0;font-size:19px;background:none}}
+
+/* 3. The demo frame around it. Leave this out on a real page. */
+.uc-bento-reflow{width:100%;max-width:1262px;contain:inline-size;color:var(--ink);font-size:15px;line-height:1.4}
+.uc-bento-reflow .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-bottom:14px}
+.uc-bento-reflow .read{font-size:26px;font-weight:650;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.uc-bento-reflow .read small{display:block;min-height:1.3em;margin-top:3px;font-size:14px;font-weight:400;letter-spacing:0;color:var(--muted)}
+.uc-bento-reflow .sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:min(100%,440px)}
+.uc-bento-reflow .sizes button{min-height:52px;padding:6px 4px;border:0;border-radius:10px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:inherit;font:inherit;font-weight:600;line-height:1.2;cursor:pointer;transition:background-color var(--fast),color var(--fast),scale var(--fast)}
+.uc-bento-reflow .sizes span{display:block;font-size:13px;font-weight:400}
+@media (hover:hover){.uc-bento-reflow .sizes button:hover{box-shadow:inset 0 0 0 1px var(--ink)}}
+.uc-bento-reflow .sizes button:active{scale:.97}
+.uc-bento-reflow .sizes [aria-pressed=true]{background:var(--solid);color:var(--on-solid)}
+.uc-bento-reflow button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.uc-bento-reflow .handle:focus-visible{outline:none}
+.uc-bento-reflow .handle:focus-visible svg{outline:3px solid var(--accent);outline-offset:3px}
+/* --u is board pixels per pixel of the pretend screen, --w is the width of the pretend screen. */
+.uc-bento-reflow .board{--u:1;--w:1240;--k:1;position:relative}
+.uc-bento-reflow .ruler{position:relative;height:54px;width:calc(1240px*var(--u));font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.uc-bento-reflow .ruler::before,.uc-bento-reflow .ruler::after{content:"";position:absolute;left:0;top:32px;width:100%;height:4px;border-radius:2px;background:var(--line)}
+.uc-bento-reflow .ruler::after{background:var(--ink);transform:scaleX(calc(var(--w)/1240));transform-origin:0 0}
+.uc-bento-reflow .ruler span{position:absolute;left:calc(var(--at)*var(--u)*1px);top:0;translate:-50% 0;line-height:16px}
+.uc-bento-reflow .ruler span::after{content:"";position:absolute;left:50%;top:29px;width:2px;height:10px;margin-left:-1px;background:currentColor}
+.uc-bento-reflow .ruler .past{color:var(--ink);font-weight:700}
+.uc-bento-reflow .view{position:relative;height:calc(760px*var(--k));border-radius:16px;background:repeating-linear-gradient(-45deg,var(--line) 0 1px,transparent 1px 9px)}
+/* The width is a layout property on purpose: a changing width is the thing being shown. The scale only makes a wide screen fit a small page. */
+.uc-bento-reflow .screen{position:absolute;left:0;top:0;width:calc(var(--w)*1px);height:760px;overflow:hidden;border-radius:16px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);transform:scale(var(--k));transform-origin:0 0}
+.uc-bento-reflow .handle{position:absolute;z-index:1;top:0;bottom:0;left:calc(var(--w)*var(--u)*1px - 16px);width:44px;border-radius:10px;cursor:ew-resize;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.uc-bento-reflow .handle::before{content:"";position:absolute;left:20px;top:34px;bottom:0;width:4px;border-radius:2px;background:var(--accent)}
+.uc-bento-reflow .handle svg{position:absolute;left:8px;top:20px;width:28px;height:28px;border-radius:50%;background:var(--accent);fill:none;stroke:var(--on-accent);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:scale var(--fast)}
+.uc-bento-reflow .handle:is(:hover,:active) svg{scale:1.14}
+/* On a small page the frame always fills the width and zooms out, so the handle stays on the ruler. */
+.uc-bento-reflow .board[data-fit] .handle{top:10px;bottom:auto;height:44px}
+.uc-bento-reflow .board[data-fit] .handle svg{top:10px}
+.uc-bento-reflow .board[data-fit] .handle::before{display:none}
+.uc-bento-reflow .note{margin-top:12px;font-size:14px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.uc-bento-reflow :is(button,svg,i){transition:none}}
+</style>
+<div class="uc-bento-reflow">
+  <div class="bar">
+    <p class="read"><span>1240px, 4 columns</span><small></small></p>
+    <div class="sizes" role="group" aria-label="Screen width">
+      <button type="button" value="360" aria-pressed="false">Phone<span>1 column</span></button>
+      <button type="button" value="600" aria-pressed="false">Foldable<span>2 columns</span></button>
+      <button type="button" value="820" aria-pressed="false">Tablet<span>3 columns</span></button>
+      <button type="button" value="1240" aria-pressed="true">Laptop<span>4 columns</span></button>
+    </div>
+  </div>
+  <div class="board">
+    <div class="ruler" aria-hidden="true"><span style="--at:480">480</span><span style="--at:768">768</span><span style="--at:1024">1024</span></div>
+    <div class="view"><div class="screen"><div class="grid">
+      <section class="tile lead"><div class="in">
+        <svg viewBox="0 0 400 340" aria-hidden="true"><circle class="halo" cx="232" cy="160" r="138"/><path class="cord" d="M244 150C300 210 330 270 352 400S384 540 396 640"/><g transform="translate(246 148) rotate(26)"><path class="p1" d="M0-136V-34H-98Z"/><path class="p2" d="M0-136V-34H98Z"/><path class="p2" d="M0 142V-34H-98Z"/><path class="p1" d="M0 142V-34H98Z"/><path class="p3" d="M-98-34 0 142V88L-68-34ZM98-34 0 142V88L68-34Z"/><path class="cord" d="M0-136V142M-98-34H98"/></g><path class="cord" d="M184 276C160 330 120 262 88 286S50 330 18 304"/><g class="p1"><path d="m153 299-20-9 2 22zM153 299l20 9-2-22z" transform="rotate(20 153 299)"/><path d="m94 283-19-10 1 22zM94 283l19 10-1-22z" transform="rotate(-20 94 283)"/><path d="m45 313-18-10v21zM45 313l18 10v-21z" transform="rotate(-6 45 313)"/></g><path class="far" d="m66 60 11 14-15 20-7-22zM112 122l7 9-9 13-5-14z"/></svg>
+        <div class="say"><p>Longtail Kites</p><h4>Kites cut and sewn to order in Harwick</h4></div>
+      </div></section>
+      <section class="tile cloth"><div class="in">
+        <div class="say"><h4>Pick a cloth</h4><p>The big kite wears it</p></div>
+        <div class="dyes" role="radiogroup" aria-label="Cloth colour">
+          <label style="--c:#2b4de0"><input type="radio" name="uc-bento-reflow-cloth" value="marine" aria-label="Marine" checked><i></i></label>
+          <label style="--c:#f7b500"><input type="radio" name="uc-bento-reflow-cloth" value="sun" aria-label="Sun"><i></i></label>
+          <label style="--c:#e0354b"><input type="radio" name="uc-bento-reflow-cloth" value="poppy" aria-label="Poppy"><i></i></label>
+          <label style="--c:#2f8a57"><input type="radio" name="uc-bento-reflow-cloth" value="leaf" aria-label="Leaf"><i></i></label>
+        </div>
+      </div></section>
+      <section class="tile price"><div class="in">
+        <h4>Three shapes</h4>
+        <ul>
+          <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4h12l6 9-6 15H10L4 13ZM10 4v24M22 4v24"/></svg>Sled <b>£24</b></li>
+          <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5 30 23 16 20 2 23ZM16 5v15M16 9l-4 11 4 7 4-7Z"/></svg>Delta <b>£38</b></li>
+          <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m5 9 11-5 11 5-11 5ZM5 9v5l11 5 11-5V9M5 22l11 5 11-5M5 22v-4l11 5 11-5v4M16 14v13"/></svg>Box <b>£52</b></li>
+        </ul>
+      </div></section>
+      <section class="tile class"><div class="in">
+        <div class="date"><span>Mar</span><b>14</b></div>
+        <div class="say"><h4>Sew a sled kite</h4><p>Saturday, 10 to 1</p></div>
+      </div></section>
+      <section class="tile wind"><div class="in">
+        <svg viewBox="0 0 112 64" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><path class="cord" stroke-width="3" d="M18 200V6"/><path class="s1" d="M18 10 40 13V43L18 48Z"/><path class="s2" d="m40 13 20 4v23l-20 3z"/><path class="s1" d="m60 17 20 6v16l-20 1z"/><path class="s2" d="m80 23 16 7v10l-16-1z"/><path class="s1" d="m96 30 14 8v5l-14-3z"/></svg>
+        <div class="say"><h4>12 knots</h4><p>Good for a delta</p></div>
+      </div></section>
+      <section class="tile hours"><div class="in">
+        <div class="say"><h4>Open 10 to 5</h4><p>Wednesday to Sunday</p></div>
+        <ul class="week" aria-hidden="true"><li>M</li><li>T</li><li class="on">W</li><li class="on">T</li><li class="on">F</li><li class="on">S</li><li class="on">S</li></ul>
+      </div></section>
+      <section class="tile repair"><div class="in">
+        <svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M36 4 62 30 36 68 10 30ZM36 4v14M36 48v20M10 30h12M50 30h12"/><path d="m24 21 25-3 3 25-25 3z" fill="currentColor" fill-opacity=".22"/><path d="m29 26 15-2 2 14-15 2z" stroke-width="2.4" stroke-dasharray="3 4.4"/></svg>
+        <div class="say"><h4>Torn sail?</h4><p>We patch any make of kite</p></div>
+      </div></section>
+      <section class="tile map"><div class="in">
+        <svg viewBox="0 0 300 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="land" d="M0 0h300v180H0z"/><path class="sea" d="M300 0v180H214c-8-26 12-34 4-62-6-22-30-24-24-52 5-24 30-32 34-66Z"/><path class="block" d="M20 12h50v34H20zM92 12h44v26H92zM20 74h36v40H20zM88 118h40v44H88z"/><path class="road" d="M0 60h82l100 30M80 0v60l-10 120M150 0l-6 80-6 100"/><path class="road" d="M182 90h66"/><path class="pin" d="M168 86c-14-18-20-26-20-36a20 20 0 0 1 40 0c0 10-6 18-20 36Z"/><circle class="eye" cx="168" cy="50" r="7"/></svg>
+        <div class="say"><h4>14 Slip Lane</h4><p>Beside the pier</p></div>
+      </div></section>
+      <section class="tile tail"><svg viewBox="0 0 960 90" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"></svg><h4>Tails sewn from offcuts</h4></section>
+    </div></div></div>
+    <div class="handle" role="slider" tabindex="0" aria-label="Width of the sample screen" aria-valuemin="320" aria-valuemax="1240" aria-valuenow="1240" aria-valuetext="1240 pixels, 4 columns"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="m11 9-5 5 5 5M17 9l5 5-5 5"/></svg></div>
+  </div>
+  <p class="note">Sample page for a made up kite shop. Its prices, dates and wind reading are examples.</p>
+</div>
+<script>
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // The part to copy. CSS moves the tiles, this only makes them glide there when the number of columns changes.
+  // The observer runs after layout and before paint, so the jump is never seen.
+  function glide(grid) {
+    const tiles = [...grid.children];
+    let count = 0, spots = [], runs = [];
+    new ResizeObserver(() => {
+      const now = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+      const next = tiles.map(t => [t.offsetLeft, t.offsetTop]); // layout position, whatever the tile is doing
+      if (count && now !== count && !calm.matches) {
+        // Start from where each tile is seen at this moment, so a change of mind half way is one movement and nothing queues.
+        const from = tiles.map((t, i) => {
+          const [x, y] = getComputedStyle(t).translate.split(' ').map(parseFloat);
+          return [spots[i][0] + (x || 0) - next[i][0], spots[i][1] + (y || 0) - next[i][1]];
+        });
+        runs.forEach(r => r.cancel());
+        // Only the place is animated. The new size applies at once, so text is never squashed.
+        runs = tiles.map((t, i) => t.animate({ translate: [`${from[i][0]}px ${from[i][1]}px`, '0px 0px'] }, { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' }));
+      }
+      count = now; spots = next;
+    }).observe(grid);
+  }
+
+  // The demo frame.
+  const MIN = 320, MAX = 1240;
+  document.querySelectorAll('.uc-bento-reflow').forEach(root => {
+    const $ = s => root.querySelector(s);
+    const board = $('.board'), handle = $('.handle'), [read, scale] = $('.read').children;
+    const ticks = [...root.querySelectorAll('.ruler span')], sizes = [...root.querySelectorAll('.sizes button')];
+    // The tail: a cord with bows, drawn once and long enough for the widest tile.
+    let bows = '';
+    for (let x = 12; x < 960; x += 48) {
+      const y = 56 + Math.sin(x / 62) * 14, turn = Math.cos(x / 62) * 14;
+      bows += `<path class="p${x / 48 % 3 + 1 | 0}" transform="translate(${x} ${y.toFixed(1)}) rotate(${turn.toFixed(1)})" d="M0 0-17-12V12ZM0 0 17-12V12Z"/>`;
+    }
+    $('.tail svg').innerHTML = `<path class="cord" d="M${Array.from({ length: 81 }, (_, i) => `${i * 12} ${(56 + Math.sin(i * 12 / 62) * 14).toFixed(1)}`).join('L')}"/>${bows}`;
+
+    let width = 0, room = 0, raf = 0;
+    function show(w) {
+      width = Math.min(MAX, Math.max(MIN, w));
+      const px = Math.round(width), u = Math.min(1, (room - 22) / MAX), fit = room < 720;
+      const k = fit ? Math.min(1, room / px) : u;
+      board.toggleAttribute('data-fit', fit);
+      board.style.setProperty('--u', u); board.style.setProperty('--k', k); board.style.setProperty('--w', px);
+      const cols = getComputedStyle($('.grid')).gridTemplateColumns.split(' ').length; // CSS decides, the label reports
+      const text = `${cols} column${cols > 1 ? 's' : ''}`;
+      read.textContent = `${px}px, ${text}`;
+      scale.textContent = k > .995 ? 'Shown at full size' : `Shown at ${Math.round(k * 100)}% of full size`;
+      handle.setAttribute('aria-valuenow', px); handle.setAttribute('aria-valuetext', `${px} pixels, ${text}`);
+      ticks.forEach(t => t.classList.toggle('past', px >= parseFloat(t.textContent)));
+      sizes.forEach((b, i) => b.setAttribute('aria-pressed', i + 1 === cols));
+    }
+    function go(to) {
+      cancelAnimationFrame(raf);
+      if (calm.matches) return show(to);
+      const from = width, start = performance.now();
+      const step = now => {
+        const t = root.closest('[data-paused]') ? 1 : Math.min(1, Math.max(0, now - start) / 360);
+        show(from + (to - from) * (1 - (1 - t) ** 3));
+        if (t < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }
+    sizes.forEach(b => b.addEventListener('click', () => go(Number(b.value))));
+
+    let grab = null;
+    handle.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      cancelAnimationFrame(raf);
+      handle.setPointerCapture(e.pointerId);
+      grab = { x: e.clientX, w: width };
+    });
+    handle.addEventListener('pointermove', e => { if (grab) show(grab.w + (e.clientX - grab.x) * MAX / Math.min(MAX, room - 22)); });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) handle.addEventListener(type, () => { grab = null; });
+    handle.addEventListener('keydown', e => {
+      const by = e.shiftKey ? 100 : 10;
+      const to = { ArrowLeft: width - by, ArrowDown: width - by, ArrowRight: width + by, ArrowUp: width + by, PageDown: width - 100, PageUp: width + 100, Home: MIN, End: MAX }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      cancelAnimationFrame(raf);
+      show(to);
+    });
+    new ResizeObserver(([e]) => {
+      room = e.contentRect.width;
+      show(width || (room < 720 ? room : MAX)); // a phone starts with the layout it would really get
+    }).observe(board);
+    glide($('.grid'));
+  });
+})();
+</script>

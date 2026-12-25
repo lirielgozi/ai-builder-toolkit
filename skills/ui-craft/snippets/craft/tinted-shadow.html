@@ -1,0 +1,40 @@
+<!--
+title: Tinted shadow
+rule: On a coloured surface, make the shadow a darker version of that colour, never grey.
+use: Cards, stickers and buttons that sit on a strong background.
+avoid: Dark themes, where a lighter surface shows height better than any shadow.
+try: Switch between Before and After
+source: reel 3
+order: 10
+-->
+<style>
+.uc-tinted-shadow{display:grid;justify-items:center;gap:12px;width:100%;max-width:264px;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-tinted-shadow *{box-sizing:border-box}
+/* Fixed sample colours. --tint is the panel colour with less lightness and the same hue. */
+.uc-tinted-shadow-pair{display:grid;grid-template-columns:1fr 1fr;width:100%;overflow:hidden;border-radius:14px;color-scheme:light}
+.uc-tinted-shadow-pair div{display:grid;place-items:center;height:144px;background:var(--panel)}
+.uc-tinted-shadow-pair div:first-child{--panel:#ff7a3d;--tint:rgb(150 30 0/.62)}
+.uc-tinted-shadow-pair div:last-child{--panel:#ffc928;--tint:rgb(150 82 0/.6)}
+.uc-tinted-shadow-pair span{display:grid;place-content:center;width:84px;height:72px;border-radius:12px;background:var(--surface);color:var(--ink);text-align:center;font-size:13px;box-shadow:0 2px 3px var(--tint),0 14px 22px var(--tint);transition:box-shadow var(--slow) var(--ease-out)}
+.uc-tinted-shadow-pair b{font-size:20px}
+.uc-tinted-shadow:has([value=before]:checked) span{--tint:rgb(105 112 122/.75)}
+/* Before and after switch, the same in every craft file. A second copy on one page needs its own radio name. */
+.uc-tinted-shadow-note{display:grid;margin:0;font:13px/1.4 ui-monospace,monospace;color:var(--muted);text-align:center}
+.uc-tinted-shadow-note span{grid-area:1/1;transition:opacity var(--base),visibility var(--base)}
+.uc-tinted-shadow-note span:first-child,.uc-tinted-shadow:has([value=before]:checked) .uc-tinted-shadow-note span:last-child{opacity:0;visibility:hidden}
+.uc-tinted-shadow:has([value=before]:checked) .uc-tinted-shadow-note span:first-child{opacity:1;visibility:visible}
+.uc-tinted-shadow-switch{display:flex;padding:2px;border-radius:99px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.uc-tinted-shadow-switch label{position:relative;display:grid;place-items:center;min-width:84px;height:44px;border-radius:99px;font-weight:600;color:var(--muted);transition:background-color var(--base),color var(--base)}
+.uc-tinted-shadow-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.uc-tinted-shadow-switch label:has(:checked){background:var(--solid);color:var(--on-solid)}
+.uc-tinted-shadow-switch label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.uc-tinted-shadow *,.uc-tinted-shadow *::before,.uc-tinted-shadow *::after{transition-duration:0s!important}}
+</style>
+<div class="uc-tinted-shadow">
+  <div class="uc-tinted-shadow-pair"><div><span><b>Gate 14</b>Boarding</span></div><div><span><b>Seat 6A</b>Window</span></div></div>
+  <p class="uc-tinted-shadow-note"><span>one grey for both</span><span>each panel's own hue, darker</span></p>
+  <div class="uc-tinted-shadow-switch" role="radiogroup" aria-label="Version">
+    <label><input type="radio" name="uc-tinted-shadow" value="before">Before</label>
+    <label><input type="radio" name="uc-tinted-shadow" value="after" checked>After</label>
+  </div>
+</div>

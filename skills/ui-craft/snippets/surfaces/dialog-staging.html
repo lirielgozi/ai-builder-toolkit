@@ -1,0 +1,78 @@
+<!--
+title: Dialog staging
+use: A short question that must be answered before going on
+avoid: Long forms, or news the person did not ask for
+try: Click Invite
+source: reel 1
+-->
+<style>
+.uc-dialog-staging{width:248px;max-width:100%;color:var(--ink)}
+.uc-dialog-staging .card{padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--surface);transition:transform var(--slow) var(--ease-out),opacity var(--slow),filter var(--slow)}
+/* Everything that is not the question steps back: smaller, dimmer, less colour. */
+.uc-dialog-staging:has(dialog[open]) .card{transform:scale(.94);opacity:.5;filter:saturate(.3)}
+.uc-dialog-staging .faces{display:flex;margin-bottom:14px}
+.uc-dialog-staging .face{display:grid;place-items:center;width:38px;height:38px;box-sizing:border-box;margin-right:-4px;border-radius:50%;background:var(--field);box-shadow:0 0 0 2.5px var(--surface);font-size:13px;font-weight:650}
+.uc-dialog-staging .face:nth-child(2){background:var(--solid);color:var(--on-solid)}
+.uc-dialog-staging .new{opacity:0;scale:.3;background:var(--accent);color:var(--on-accent);transition:opacity var(--base) 160ms,scale var(--slow) var(--spring) 160ms}
+.uc-dialog-staging.invited .new{opacity:1;scale:1}
+.uc-dialog-staging strong{display:block;font-size:17px;letter-spacing:-.01em}
+.uc-dialog-staging p{margin:4px 0 16px;color:var(--muted);font-size:14px;line-height:1.45}
+.uc-dialog-staging button{height:44px;padding:0 18px;border:0;border-radius:11px;background:color-mix(in oklab,var(--ink) 9%,transparent);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out)}
+.uc-dialog-staging button.main{background:var(--accent);color:var(--on-accent)}
+.uc-dialog-staging button:active{scale:.97}
+.uc-dialog-staging button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* Entry and exit are plain transitions, so closing half way through opening simply turns round. */
+.uc-dialog-staging dialog{
+  width:min(304px,calc(100vw - 32px));box-sizing:border-box;padding:24px 20px 20px;border:0;border-radius:24px;background:var(--raised);color:var(--ink);text-align:center;
+  box-shadow:0 0 0 1px var(--line),0 4px 10px var(--shadow),0 32px 64px -12px var(--shadow); /* the only strong shadow on stage */
+  opacity:0;transform:translateY(14px) scale(.92);
+  transition:opacity 140ms,transform 160ms var(--ease-in),display 160ms allow-discrete,overlay 160ms allow-discrete;
+}
+.uc-dialog-staging dialog[open]{opacity:1;transform:none;transition:opacity 160ms,transform 380ms cubic-bezier(.3,1.35,.5,1),display 160ms allow-discrete,overlay 160ms allow-discrete}
+@starting-style{.uc-dialog-staging dialog[open]{opacity:0;transform:translateY(14px) scale(.92)}}
+.uc-dialog-staging dialog::backdrop{background:none} /* on a real page, dim here instead of on the card */
+.uc-dialog-staging dialog .face{width:56px;height:56px;margin:0 auto 14px;background:var(--accent);color:var(--on-accent);box-shadow:none;font-size:18px}
+.uc-dialog-staging .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (prefers-reduced-motion:reduce){
+  .uc-dialog-staging .card,.uc-dialog-staging dialog,.uc-dialog-staging .new{transform:none!important;scale:1!important}
+}
+</style>
+<div class="uc-dialog-staging">
+  <div class="card">
+    <div class="faces" aria-hidden="true"><span class="face">MR</span><span class="face">TB</span><span class="face new">NL</span></div>
+    <strong>Harbour kitchen</strong>
+    <p role="status">Shared with 2 people</p>
+    <button type="button" class="open">Invite Noa</button>
+  </div>
+  <dialog aria-label="Invite Noa Levi?">
+    <span class="face" aria-hidden="true">NL</span>
+    <strong>Invite Noa Levi?</strong>
+    <p>Noa will see every plan and can leave comments.</p>
+    <div class="row"><button type="button" value="cancel">Cancel</button><button type="button" value="invite" class="main">Invite</button></div>
+  </dialog>
+</div>
+<script>
+(() => {
+  document.querySelectorAll('.uc-dialog-staging').forEach(root => {
+    const dialog = root.querySelector('dialog'), open = root.querySelector('.open'), status = root.querySelector('[role=status]');
+    open.addEventListener('click', () => {
+      if (root.classList.contains('invited')) return update(false); // the demo can take it back
+      dialog.returnValue = '';
+      if (!dialog.open) dialog.showModal();
+    });
+    // A click on the dialog element itself, outside its box, is a click on the backdrop.
+    dialog.addEventListener('click', e => {
+      const answer = e.target.closest('button'); // no form here, a sandboxed frame blocks method=dialog
+      if (answer) return dialog.close(answer.value);
+      const r = dialog.getBoundingClientRect();
+      if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
+    });
+    dialog.addEventListener('close', () => { if (dialog.returnValue === 'invite') update(true); });
+    function update(on) {
+      root.classList.toggle('invited', on);
+      status.textContent = on ? 'Shared with 3 people' : 'Shared with 2 people';
+      open.textContent = on ? 'Remove Noa' : 'Invite Noa';
+    }
+  });
+})();
+</script>

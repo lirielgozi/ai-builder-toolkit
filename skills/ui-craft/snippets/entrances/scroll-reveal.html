@@ -1,0 +1,43 @@
+<!--
+title: Scroll reveal
+use: Long pages with a few large moments, such as a story, a case study or a product tour.
+avoid: Every section of a page, and any text people came to read quickly.
+try: Scroll inside the frame, down and back up
+source: added
+-->
+<style>
+.uc-scroll-reveal{width:100%;max-width:264px;color:var(--ink);font-size:14px;line-height:1.4}
+.uc-scroll-reveal *{box-sizing:border-box}
+.uc-scroll-reveal-frame{height:228px;overflow:hidden auto;overscroll-behavior:auto;border-radius:16px;background:var(--surface);box-shadow:0 0 0 1px var(--line);scrollbar-width:thin;scrollbar-color:var(--muted) transparent}
+.uc-scroll-reveal-frame:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.uc-scroll-reveal-stop{padding:16px 16px 12px}
+.uc-scroll-reveal-stop b{display:block;margin-top:12px;font-size:19px;line-height:1.2;letter-spacing:-.01em}
+.uc-scroll-reveal-stop p{margin:4px 0 0;color:var(--muted)}
+.uc-scroll-reveal-pic{overflow:hidden;border-radius:12px}
+.uc-scroll-reveal-pic svg{display:block;width:100%;height:98px}
+/* No support or reduced motion means none of this applies, and everything is simply there. */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    /* The scroll position is the clock, so it runs backwards when you scroll back. */
+    .uc-scroll-reveal-stop>*,.uc-scroll-reveal-pic svg{animation:linear both;animation-timeline:view()}
+    /* The window opens while the picture inside settles from 1.35 to 1. */
+    .uc-scroll-reveal-pic{animation-name:uc-scroll-reveal-open;animation-range:entry 0% cover 48%}
+    .uc-scroll-reveal-pic svg{animation-name:uc-scroll-reveal-settle;animation-range:entry 0% cover 60%}
+    .uc-scroll-reveal-stop b{animation-name:uc-scroll-reveal-rise;animation-range:entry 0% entry 220%}
+    .uc-scroll-reveal-stop p{animation-name:uc-scroll-reveal-rise;animation-range:entry 20% entry 190%}
+    /* The first stop is already in view on arrival, so it is never hidden. */
+    .uc-scroll-reveal-stop:first-child :is(b,p,.uc-scroll-reveal-pic,svg){animation:none}
+  }
+}
+@keyframes uc-scroll-reveal-open{from{clip-path:inset(0 26% round 40px)}to{clip-path:inset(0 round 12px)}}
+@keyframes uc-scroll-reveal-settle{from{transform:scale(1.35)}to{transform:none}}
+@keyframes uc-scroll-reveal-rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+</style>
+<div class="uc-scroll-reveal">
+  <div class="uc-scroll-reveal-frame" tabindex="0" role="region" aria-label="A walk in four stops">
+    <section class="uc-scroll-reveal-stop"><div class="uc-scroll-reveal-pic"><svg viewBox="0 0 232 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#ffd8a8" d="M0 0h232v112H0z"/><circle cx="60" cy="62" r="22" fill="#ff7b54"/><path fill="#1c5d6b" d="M0 66h232v46H0z"/><path fill="#fff" opacity=".6" d="M36 74h48v3H36zM44 84h32v3H44z"/><path fill="#5b1c2a" d="M150 58h44l-8 14h-30zM170 24v32h-3V24zM173 28l18 26h-18z"/></svg></div><b>06:10, the harbour</b><p>Start while the boats come in.</p></section>
+    <section class="uc-scroll-reveal-stop"><div class="uc-scroll-reveal-pic"><svg viewBox="0 0 232 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#cfe3d2" d="M0 0h232v112H0z"/><path fill="#7fa886" d="M0 70 60 30l50 34 46-40 76 46v42H0z"/><path fill="#2f6b3c" d="M0 112V88l232-20v44z"/><path fill="#183d22" d="m40 92 12-40 12 40zM74 90l9-30 9 30zM176 82l13-44 13 44z"/></svg></div><b>07:30, pine ridge</b><p>Shade all the way to the top.</p></section>
+    <section class="uc-scroll-reveal-stop"><div class="uc-scroll-reveal-pic"><svg viewBox="0 0 232 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#f6c7cf" d="M0 0h232v112H0z"/><path fill="#a33a4c" d="M30 112V44h50v68zM150 112V34h56v78z"/><path fill="#d8687a" d="M84 112V58h62v54z"/><path fill="#ffe9b0" d="M42 56h9v12h-9zM60 56h9v12h-9zM164 48h10v14h-10zM184 48h10v14h-10zM106 112V84a9 9 0 0 1 18 0v28z"/></svg></div><b>09:00, old market</b><p>Coffee, warm bread and a chair.</p></section>
+    <section class="uc-scroll-reveal-stop"><div class="uc-scroll-reveal-pic"><svg viewBox="0 0 232 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#27335e" d="M0 0h232v112H0z"/><circle cx="172" cy="34" r="14" fill="#ffe9b0"/><path fill="#141b38" d="M0 112V84c70-26 150-20 232 4v24z"/><path fill="#ffb454" d="M92 60h16v20H92z"/><path fill="#e8ecff" d="M88 80h24v14H88zM98 50h4v10h-4z"/></svg></div><b>18:45, the lighthouse</b><p>Back in time for the lamp.</p></section>
+  </div>
+</div>

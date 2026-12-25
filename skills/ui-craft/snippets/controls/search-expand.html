@@ -1,0 +1,62 @@
+<!--
+title: Search expand
+use: Search that matters now and then, in a tight header
+avoid: Pages where search is the main way in. Show the field there
+try: Open it and type
+source: reel 6
+-->
+<style>
+.uc-search-expand{display:grid;place-items:center;width:248px;max-width:100%;height:60px}
+/* Clip, not hidden. A hidden box scrolls to the caret when somebody types before it is open. */
+/* Width is animated here, on one small element, because the border and the focus ring must keep perfect round ends. */
+.uc-search-expand .field{position:relative;width:52px;height:52px;box-sizing:border-box;border-radius:26px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);overflow:clip;transition:width var(--base) var(--ease-in-out),box-shadow var(--base)}
+.uc-search-expand .field.open{width:228px;transition:width 460ms var(--spring),box-shadow var(--base)} /* overshoots by about 18px, then tightens */
+.uc-search-expand .field:has(input:focus){box-shadow:inset 0 0 0 2px var(--accent)}
+.uc-search-expand button{position:absolute;inset:0 auto 0 0;z-index:1;width:52px;padding:0;border:0;border-radius:26px;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.uc-search-expand button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.uc-search-expand svg{display:block;width:22px;height:22px;margin:auto;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;transition:rotate 460ms var(--spring),scale var(--base) var(--ease-out)}
+.uc-search-expand .open svg{rotate:-360deg;scale:.9} /* it rolls to the left end, one turn for the distance it covers */
+@media (hover:hover){.uc-search-expand button:hover svg{scale:1.08}}
+.uc-search-expand button:active svg{scale:.88}
+.uc-search-expand input{position:absolute;left:52px;top:0;width:120px;height:100%;padding:0;border:0;outline:0;background:none;color:inherit;caret-color:var(--accent);font:inherit;font-size:16px;opacity:0;transform:translateX(14px);transition:opacity 90ms,transform var(--base)}
+.uc-search-expand input::placeholder{color:var(--muted);opacity:1}
+.uc-search-expand input::-webkit-search-cancel-button{display:none}
+.uc-search-expand kbd{position:absolute;right:14px;top:14px;height:24px;padding:0 7px;border-radius:6px;background:var(--raised);box-shadow:0 0 0 1px var(--line),0 1px 0 1px var(--line);color:var(--muted);font-family:inherit;font-size:13px;font-weight:600;line-height:24px;opacity:0;scale:.8;transition:opacity 90ms,scale var(--base)}
+/* Text arrives once there is room for it, and leaves before the room goes. */
+.uc-search-expand .open input{opacity:1;transform:none;transition:opacity var(--base) 120ms,transform var(--slow) var(--ease-out) 90ms}
+.uc-search-expand .open kbd{opacity:1;scale:1;transition:opacity var(--base) 220ms,scale var(--slow) var(--spring) 220ms}
+@media (prefers-reduced-motion:reduce){
+  .uc-search-expand .field,.uc-search-expand .field.open,.uc-search-expand svg{transition:none}
+  .uc-search-expand input,.uc-search-expand kbd{transform:none!important;scale:1!important;transition:opacity var(--base)!important}
+}
+</style>
+<form class="uc-search-expand" role="search">
+  <div class="field">
+    <button type="button" aria-expanded="false" aria-label="Open search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    </button>
+    <input type="search" placeholder="Search recipes" aria-label="Search recipes" autocomplete="off" inert>
+    <kbd aria-hidden="true">Esc</kbd>
+  </div>
+</form>
+<script>
+(() => {
+  document.querySelectorAll('.uc-search-expand').forEach(root => {
+    const field = root.querySelector('.field'), btn = root.querySelector('button'), input = root.querySelector('input');
+    const set = (open, refocus) => {
+      field.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open);
+      btn.setAttribute('aria-label', open ? 'Close search' : 'Open search');
+      if (open) { input.inert = false; input.focus({ preventScroll: true }); } // ready to type before the motion ends
+      else { if (refocus) btn.focus({ preventScroll: true }); input.inert = true; input.value = ''; }
+    };
+    btn.addEventListener('pointerdown', e => e.preventDefault()); // keeps the caret, so focusout does not close it first
+    btn.addEventListener('click', () => set(!field.classList.contains('open'), true));
+    root.addEventListener('keydown', e => { if (e.key === 'Escape' && field.classList.contains('open')) { e.preventDefault(); set(false, true); } });
+    root.addEventListener('focusout', e => {
+      if (!input.value && !root.contains(e.relatedTarget) && document.hasFocus() && field.classList.contains('open')) set(false);
+    });
+    root.addEventListener('submit', e => e.preventDefault()); // run the search here
+  });
+})();
+</script>

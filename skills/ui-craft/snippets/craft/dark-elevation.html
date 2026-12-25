@@ -1,0 +1,45 @@
+<!--
+title: Dark mode elevation
+rule: In dark mode, raise a surface by making it lighter, because a shadow cannot show on black.
+use: Cards, menus and dialogs in a dark theme.
+avoid: Light themes, where white surfaces and a soft shadow already do this job.
+try: Switch between Before and After
+source: reel 4
+order: 6
+-->
+<style>
+.uc-dark-elevation{display:grid;justify-items:center;gap:12px;width:100%;max-width:264px;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-dark-elevation *{box-sizing:border-box}
+/* Always a dark sample. light-dark() inside the tokens follows this scheme. */
+.uc-dark-elevation-page{color-scheme:dark;position:relative;width:100%;height:144px;overflow:hidden;padding:18px;border-radius:14px;background:var(--bg);color:var(--ink);font-size:13px}
+.uc-dark-elevation-card{width:176px;height:108px;padding:14px;border-radius:12px;background:var(--raised);transition:background-color var(--slow) var(--ease-out)}
+.uc-dark-elevation-card p{margin:0;color:var(--muted)}
+.uc-dark-elevation-card b{display:block;color:var(--ink)}
+/* The menu sits highest, so it is the lightest of the three. */
+.uc-dark-elevation-menu{position:absolute;right:16px;top:44px;width:112px;padding:4px;border-radius:10px;background:color-mix(in oklab,var(--raised),var(--ink) 13%);box-shadow:0 10px 24px var(--shadow);transition:background-color var(--slow) var(--ease-out)}
+.uc-dark-elevation-menu span{display:block;padding:5px 10px}
+/* Before, all three share the page colour and only the shadow is left to separate them. */
+.uc-dark-elevation:has([value=before]:checked) :is(.uc-dark-elevation-card,.uc-dark-elevation-menu){background:var(--bg)}
+/* Before and after switch, the same in every craft file. A second copy on one page needs its own radio name. */
+.uc-dark-elevation-note{display:grid;margin:0;font:13px/1.4 ui-monospace,monospace;color:var(--muted);text-align:center}
+.uc-dark-elevation-note span{grid-area:1/1;transition:opacity var(--base),visibility var(--base)}
+.uc-dark-elevation-note span:first-child,.uc-dark-elevation:has([value=before]:checked) .uc-dark-elevation-note span:last-child{opacity:0;visibility:hidden}
+.uc-dark-elevation:has([value=before]:checked) .uc-dark-elevation-note span:first-child{opacity:1;visibility:visible}
+.uc-dark-elevation-switch{display:flex;padding:2px;border-radius:99px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.uc-dark-elevation-switch label{position:relative;display:grid;place-items:center;min-width:84px;height:44px;border-radius:99px;font-weight:600;color:var(--muted);transition:background-color var(--base),color var(--base)}
+.uc-dark-elevation-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.uc-dark-elevation-switch label:has(:checked){background:var(--solid);color:var(--on-solid)}
+.uc-dark-elevation-switch label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.uc-dark-elevation *,.uc-dark-elevation *::before,.uc-dark-elevation *::after{transition-duration:0s!important}}
+</style>
+<div class="uc-dark-elevation">
+  <div class="uc-dark-elevation-page">
+    <div class="uc-dark-elevation-card"><b>Floor plan</b><p>Edited today</p></div>
+    <div class="uc-dark-elevation-menu"><span>Rename</span><span>Duplicate</span><span>Share</span></div>
+  </div>
+  <p class="uc-dark-elevation-note"><span>page = card = menu</span><span>page &lt; card &lt; menu</span></p>
+  <div class="uc-dark-elevation-switch" role="radiogroup" aria-label="Version">
+    <label><input type="radio" name="uc-dark-elevation" value="before">Before</label>
+    <label><input type="radio" name="uc-dark-elevation" value="after" checked>After</label>
+  </div>
+</div>

@@ -1,0 +1,83 @@
+<!--
+title: Fast search with a budget
+use: Search, filters and any list that answers while people type.
+avoid: Showing the meter itself to users. It is here to make the budget visible.
+try: Type a letter, then turn on Slow line and type again
+source: reel 1
+-->
+<style>
+.uc-fast-search{display:grid;gap:10px;width:100%;max-width:264px;color:var(--ink);font-size:14px}
+.uc-fast-search *{box-sizing:border-box}
+.uc-fast-search-top{display:grid;grid-template-columns:1fr auto;gap:8px}
+.uc-fast-search-top input{width:100%;height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:inherit;font:inherit;font-size:16px}
+.uc-fast-search-top input::placeholder{color:var(--muted);opacity:1}
+.uc-fast-search-top button{height:44px;padding:0 12px;border:0;border-radius:12px;background:var(--sunk);color:var(--muted);font:inherit;font-weight:600;cursor:pointer;transition:background-color var(--base),color var(--base)}
+.uc-fast-search-top button[aria-pressed=true]{background:var(--solid);color:var(--on-solid)}
+.uc-fast-search-top :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* The track is one second long, so the 400 ms mark sits at 40%. */
+.uc-fast-search-meter{position:relative;height:30px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.uc-fast-search-meter::before{content:"";position:absolute;inset:0 0 auto;height:8px;border-radius:4px;background:var(--sunk)}
+.uc-fast-search-meter::after{content:"";position:absolute;left:40%;top:-3px;width:2px;height:14px;border-radius:1px;background:var(--ink)}
+.uc-fast-search-meter i{position:absolute;inset:0 0 auto;height:8px;border-radius:4px;background:var(--good);transform-origin:0 50%;transform:scaleX(0)}
+.uc-fast-search-meter[data-late] i{background:var(--bad)}
+.uc-fast-search-meter span{position:absolute;top:13px;left:40%;transform:translateX(-50%)}
+.uc-fast-search-meter b{position:absolute;top:13px;right:0;color:var(--ink)}
+.uc-fast-search-list{display:grid;grid-auto-rows:32px;height:96px;margin:0;padding:0;list-style:none}
+.uc-fast-search-list li{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line)}
+.uc-fast-search-list small{font-size:13px;color:var(--muted)}
+.uc-fast-search-list mark{background:var(--field);color:inherit;border-radius:3px}
+/* New rows only fade, for 120 ms. Anything longer would spend the time that was saved. */
+.uc-fast-search-list[data-new] li{animation:uc-fast-search-in var(--fast) ease-out}
+.uc-fast-search-list li[data-ghost]::before{content:"";width:var(--w);height:10px;border-radius:5px;background:var(--line);animation:uc-fast-search-breathe .9s ease-in-out infinite alternate}
+@keyframes uc-fast-search-in{from{opacity:0}}
+@keyframes uc-fast-search-breathe{to{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.uc-fast-search-list li[data-ghost]::before{animation:none}}
+</style>
+<div class="uc-fast-search">
+  <div class="uc-fast-search-top"><input type="search" aria-label="Search recipes" placeholder="Search recipes" autocomplete="off" spellcheck="false"><button type="button" aria-pressed="false">Slow line</button></div>
+  <div class="uc-fast-search-meter" aria-hidden="true"><i></i><span>400 ms</span><b></b></div>
+  <ul class="uc-fast-search-list" aria-live="polite" aria-label="Results"></ul>
+</div>
+<script>
+(() => {
+  const recipes = [['Tomato soup', '25 min'], ['Lentil stew', '40 min'], ['Lemon pasta', '15 min'], ['Potato bread', '2 h'], ['Shakshuka', '20 min'], ['Plum cake', '1 h'], ['Roast carrots', '35 min'], ['Mushroom rice', '30 min'], ['Green omelette', '10 min'], ['Fig jam', '50 min']];
+  document.querySelectorAll('.uc-fast-search').forEach((root) => {
+    const [input, slow, meter, bar, label, list] = ['input', 'button', '.uc-fast-search-meter', 'i', 'b', 'ul'].map((s) => root.querySelector(s));
+    let run = 0, late;
+    const row = (name, time, q) => {
+      const li = document.createElement('li'), text = document.createElement('span'), small = document.createElement('small'), hit = document.createElement('mark');
+      const at = q ? name.toLowerCase().indexOf(q) : -1;
+      if (at < 0) text.textContent = name;
+      else { hit.textContent = name.slice(at, at + q.length); text.append(name.slice(0, at), hit, name.slice(at + q.length)); }
+      small.textContent = time; li.append(text, small);
+      return li;
+    };
+    const show = (q) => {
+      const found = recipes.filter(([name]) => name.toLowerCase().includes(q)).slice(0, 3);
+      list.dataset.new = '';
+      list.replaceChildren(...(found.length ? found.map(([n, t]) => row(n, t, q)) : [row('No recipe with that name', '', '')]));
+    };
+    // A stand-in for the server. Replace it with fetch and keep the run check.
+    const ask = () => new Promise((done) => setTimeout(done, slow.getAttribute('aria-pressed') === 'true' ? 860 : 90 + Math.random() * 50));
+    const search = async () => {
+      const mine = ++run, start = performance.now(), q = input.value.trim().toLowerCase();
+      clearTimeout(late); meter.removeAttribute('data-late'); label.textContent = '';
+      bar.getAnimations().forEach((a) => a.cancel());
+      const clock = bar.animate({ transform: ['scaleX(0)', 'scaleX(1)'] }, { duration: 1000, fill: 'forwards' });
+      // Old results stay until the mark. Only a late answer earns a placeholder.
+      late = setTimeout(() => {
+        meter.dataset.late = '';
+        list.replaceChildren(...['58%', '44%', '66%'].map((w) => { const li = document.createElement('li'); li.dataset.ghost = ''; li.style.setProperty('--w', w); return li; }));
+      }, 400);
+      await ask();
+      if (mine !== run) return; // a newer search has started, drop this answer
+      clearTimeout(late); clock.pause();
+      label.textContent = `${Math.round(performance.now() - start)} ms`;
+      show(q);
+    };
+    input.addEventListener('input', search);
+    slow.addEventListener('click', () => { slow.setAttribute('aria-pressed', slow.getAttribute('aria-pressed') !== 'true'); search(); });
+    show('');
+  });
+})();
+</script>

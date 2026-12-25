@@ -1,0 +1,69 @@
+<!--
+title: Arc into the cart
+use: Adding to a cart, basket or playlist when the target is visible on the same screen.
+avoid: When the cart is off screen, or when adding opens a panel that already shows the item.
+try: Click Add, then click it fast
+source: reel 1
+-->
+<style>
+.uc-cart-arc{position:relative;width:100%;max-width:264px;color:var(--ink);font-size:14px}
+.uc-cart-arc-bar{display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 16px;height:56px;margin-bottom:26px;border-radius:14px;background:var(--sunk);font-weight:600}
+.uc-cart-arc-cart{position:relative;display:grid;place-items:center;width:48px;height:48px}
+.uc-cart-arc-cart svg{translate:-5px 4px;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.uc-cart-arc-count{position:absolute;top:0;right:0;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:700;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}
+.uc-cart-arc-item{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.uc-cart-arc-thumb{display:grid;place-items:center;width:52px;height:52px;border-radius:10px;background:var(--field)}
+.uc-cart-arc-fruit{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffd59a 0 12%,transparent 34%),#f08a24}
+.uc-cart-arc-item b{display:block;font-size:15px}
+.uc-cart-arc-item small{font-size:13px;color:var(--muted)}
+.uc-cart-arc-add{min-width:60px;height:44px;border:0;border-radius:11px;background:var(--solid);color:var(--on-solid);font:inherit;font-weight:650;cursor:pointer;transition:scale var(--base) var(--spring)}
+.uc-cart-arc-add:active{scale:.92;transition-duration:60ms}
+.uc-cart-arc-add:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.uc-cart-arc-fly{position:absolute;left:-13px;top:-13px;z-index:1;pointer-events:none}
+.uc-cart-arc-trail{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke:#f08a24;stroke-width:3;stroke-linecap:round;stroke-dasharray:0 9}
+</style>
+<div class="uc-cart-arc">
+  <div class="uc-cart-arc-bar">Corner grocer<span class="uc-cart-arc-cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4H5l2.3 11h10.5L20.5 7.5H6"/><circle cx="8.5" cy="19.5" r="1.2"/><circle cx="16.5" cy="19.5" r="1.2"/></svg><span class="uc-cart-arc-count" role="status" aria-label="0 in cart">0</span></span></div>
+  <div class="uc-cart-arc-item"><span class="uc-cart-arc-thumb"><i class="uc-cart-arc-fruit"></i></span><span><b>Jaffa orange</b><small>$0.80 each</small></span><button class="uc-cart-arc-add" type="button" aria-label="Add one Jaffa orange to the cart">Add</button></div>
+</div>
+<script>
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll('.uc-cart-arc').forEach((root) => {
+    const [thumb, cart, badge] = ['.uc-cart-arc-fruit', '.uc-cart-arc-cart', '.uc-cart-arc-count'].map((s) => root.querySelector(s));
+    let count = 0;
+    const centre = (el) => {
+      const a = el.getBoundingClientRect(), b = root.getBoundingClientRect();
+      return [a.left - b.left + a.width / 2, a.top - b.top + a.height / 2];
+    };
+    const land = () => {
+      badge.textContent = ++count;
+      badge.setAttribute('aria-label', `${count} in cart`);
+      if (calm.matches) return;
+      // The cart is knocked down by the weight, then springs past its place.
+      cart.animate({ transform: ['none', 'translateY(5px) scale(1.12,.84)', 'translateY(-4px) scale(.95,1.1)', 'none'] }, { duration: 380, easing: 'ease-out' });
+      badge.animate({ scale: [1, 1.5, 1] }, { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' });
+    };
+    root.querySelector('button').addEventListener('click', () => {
+      if (calm.matches) return land();
+      const [x0, y0] = centre(thumb), [x1, y1] = centre(cart);
+      const mx = x0 + (x1 - x0) * .4, my = Math.min(y0, y1) - 64; // control point, sets the height of the throw
+      // Sample the curve. It leaves fast, hangs near the top and drops in fast.
+      const steps = Array.from({ length: 21 }, (_, i) => {
+        const p = i / 20, t = p < .5 ? .5 * Math.pow(p * 2, .8) : 1 - .5 * Math.pow(2 - p * 2, .8), u = 1 - t;
+        const x = u * u * x0 + 2 * u * t * mx + t * t * x1, y = u * u * y0 + 2 * u * t * my + t * t * y1;
+        return { transform: `translate(${x}px,${y}px) rotate(${t * 300}deg) scale(${1 + Math.sin(t * Math.PI) * .25 - t * .45})` };
+      });
+      const trail = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      trail.setAttribute('class', 'uc-cart-arc-trail');
+      trail.innerHTML = `<path d="M${x0} ${y0}Q${mx} ${my} ${x1} ${y1}"/>`;
+      const fly = thumb.cloneNode();
+      fly.classList.add('uc-cart-arc-fly');
+      root.append(trail, fly);
+      trail.animate({ opacity: [0, .7, .5, 0] }, { duration: 900 }).onfinish = () => trail.remove();
+      fly.animate(steps, { duration: 620 }).onfinish = () => { fly.remove(); land(); };
+      thumb.animate({ scale: [0, 1] }, { duration: 420, delay: 80, fill: 'backwards', easing: 'cubic-bezier(.34,1.56,.64,1)' });
+    });
+  });
+})();
+</script>

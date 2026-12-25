@@ -1,0 +1,51 @@
+<!--
+title: Easing compared
+rule: Ease out for things that arrive, ease in and out for things that travel, and linear only for progress and spinning.
+use: Choosing a curve. All four dots cover the same distance in the same 1.1 seconds.
+avoid: One curve for everything. Leaving, arriving and looping want different ones.
+try: Press Replay
+source: reel 1
+order: 16
+-->
+<style>
+.uc-easing-compare{display:grid;justify-items:center;gap:12px;width:100%;max-width:264px;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-easing-compare *{box-sizing:border-box}
+.uc-easing-compare{gap:14px}
+.uc-easing-compare-rails{display:grid;gap:12px;width:100%;margin:0;padding:0;list-style:none;font-size:13px;font-weight:600}
+.uc-easing-compare-rails li{display:grid;grid-template-columns:76px 1fr;align-items:center}
+.uc-easing-compare-rail{position:relative;height:24px;margin-right:24px}
+/* Marks at equal time steps. Wide gaps mean speed, a crowd means the dot is slowing down. */
+.uc-easing-compare-rail i{position:absolute;left:calc(var(--p)*1% + 11px);top:6px;width:2px;height:12px;border-radius:2px;background:var(--muted);opacity:.55}
+.uc-easing-compare-rail b{position:absolute;inset:0}
+/* The dots rest at the end. Replay adds the class play. */
+.uc-easing-compare.play .uc-easing-compare-rail b{animation:uc-easing-compare-go 1.1s var(--curve) .15s both}
+.uc-easing-compare-rail b::before{content:"";display:block;width:24px;height:24px;margin-left:100%;border-radius:50%;background:var(--solid)}
+.uc-easing-compare-rails li:first-child b::before{background:var(--muted)}
+@keyframes uc-easing-compare-go{from{translate:-100%}}
+.uc-easing-compare-replay{min-height:44px;padding:0 20px;border:1px solid var(--line);border-radius:99px;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color var(--fast),scale var(--fast)}
+.uc-easing-compare-replay:hover{background:var(--sunk)}
+.uc-easing-compare-replay:active{scale:.96}
+.uc-easing-compare-replay:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.uc-easing-compare.play .uc-easing-compare-rail b{animation:none}}
+</style>
+<div class="uc-easing-compare">
+  <ul class="uc-easing-compare-rails">
+    <li style="--curve:linear">Linear<div class="uc-easing-compare-rail"><i style="--p:0"></i><i style="--p:12.5"></i><i style="--p:25"></i><i style="--p:37.5"></i><i style="--p:50"></i><i style="--p:62.5"></i><i style="--p:75"></i><i style="--p:87.5"></i><b></b></div></li>
+    <li style="--curve:var(--ease-in)">Ease in<div class="uc-easing-compare-rail"><i style="--p:0"></i><i style="--p:1"></i><i style="--p:4"></i><i style="--p:8"></i><i style="--p:15"></i><i style="--p:25"></i><i style="--p:39"></i><i style="--p:60"></i><b></b></div></li>
+    <li style="--curve:var(--ease-out)">Ease out<div class="uc-easing-compare-rail"><i style="--p:0"></i><i style="--p:48"></i><i style="--p:76"></i><i style="--p:90"></i><i style="--p:96"></i><i style="--p:99"></i><b></b></div></li>
+    <li style="--curve:var(--ease-in-out)">In and out<div class="uc-easing-compare-rail"><i style="--p:0"></i><i style="--p:1"></i><i style="--p:7"></i><i style="--p:21"></i><i style="--p:50"></i><i style="--p:79"></i><i style="--p:93"></i><i style="--p:99"></i><b></b></div></li>
+  </ul>
+  <button class="uc-easing-compare-replay" type="button">Replay</button>
+</div>
+<script>
+(() => {
+  document.querySelectorAll('.uc-easing-compare').forEach((root) => {
+    // Restart all four in the same frame, also in the middle of a run.
+    root.querySelector('button').addEventListener('click', () => {
+      root.classList.remove('play');
+      void root.offsetWidth;
+      root.classList.add('play');
+    });
+  });
+})();
+</script>

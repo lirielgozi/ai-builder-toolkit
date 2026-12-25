@@ -1,0 +1,46 @@
+<!--
+title: Staggered list
+use: The first appearance of a short list, up to about six rows.
+avoid: Long lists, and lists that refresh often. Cap the delay or show them at once.
+try: Press Replay
+source: reel 1
+-->
+<style>
+.uc-stagger-list{display:grid;justify-items:center;gap:12px;width:100%;max-width:264px;color:var(--ink);font-size:14px}
+.uc-stagger-list-list{display:grid;gap:4px;width:100%;margin:0;padding:0;list-style:none}
+/* In, one row every 70 ms, each rising 14px. The rows overlap in time, so the list reads as one wave. */
+.uc-stagger-list-list li{display:grid;grid-template-columns:52px 1fr auto;align-items:center;height:38px;padding:0 12px;border-radius:10px;background:var(--sunk);transition:opacity var(--slow) var(--ease-out),transform 520ms var(--ease-out);transition-delay:calc(var(--i)*70ms)}
+.uc-stagger-list-list time{font-weight:700;font-variant-numeric:tabular-nums}
+.uc-stagger-list-list small{font-size:13px;color:var(--muted)}
+/* Out, all together and fast. Nobody waits for something to leave. */
+.uc-stagger-list-list[data-out] li{opacity:0;transform:translateY(14px);transition:opacity var(--fast),transform 0s var(--fast)}
+.uc-stagger-list-replay{min-height:44px;padding:0 20px;border:1px solid var(--line);border-radius:99px;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color var(--fast),scale var(--fast)}
+.uc-stagger-list-replay:hover{background:var(--sunk)}
+.uc-stagger-list-replay:active{scale:.96}
+.uc-stagger-list-replay:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.uc-stagger-list-list li,.uc-stagger-list-list[data-out] li{transform:none;transition:opacity var(--base)}}
+</style>
+<div class="uc-stagger-list">
+  <ol class="uc-stagger-list-list">
+    <li style="--i:0"><time>07:40</time>Haifa Centre<small>Platform 2</small></li>
+    <li style="--i:1"><time>08:15</time>Binyamina<small>Platform 1</small></li>
+    <li style="--i:2"><time>08:52</time>Tel Aviv<small>Platform 5</small></li>
+    <li style="--i:3"><time>09:30</time>Jerusalem<small>Platform 3</small></li>
+  </ol>
+  <button class="uc-stagger-list-replay" type="button">Replay</button>
+</div>
+<script>
+(() => {
+  document.querySelectorAll('.uc-stagger-list').forEach((root) => {
+    const list = root.querySelector('ol');
+    let timer;
+    const play = (hold) => {
+      clearTimeout(timer); // pressing again only extends the empty moment
+      list.dataset.out = '';
+      timer = setTimeout(() => list.removeAttribute('data-out'), hold);
+    };
+    root.querySelector('button').addEventListener('click', () => play(200));
+    play(80);
+  });
+})();
+</script>

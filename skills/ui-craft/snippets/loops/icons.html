@@ -1,0 +1,169 @@
+<!--
+title: Interface icons
+use: One icon in an empty state, a feature list or a menu row, moving on hover or while it is the subject.
+avoid: A toolbar full of moving icons, or beside text people must read.
+try: Look for the one blue part. It moves or it marks what moves
+source: reel 2
+size: wide
+order: 7
+-->
+<style>
+.uc-icons{container-type:inline-size;width:100%}
+.uc-icons__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 8px;margin:0;padding:0;list-style:none}
+@container (min-width:560px){.uc-icons__grid{grid-template-columns:repeat(8,1fr)}}
+.uc-icons__item{display:grid;justify-items:center;gap:10px;min-width:0;color:var(--ink);font-size:13px;line-height:1.2;text-align:center}
+
+/* Search: start */
+.uc-icons-search__glass{transform-origin:22px 22px}
+.uc-icons-search__glint{stroke:var(--accent)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-icons-search__glass{animation:uc-icons-search-look 2.8s linear infinite}
+}
+@keyframes uc-icons-search-look{0%,100%{transform:translate(3px,0)}12.5%{transform:translate(2px,2px)}25%{transform:translate(0,3px) scale(1.05)}37.5%{transform:translate(-2px,2px)}50%{transform:translate(-3px,0)}62.5%{transform:translate(-2px,-2px)}75%{transform:translate(0,-3px) scale(.95)}87.5%{transform:translate(2px,-2px)}}
+/* Search: end */
+
+/* Mail: start */
+.uc-icons-mail__letter{transform-origin:29px 25px}
+.uc-icons-mail__line{stroke:var(--accent)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-icons-mail__letter{animation:uc-icons-mail-rock 1.4s var(--ease-in-out) infinite alternate}
+  .uc-icons-mail__line{animation:uc-icons-mail-rush .7s var(--ease-in-out) infinite alternate;animation-delay:calc(var(--i)*-230ms)}
+}
+@keyframes uc-icons-mail-rock{from{transform:rotate(-4deg)}to{transform:translateX(2px) rotate(3deg)}}
+@keyframes uc-icons-mail-rush{from{stroke-dashoffset:0}to{stroke-dashoffset:-5}}
+.uc-icons-mail__line{stroke-dasharray:4 20}
+/* Mail: end */
+
+/* Photos: start */
+.uc-icons-photos__back{stroke:var(--accent);transform-origin:20px 38px;transform:rotate(-9deg)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-icons-photos__back{animation:uc-icons-photos-fan 1.5s var(--ease-in-out) infinite alternate}
+}
+@keyframes uc-icons-photos-fan{0%,15%{transform:none}85%,100%{transform:rotate(-16deg) translateX(-2px)}}
+/* Photos: end */
+
+/* Home: start */
+.uc-icons-home__roof{stroke:var(--accent)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-icons-home__roof{animation:uc-icons-home-lift 1.8s infinite}
+}
+@keyframes uc-icons-home-lift{0%,100%{transform:none;animation-timing-function:var(--ease-out)}45%{transform:translateY(-5px);animation-timing-function:var(--ease-in)}72%{transform:translateY(1px)}84%{transform:none}}
+/* Home: end */
+
+/* Download: start */
+.uc-icons-download__arrow{stroke:var(--accent)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-icons-download__arrow{animation:uc-icons-download-drop 1.6s infinite}
+}
+@keyframes uc-icons-download-drop{0%,100%{transform:translateY(-3px);animation-timing-function:var(--ease-in)}40%{transform:translateY(4px);animation-timing-function:var(--ease-out)}55%,65%{transform:translateY(3px);animation-timing-function:var(--ease-in-out)}}
+/* Download: end */
+
+/* Coin: start */
+.uc-icons-coin__edge{opacity:.3}
+.uc-icons-coin__face{transform-origin:24px 24px}
+.uc-icons-coin__mark{stroke:var(--accent)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-icons-coin__face{animation:uc-icons-coin-flip 2.4s var(--ease-in-out) infinite}
+}
+@keyframes uc-icons-coin-flip{0%{transform:none}50%{transform:scaleX(-1)}100%{transform:none}}
+/* Coin: end */
+
+/* Delivery: start */
+.uc-icons-delivery__line{stroke:var(--accent)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-icons-delivery__van{animation:uc-icons-delivery-roll 1.6s var(--ease-in-out) infinite alternate}
+  .uc-icons-delivery__line{animation:uc-icons-delivery-pass .8s linear infinite;animation-delay:calc(var(--i)*-300ms)}
+}
+@keyframes uc-icons-delivery-roll{from{transform:translateX(-1.5px)}to{transform:translateX(2px)}}
+@keyframes uc-icons-delivery-pass{0%{transform:translateX(5px);opacity:0}40%{opacity:1}100%{transform:translateX(-3px);opacity:0}}
+/* Delivery: end */
+
+/* Book: start */
+.uc-icons-book__page{fill:var(--accent);stroke:var(--accent);fill-opacity:.25;transform-origin:24px 24px;transform:scaleX(.55)}
+@media (prefers-reduced-motion:no-preference){
+  .uc-icons-book__page{animation:uc-icons-book-turn 3s infinite}
+}
+@keyframes uc-icons-book-turn{0%,12%{transform:none;animation-timing-function:var(--ease-in-out)}70%,100%{transform:scaleX(-1)}}
+/* Book: end */
+</style>
+<div class="uc-icons">
+  <ul class="uc-icons__grid">
+    <!-- Search: start -->
+    <li class="uc-icons__item">
+      <svg class="uc-icons-search" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g class="uc-icons-search__glass"><circle cx="21" cy="21" r="11.5"/><path d="m29.5 29.5 9 9"/><path class="uc-icons-search__glint" d="M15.09 19.96A6 6 0 0 1 19.96 15.09"/></g>
+      </svg>
+      Search
+    </li>
+    <!-- Search: end -->
+    <!-- Mail: start -->
+    <li class="uc-icons__item">
+      <svg class="uc-icons-mail" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g class="uc-icons-mail__letter"><rect x="16" y="14" width="28" height="21" rx="3"/><path d="m17.5 16.5 12.5 9.5 12.5-9.5"/></g>
+        <path class="uc-icons-mail__line" style="--i:0" d="M4 19h8"/>
+        <path class="uc-icons-mail__line" style="--i:1" d="M2 25h10"/>
+        <path class="uc-icons-mail__line" style="--i:2" d="M5 31h7"/>
+      </svg>
+      Mail
+    </li>
+    <!-- Mail: end -->
+    <!-- Photos: start -->
+    <li class="uc-icons__item">
+      <svg class="uc-icons-photos" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path class="uc-icons-photos__back" d="M32 14V12a3 3 0 0 0-3-3H12a3 3 0 0 0-3 3v17a3 3 0 0 0 3 3h2"/>
+        <rect x="16" y="16" width="24" height="24" rx="3"/>
+        <path d="m17 34 7-7 5 5 4-4 6 6"/>
+        <circle cx="33" cy="22.5" r="1.4"/>
+      </svg>
+      Photos
+    </li>
+    <!-- Photos: end -->
+    <!-- Home: start -->
+    <li class="uc-icons__item">
+      <svg class="uc-icons-home" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 24v16h24V24M20.5 40V30h7v10"/>
+        <path class="uc-icons-home__roof" d="M7 23.5 24 9l17 14.5"/>
+      </svg>
+      Home
+    </li>
+    <!-- Home: end -->
+    <!-- Download: start -->
+    <li class="uc-icons__item">
+      <svg class="uc-icons-download" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 30v7a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4v-7"/>
+        <path class="uc-icons-download__arrow" d="M24 8v21M16 21.5l8 8 8-8"/>
+      </svg>
+      Download
+    </li>
+    <!-- Download: end -->
+    <!-- Coin: start -->
+    <li class="uc-icons__item">
+      <svg class="uc-icons-coin" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path class="uc-icons-coin__edge" stroke-width="4" d="M24 9v30"/>
+        <g class="uc-icons-coin__face"><circle cx="24" cy="24" r="16"/><path class="uc-icons-coin__mark" d="m24 16 8 8-8 8-8-8Z"/></g>
+      </svg>
+      Coin
+    </li>
+    <!-- Coin: end -->
+    <!-- Delivery: start -->
+    <li class="uc-icons__item">
+      <svg class="uc-icons-delivery" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path class="uc-icons-delivery__line" style="--i:0" d="M4 17h7"/>
+        <path class="uc-icons-delivery__line" style="--i:1" d="M2 23h9"/>
+        <path class="uc-icons-delivery__line" style="--i:2" d="M5 29h6"/>
+        <g class="uc-icons-delivery__van"><path d="M19 35h11M15 15v17a3 3 0 0 0 1 2.5M15 14h16v21M31 21h6l6 7v7h-2"/><circle cx="19.5" cy="35.5" r="3.5" /><circle cx="36" cy="35.5" r="3.5"/></g>
+      </svg>
+      Delivery
+    </li>
+    <!-- Delivery: end -->
+    <!-- Book: start -->
+    <li class="uc-icons__item">
+      <svg class="uc-icons-book" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M24 14c-4-3-9-4-17-4v26c8 0 13 1 17 4 4-3 9-4 17-4V10c-8 0-13 1-17 4ZM24 14v26"/>
+        <path class="uc-icons-book__page" d="M24 14c3-2.4 7-3.4 12.5-3.8V32C31 32.4 27 33.5 24 36Z"/>
+      </svg>
+      Book
+    </li>
+    <!-- Book: end -->
+  </ul>
+</div>

@@ -1,0 +1,89 @@
+<!--
+title: Origin menu
+use: Menus, popovers and pickers that belong to one button
+avoid: Centred dialogs, which have no origin
+try: Open the menu, then click outside
+source: reels 1, 6
+-->
+<style>
+.uc-origin-menu{position:relative;width:252px;max-width:100%;height:236px;color:var(--ink)}
+.uc-origin-menu .file{display:flex;align-items:center;gap:12px;height:44px}
+.uc-origin-menu .sheet{width:34px;height:42px;flex:none;fill:var(--field);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.uc-origin-menu .who{flex:1;min-width:0;font-size:15px;font-weight:600}
+.uc-origin-menu small{display:block;margin-top:2px;color:var(--muted);font-size:13px;font-weight:400}
+.uc-origin-menu .more{width:44px;height:44px;padding:0;border:0;border-radius:12px;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color var(--fast)}
+.uc-origin-menu .more svg{display:block;width:22px;margin:auto;fill:currentColor}
+.uc-origin-menu .more:is(:hover,[aria-expanded=true]){background:color-mix(in oklab,var(--ink) 10%,transparent)}
+.uc-origin-menu .more:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.uc-origin-menu .menu{
+  position:absolute;right:0;top:50px;width:188px;box-sizing:border-box;padding:5px;border-radius:15px;background:var(--raised);box-shadow:0 0 0 1px var(--line),0 2px 4px var(--shadow),0 18px 36px -10px var(--shadow);outline:0;
+  transform-origin:calc(100% - 22px) -28px; /* the middle of the three dots, not a corner of the menu */
+  transform:scale(.6);opacity:0;visibility:hidden;
+  /* Closing is quicker and has no bounce. The person has already moved on. */
+  transition:transform 150ms var(--ease-in),opacity 130ms,visibility 0s 150ms;
+}
+.uc-origin-menu .menu.open{transform:none;opacity:1;visibility:visible;transition:transform 300ms cubic-bezier(.3,1.3,.5,1),opacity 110ms,visibility 0s} /* a softer --spring, about 3 percent over */
+.uc-origin-menu .menu button{position:relative;display:flex;align-items:center;gap:11px;width:100%;height:44px;padding:0 11px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-size:15px;font-weight:500;text-align:left;cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent}
+.uc-origin-menu .menu svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.uc-origin-menu .menu .bad{color:var(--bad)}
+/* One highlight glides between rows, instead of four that blink. */
+.uc-origin-menu .glow{position:absolute;left:5px;right:5px;top:5px;height:44px;border-radius:10px;background:color-mix(in oklab,var(--tone,var(--ink)) 11%,transparent);opacity:0;transform:translateY(calc(var(--i,0)*44px));transition:opacity var(--fast)}
+.uc-origin-menu .glow.on{opacity:1;transition:opacity var(--fast),transform 170ms var(--ease-out),background-color var(--base)}
+.uc-origin-menu .menu:has(:focus-visible) .glow{box-shadow:inset 0 0 0 2px var(--accent)}
+@media (prefers-reduced-motion:reduce){
+  .uc-origin-menu .menu,.uc-origin-menu .menu.open{transform:none;transition:opacity var(--fast),visibility 0s}
+  .uc-origin-menu .glow.on{transition:opacity var(--fast)}
+}
+</style>
+<div class="uc-origin-menu">
+  <div class="file">
+    <svg class="sheet" viewBox="0 0 34 42" aria-hidden="true"><path d="M5 1.500h16L32 12v25.500a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-33a3 3 0 0 1 3-3zM21 1.500V12h11M9 21h15M9 27h15M9 33h9"/></svg>
+    <span class="who">Lease draft<small>Edited yesterday</small></span>
+    <button class="more" type="button" aria-label="File actions" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>
+  </div>
+  <div class="menu" role="menu" aria-label="File actions" tabindex="-1">
+    <span class="glow" aria-hidden="true"></span>
+    <button type="button" role="menuitem" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16 4.500l3.5 3.500L8.5 19zM13.5 7l3.5 3.5"/></svg>Rename</button>
+    <button type="button" role="menuitem" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 5.500a2 2 0 0 0-2-1.500H6a2 2 0 0 0-2 2v7.500a2 2 0 0 0 1.5 2"/></svg>Duplicate</button>
+    <button type="button" role="menuitem" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3.1-3.100a4 4 0 0 0-5.7-5.700L12 6.300M14 10a4 4 0 0 0-5.7 0l-3.1 3.100a4 4 0 0 0 5.7 5.700l1.1-1.1"/></svg>Copy link</button>
+    <button type="button" role="menuitem" tabindex="-1" class="bad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.500h6V7M6 7l1 13h10l1-13"/></svg>Delete</button>
+  </div>
+</div>
+<script>
+(() => {
+  document.querySelectorAll('.uc-origin-menu').forEach(root => {
+    const more = root.querySelector('.more'), menu = root.querySelector('.menu'), glow = root.querySelector('.glow');
+    const items = [...menu.querySelectorAll('[role=menuitem]')];
+    const isOpen = () => menu.classList.contains('open');
+    const light = i => { // -1 turns the highlight off where it stands
+      glow.classList.toggle('on', i >= 0);
+      if (i < 0) return;
+      glow.style.setProperty('--i', i);
+      glow.style.setProperty('--tone', items[i].classList.contains('bad') ? 'var(--bad)' : 'var(--ink)');
+    };
+    function set(open, focus) {
+      menu.classList.toggle('open', open);
+      more.setAttribute('aria-expanded', open);
+      if (!open) { light(-1); if (focus) more.focus({ preventScroll: true }); }
+      else (focus || menu).focus({ preventScroll: true });
+    }
+    more.addEventListener('pointerdown', e => { if (isOpen()) e.preventDefault(); }); // or focusout closes it and the click opens it again
+    more.addEventListener('click', e => isOpen() ? set(false, true) : set(true, e.detail ? null : items[0])); // keyboard starts on the first row
+    items.forEach((it, i) => {
+      it.addEventListener('pointerenter', () => { if (isOpen()) light(i); });
+      it.addEventListener('focus', () => light(i));
+      it.addEventListener('click', () => set(false, true)); // run the action here
+    });
+    menu.addEventListener('pointerleave', () => light(items.indexOf(document.activeElement)));
+    menu.addEventListener('keydown', e => {
+      const i = items.indexOf(document.activeElement), n = items.length;
+      const to = { ArrowDown: (i + 1) % n, ArrowUp: (Math.max(i, 0) - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+      if (to !== undefined) { e.preventDefault(); items[to].focus(); }
+      if (e.key === 'Escape') { e.preventDefault(); set(false, true); }
+      if (e.key === 'Tab') set(false, true);
+    });
+    // Focus lives inside while open, so losing it covers an outside click without a listener on the page.
+    root.addEventListener('focusout', e => { if (isOpen() && !root.contains(e.relatedTarget)) set(false); });
+  });
+})();
+</script>

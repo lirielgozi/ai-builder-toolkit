@@ -1,0 +1,71 @@
+<!--
+title: Skeleton handoff
+use: Content that takes about half a second or more to load and whose layout is known in advance.
+avoid: Waits under 400 ms. Show nothing, then the content. A skeleton that flashes feels slower.
+try: Press Replay
+source: reel 6
+-->
+<style>
+.uc-skeleton-handoff{display:grid;justify-items:center;gap:12px;width:100%;max-width:264px;color:var(--ink);font-size:14px;line-height:20px}
+.uc-skeleton-handoff *{box-sizing:border-box}
+/* Skeleton and content share one grid cell and one set of measures, so nothing shifts at the handoff. */
+.uc-skeleton-handoff-card{display:grid;width:100%;overflow:hidden;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.uc-skeleton-handoff-layer{position:relative;grid-area:1/1;display:grid;grid-template-columns:36px 1fr;column-gap:10px;padding:12px}
+.uc-skeleton-handoff-pic{grid-column:1/-1;height:64px;margin-bottom:10px;border-radius:8px;overflow:hidden}
+.uc-skeleton-handoff-pic svg{display:block;width:100%;height:100%}
+.uc-skeleton-handoff-face{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#e9b48d 0 22%,transparent 24%),radial-gradient(ellipse 42% 38% at 50% 100%,#fff3d6 97%,transparent),#1d6b63}
+.uc-skeleton-handoff-who{display:grid;align-content:center;line-height:18px}
+.uc-skeleton-handoff-who small{font-size:13px;color:var(--muted)}
+.uc-skeleton-handoff-body{grid-column:1/-1;margin:8px 0 0}
+.uc-skeleton-handoff-body span{display:block;white-space:nowrap}
+.uc-skeleton-handoff-ghost :is(.uc-skeleton-handoff-pic,.uc-skeleton-handoff-face),.uc-skeleton-handoff-ghost b::before,.uc-skeleton-handoff-ghost small::before,.uc-skeleton-handoff-ghost .uc-skeleton-handoff-body span::before{background:light-dark(#ead9dc,#50282f)}
+.uc-skeleton-handoff-ghost :is(b,small,.uc-skeleton-handoff-body span)::before{content:"";display:inline-block;width:var(--w);height:.7em;border-radius:5px;vertical-align:middle}
+/* One band of card colour sweeps over everything. It dims the shapes and is invisible in the gaps. */
+.uc-skeleton-handoff-ghost::after{content:"";position:absolute;inset:0 -40%;background:linear-gradient(105deg,transparent 38%,var(--surface) 50%,transparent 62%);opacity:.75;animation:uc-skeleton-handoff-sweep 1.5s linear infinite}
+@keyframes uc-skeleton-handoff-sweep{from{transform:translateX(-75%)}to{transform:translateX(75%)}}
+/* The order of arrival. Pictures, then who, then the text line by line. */
+.uc-skeleton-handoff-one{--at:0ms}.uc-skeleton-handoff-two{--at:150ms}.uc-skeleton-handoff-three{--at:270ms}.uc-skeleton-handoff-four{--at:340ms}
+.uc-skeleton-handoff-real [class]:not(.uc-skeleton-handoff-body){opacity:0;transform:translateY(4px)}
+.uc-skeleton-handoff-card[data-ready] .uc-skeleton-handoff-real [class]:not(.uc-skeleton-handoff-body){opacity:1;transform:none;transition:opacity 280ms var(--at,0ms),transform var(--slow) var(--ease-out) var(--at,0ms)}
+.uc-skeleton-handoff-card[data-ready] .uc-skeleton-handoff-ghost [class]:not(.uc-skeleton-handoff-body){opacity:0;transition:opacity 240ms var(--at,0ms)}
+.uc-skeleton-handoff-card[data-ready] .uc-skeleton-handoff-ghost::after{opacity:0;animation-play-state:paused;transition:opacity 240ms}
+.uc-skeleton-handoff-replay{min-height:44px;padding:0 20px;border:1px solid var(--line);border-radius:99px;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color var(--fast),scale var(--fast)}
+.uc-skeleton-handoff-replay:hover{background:var(--sunk)}
+.uc-skeleton-handoff-replay:active{scale:.96}
+.uc-skeleton-handoff-replay:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){
+  .uc-skeleton-handoff-ghost::after{animation:none;opacity:0}
+  .uc-skeleton-handoff .uc-skeleton-handoff-real [class]{transform:none!important}
+}
+</style>
+<div class="uc-skeleton-handoff">
+  <div class="uc-skeleton-handoff-card" data-ready aria-busy="false">
+    <div class="uc-skeleton-handoff-layer uc-skeleton-handoff-ghost" aria-hidden="true">
+      <div class="uc-skeleton-handoff-pic uc-skeleton-handoff-one"></div><div class="uc-skeleton-handoff-face uc-skeleton-handoff-one"></div>
+      <div class="uc-skeleton-handoff-who uc-skeleton-handoff-two"><b style="--w:78%"></b><small style="--w:52%"></small></div>
+      <p class="uc-skeleton-handoff-body"><span class="uc-skeleton-handoff-three" style="--w:96%"></span><span class="uc-skeleton-handoff-four" style="--w:70%"></span></p>
+    </div>
+    <div class="uc-skeleton-handoff-layer uc-skeleton-handoff-real">
+      <div class="uc-skeleton-handoff-pic uc-skeleton-handoff-one"><svg viewBox="0 0 240 64" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#ffd9a0" d="M0 0h240v64H0z"/><circle cx="176" cy="30" r="13" fill="#ff7a4d"/><path fill="#1d6b63" d="M0 42c40-22 70-20 120-4s80 10 120-6v32H0z"/><path fill="#0f4a47" d="M0 56c60-14 150-10 240 0v8H0z"/></svg></div>
+      <div class="uc-skeleton-handoff-face uc-skeleton-handoff-one"></div>
+      <div class="uc-skeleton-handoff-who uc-skeleton-handoff-two"><b>Swimming at Akko</b><small>Noa Peled, 4 min read</small></div>
+      <p class="uc-skeleton-handoff-body"><span class="uc-skeleton-handoff-three">The water is warmest in October</span><span class="uc-skeleton-handoff-four">and the town is quiet again.</span></p>
+    </div>
+  </div>
+  <button class="uc-skeleton-handoff-replay" type="button">Replay</button>
+</div>
+<script>
+(() => {
+  document.querySelectorAll('.uc-skeleton-handoff').forEach((root) => {
+    const card = root.querySelector('.uc-skeleton-handoff-card');
+    let timer;
+    const load = () => {
+      clearTimeout(timer); // a fast second press restarts the wait, it never stacks
+      card.removeAttribute('data-ready');
+      card.setAttribute('aria-busy', 'true');
+      timer = setTimeout(() => { card.dataset.ready = ''; card.setAttribute('aria-busy', 'false'); }, 1700);
+    };
+    root.querySelector('button').addEventListener('click', load); // it rests on the finished card. Call load() when a request starts
+  });
+})();
+</script>

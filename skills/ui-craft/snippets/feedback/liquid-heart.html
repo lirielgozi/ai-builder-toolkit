@@ -1,0 +1,82 @@
+<!--
+title: Liquid heart
+use: A rare, fond action such as saving a favourite, once per page.
+avoid: Long feeds, where it plays hundreds of times. Use the quick like there.
+try: Click it, then click again half way
+source: reel 6
+-->
+<style>
+/* Heart red is a one-off, the liquid has to read as a heart in both themes. */
+.uc-liquid-heart{--red:light-dark(#ef3e4f,#ff5d6c);--deep:light-dark(#a3172b,#ffb3bb);display:grid;place-items:center;color:var(--ink)}
+.uc-liquid-heart-button{display:grid;place-items:center;width:148px;height:148px;padding:0;border:0;border-radius:40px;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.uc-liquid-heart-button:focus-visible{outline:3px solid var(--accent);outline-offset:-6px}
+.uc-liquid-heart-button svg{width:124px;height:124px;overflow:visible;transition:scale 260ms var(--spring)}
+.uc-liquid-heart-button:active svg{scale:.9;transition-duration:90ms}
+.uc-liquid-heart-outline{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;transition:stroke var(--base) var(--ease-out)}
+/* The clip has an id. Copies on one page can share it while the heart keeps this shape. */
+.uc-liquid-heart-front{fill:var(--red)}
+.uc-liquid-heart-back{fill:var(--red);opacity:.45}
+.uc-liquid-heart-shine{fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;opacity:0;transition:opacity var(--fast)}
+/* The outline and the shine wait until the liquid is nearly up, then the heart beats once. */
+.uc-liquid-heart-button[aria-pressed=true] .uc-liquid-heart-outline{stroke:var(--deep);transition-delay:560ms}
+.uc-liquid-heart-button[aria-pressed=true] .uc-liquid-heart-shine{opacity:.9;transition:opacity var(--base) 520ms}
+.uc-liquid-heart-button[aria-pressed=true] .uc-liquid-heart-beat{animation:uc-liquid-heart-beat 380ms var(--ease-out) 600ms}
+.uc-liquid-heart-beat{transform-origin:12px 12px}
+@keyframes uc-liquid-heart-beat{35%{transform:scale(1.1)}70%{transform:scale(.98)}}
+@media (prefers-reduced-motion:reduce){
+  .uc-liquid-heart-button svg{transition:none}
+  .uc-liquid-heart-button[aria-pressed=true] .uc-liquid-heart-beat{animation:none}
+  .uc-liquid-heart-button[aria-pressed=true] :is(.uc-liquid-heart-outline,.uc-liquid-heart-shine){transition-delay:0s}
+}
+</style>
+<div class="uc-liquid-heart">
+  <button class="uc-liquid-heart-button" type="button" aria-pressed="false" aria-label="Save to favourites">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <clipPath id="uc-liquid-heart-clip"><path d="M12 20.6C5.7 15.7 2.8 12.5 2.8 8.9a4.8 4.8 0 0 1 9.2-1.9 4.8 4.8 0 0 1 9.2 1.9c0 3.6-2.9 6.8-9.2 11.7z"/></clipPath>
+      <g class="uc-liquid-heart-beat">
+        <g clip-path="url(#uc-liquid-heart-clip)"><path class="uc-liquid-heart-back"/><path class="uc-liquid-heart-front"/></g>
+        <path class="uc-liquid-heart-shine" d="M6.2 9.2c0-1.3.7-2.2 1.8-2.5"/>
+        <path class="uc-liquid-heart-outline" d="M12 20.6C5.7 15.7 2.8 12.5 2.8 8.9a4.8 4.8 0 0 1 9.2-1.9 4.8 4.8 0 0 1 9.2 1.9c0 3.6-2.9 6.8-9.2 11.7z"/>
+      </g>
+    </svg>
+  </button>
+</div>
+<script>
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll('.uc-liquid-heart').forEach((root) => {
+    const button = root.querySelector('button');
+    const [back, front] = root.querySelectorAll('.uc-liquid-heart-back, .uc-liquid-heart-front');
+    // level 0 is empty, 1 is full. tilt leans the surface, chop is the wave height.
+    let level = 0, tilt = 0, tiltSpeed = 0, chop = 0, time = 0, last = 0, frame = 0;
+    // The liquid is a polygon with a wavy top, redrawn while it moves.
+    const draw = (path, shift, lift) => {
+      const y = 22 - level * 21;
+      let d = 'M-2 30';
+      for (let x = -2; x <= 26; x += 1) d += `L${x} ${(y + lift + Math.sin(x * .55 + shift) * chop + (x - 12) * tilt).toFixed(2)}`;
+      path.setAttribute('d', d + 'L26 30z');
+    };
+    const paint = () => { draw(back, time * -7 + 2, -chop * .7); draw(front, time * 9, 0); };
+    const tick = (now) => {
+      const dt = Math.min((now - last) / 1000, .032); last = now; time += dt;
+      const target = button.getAttribute('aria-pressed') === 'true' ? 1 : 0;
+      // Fills in about 0.6 s and drains in about 0.35 s.
+      if (root.closest('[data-paused]')) { level = target; chop = tilt = tiltSpeed = 0; }
+      level += Math.sign(target - level) * Math.min(Math.abs(target - level), dt * (target ? 1.7 : 3));
+      chop += ((level === target ? 0 : 1.1) - chop) * dt * (level === target ? 3 : 14);
+      tiltSpeed += (-tilt * 170 - tiltSpeed * 5) * dt; tilt += tiltSpeed * dt;
+      paint();
+      const busy = level !== target || chop > .02 || Math.abs(tilt) + Math.abs(tiltSpeed) > .02;
+      frame = busy ? requestAnimationFrame(tick) : 0;
+    };
+    button.addEventListener('click', () => {
+      const on = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', on);
+      if (calm.matches) { level = on ? 1 : 0; paint(); return; }
+      tiltSpeed += on ? 4.5 : -3; // the shove that starts the slosh
+      if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
+    });
+    paint();
+  });
+})();
+</script>

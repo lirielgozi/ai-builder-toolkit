@@ -1,0 +1,45 @@
+<!--
+title: Save sparkle
+use: Keeping one thing for later from its own page or card, such as a recipe, a place or an article.
+avoid: Every row of a long list, saving a document, or a screen that already has a big moment.
+try: Save it, then take it back
+source: reel 9
+-->
+<style>
+.uc-save-sparkle{display:grid;grid-template-columns:1fr;justify-items:center;gap:30px;width:100%;max-width:248px;padding:0 0 28px;box-sizing:border-box;border-radius:18px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);text-align:center}
+.uc-save-sparkle .art{width:100%;height:72px;display:block;border-radius:18px 18px 0 0}
+.uc-save-sparkle b{font-size:17px;line-height:1.25;margin:-16px 16px 0;text-wrap:balance}
+.uc-save-sparkle button{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:128px;height:48px;padding:0;border:0;border-radius:24px;background:var(--sunk);box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink);font:inherit;font-size:16px;font-weight:650;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color var(--base),color var(--base),scale var(--fast)}
+.uc-save-sparkle button:active{scale:.96}
+.uc-save-sparkle button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.uc-save-sparkle button[aria-pressed=true]{background:var(--solid);color:var(--on-solid)}
+.uc-save-sparkle .mark{width:18px;height:22px;fill:currentColor;fill-opacity:0;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;transition:fill-opacity var(--fast)}
+.uc-save-sparkle [aria-pressed=true] .mark{fill-opacity:1}
+/* Both words share one cell, so the button keeps its width. */
+.uc-save-sparkle .word{display:grid;text-align:left}
+.uc-save-sparkle .word span{grid-area:1/1;transition:opacity var(--fast)}
+.uc-save-sparkle [aria-pressed=false] .word span:last-child,.uc-save-sparkle [aria-pressed=true] .word span:first-child{opacity:0}
+/* The celebration belongs to the saved state only. Taking it back just removes it, with no show. */
+.uc-save-sparkle button::after{content:"";position:absolute;inset:0;border-radius:24px;border:2px solid var(--accent);opacity:0;pointer-events:none}
+.uc-save-sparkle i{position:absolute;left:calc(50% - var(--s)/2);top:calc(50% - var(--s)/2);width:var(--s);height:var(--s);background:var(--accent);clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%);opacity:0;pointer-events:none}
+.uc-save-sparkle i:nth-of-type(3n+1){background:light-dark(#e09a00,#ffc83d)}
+.uc-save-sparkle i:nth-of-type(3n+2){background:var(--bad)}
+.uc-save-sparkle [aria-pressed=true]::after{animation:uc-save-sparkle-ring 480ms var(--ease-out)}
+.uc-save-sparkle [aria-pressed=true] i{animation:uc-save-sparkle-fly 520ms var(--ease-out)}
+.uc-save-sparkle [aria-pressed=true] .mark{animation:uc-save-sparkle-hop 360ms var(--ease-out)}
+/* The ring grows by inset and not by scale, which would make a wide pill swell more at the sides. It is one small element outside the layout. */
+@keyframes uc-save-sparkle-ring{0%{inset:0;border-radius:24px;opacity:1}40%{opacity:.8}100%{inset:-14px;border-radius:38px;opacity:0}}
+@keyframes uc-save-sparkle-fly{0%{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}15%{opacity:1}75%{opacity:1}100%{transform:translate(calc(var(--x) + var(--dx)),calc(var(--y) + var(--dy))) scale(1) rotate(45deg);opacity:0}}
+@keyframes uc-save-sparkle-hop{40%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.uc-save-sparkle button,.uc-save-sparkle button::after,.uc-save-sparkle button *{animation:none!important;scale:1}}
+</style>
+<div class="uc-save-sparkle">
+  <svg class="art" viewBox="0 0 248 92" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#f3c64f" d="M0 0h248v92H0z"/><path fill="#e2ad2c" d="M0 66h248v26H0z"/><ellipse cx="124" cy="68" rx="76" ry="13" fill="#b9831a"/><path fill="#fff8ea" d="M52 44h144c0 26-26 38-72 38S52 70 52 44Z"/><ellipse cx="124" cy="44" rx="72" ry="14" fill="#fffdf6"/><ellipse cx="124" cy="45" rx="62" ry="10" fill="#d8482f"/><path fill="none" stroke="#f7b18f" stroke-width="3" stroke-linecap="round" d="M82 44c14-7 28 6 42 0s26 5 40-1"/><path fill="#3f7a3a" d="M112 41c-2-8 6-13 14-11 0 8-6 13-14 11Zm18 4c4-6 12-6 17-1-5 5-12 6-17 1Z"/></svg>
+  <b>Burnt lemon soup</b>
+  <button type="button" aria-pressed="false" aria-label="Save this recipe"><svg class="mark" viewBox="0 0 18 22" aria-hidden="true"><path d="M2 2h14v17l-7-5-7 5Z"/></svg><span class="word" aria-hidden="true"><span>Save</span><span>Saved</span></span><i style="--x:-56px;--y:-20px;--dx:-22px;--dy:-16px;--s:13px"></i><i style="--x:-28px;--y:-24px;--dx:-8px;--dy:-15px;--s:17px"></i><i style="--x:4px;--y:-24px;--dx:2px;--dy:-17px;--s:12px"></i><i style="--x:34px;--y:-24px;--dx:10px;--dy:-14px;--s:16px"></i><i style="--x:60px;--y:-18px;--dx:24px;--dy:-14px;--s:12px"></i><i style="--x:64px;--y:8px;--dx:30px;--dy:8px;--s:17px"></i><i style="--x:44px;--y:24px;--dx:14px;--dy:20px;--s:13px"></i><i style="--x:10px;--y:24px;--dx:3px;--dy:22px;--s:16px"></i><i style="--x:-24px;--y:24px;--dx:-8px;--dy:18px;--s:12px"></i><i style="--x:-52px;--y:20px;--dx:-22px;--dy:18px;--s:17px"></i><i style="--x:-64px;--y:2px;--dx:-30px;--dy:0px;--s:12px"></i></button>
+</div>
+<script>
+(() => {
+  document.querySelectorAll('.uc-save-sparkle button').forEach(b => b.addEventListener('click', () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true')));
+})();
+</script>
