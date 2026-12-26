@@ -292,7 +292,7 @@ says is unknown. The page you are reading was made the same way.
 ## auto-model-router
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-auto-model-router-dark.webp"><img src="docs/images/icon-auto-model-router-light.webp" alt="Icon of a path that splits in two" width="28" align="absmiddle"></picture> **Get more out of your Claude subscription.**<br>
-The hooks were tested in Claude Code with a scripted model. Work with real models is not tested yet.
+`argus` checks on Haiku, `atlas` does the work on Sonnet, and your main model keeps the decisions.
 
 - **What you get:** two agents on cheaper models. `argus` only checks, and `atlas` does things. Hooks send long work
   to them, and only a short report comes back.
@@ -304,7 +304,7 @@ The hooks were tested in Claude Code with a scripted model. Work with real model
 <sub>An example of what goes to each agent. Your main conversation plans, decides and talks to you.</sub>
 
 Every step in a conversation sends the whole conversation again, so a long log is paid for again and again. Here
-the log stays with the agent. What you save depends on your work. It was not measured, so there is no number here.
+the log stays with the agent. How much you save depends on your work.
 
 **Optional, because it blocks some commands.** In the main conversation it stops builds, tests, installs, long logs,
 waiting loops, commits and pushes, and names the agent to use. Each hook has a switch to turn it off. If you want
