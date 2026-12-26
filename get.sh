@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Install the AI Engineer Toolkit skills for Claude Code with one command.
+# Install the AI Builder Toolkit skills for Claude Code with one command.
 #
-#   curl -fsSL https://raw.githubusercontent.com/lirielgozi/ai-engineer-toolkit/main/get.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/lirielgozi/ai-builder-toolkit/main/get.sh | bash
 #
 # Options go after "bash -s --":
 #
@@ -9,15 +9,15 @@
 #
 # Run with --help for the list. What it does:
 #   1. Fetches the toolkit with git, or as an archive when git is missing.
-#   2. Keeps it in ~/.claude/ai-engineer-toolkit (or under CLAUDE_CONFIG_DIR).
+#   2. Keeps it in ~/.claude/ai-builder-toolkit (or under CLAUDE_CONFIG_DIR).
 #   3. Links the skills into ~/.claude/skills with the toolkit's own installer.
 # It needs no admin rights, sends no usage data, and leaves alone every skill
 # folder or link that it did not make itself.
 #
 # For a fork, a mirror or a test, these replace the default source. Each takes
 # an https:// address or a local path:
-#   AI_ENGINEER_TOOLKIT_REPO      the git repository
-#   AI_ENGINEER_TOOLKIT_ARCHIVE   the .tar.gz that is used when git is missing
+#   AI_BUILDER_TOOLKIT_REPO      the git repository
+#   AI_BUILDER_TOOLKIT_ARCHIVE   the .tar.gz that is used when git is missing
 #
 # Everything is in functions and the last line is one closed group, so a
 # download that was cut off runs nothing. It works with bash 3.2 on macOS.
@@ -26,7 +26,7 @@
 
 usage() {
   cat <<'USAGE'
-AI Engineer Toolkit installer
+AI Builder Toolkit installer
 
   (no option)        install all skills, or bring them up to date
   --skill NAME       install only this skill. Repeat it, or use commas
@@ -131,7 +131,7 @@ git needs access to it. Nothing was changed."
     rm -rf "${TMP:?}/src/.git"
   else
     [ "$ref" = latest ] && ref=HEAD
-    url="${AI_ENGINEER_TOOLKIT_ARCHIVE:-https://github.com/lirielgozi/ai-engineer-toolkit/archive/$ref.tar.gz}"
+    url="${AI_BUILDER_TOOLKIT_ARCHIVE:-https://github.com/lirielgozi/ai-builder-toolkit/archive/$ref.tar.gz}"
     check_source "$url"
     say "git was not found, so this downloads an archive instead"
     file="$TMP/toolkit.tar.gz"
@@ -312,7 +312,7 @@ cleanup() {
 main() {
   set -euo pipefail
   ACTION=install; DRY=0; WANTED=""; REF=""; TMP=""; ID=""
-  REPO="${AI_ENGINEER_TOOLKIT_REPO:-https://github.com/lirielgozi/ai-engineer-toolkit.git}"
+  REPO="${AI_BUILDER_TOOLKIT_REPO:-https://github.com/lirielgozi/ai-builder-toolkit.git}"
 
   while [ $# -gt 0 ]; do
     case "$1" in
@@ -337,7 +337,7 @@ main() {
   CONFIG="$(norm "$CONFIG")"
   case "$CONFIG" in /*) ;; *) CONFIG="$PWD/$CONFIG" ;; esac
   SKILLS_DIR="$CONFIG/skills"
-  ROOT="$CONFIG/ai-engineer-toolkit"
+  ROOT="$CONFIG/ai-builder-toolkit"
   ROOT_REAL="$ROOT"
   if [ -d "$ROOT" ]; then
     ROOT_REAL="$(cd "$ROOT" && pwd -P)"

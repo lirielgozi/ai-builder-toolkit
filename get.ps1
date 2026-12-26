@@ -1,6 +1,6 @@
-# Install the AI Engineer Toolkit skills for Claude Code with one command (Windows).
+# Install the AI Builder Toolkit skills for Claude Code with one command (Windows).
 #
-#   irm https://raw.githubusercontent.com/lirielgozi/ai-engineer-toolkit/main/get.ps1 | iex
+#   irm https://raw.githubusercontent.com/lirielgozi/ai-builder-toolkit/main/get.ps1 | iex
 #
 # With options:
 #
@@ -8,7 +8,7 @@
 #
 # Run with -Help for the list. What it does:
 #   1. Fetches the toolkit with git, or as an archive when git is missing.
-#   2. Keeps it in .claude\ai-engineer-toolkit in your user folder (or under
+#   2. Keeps it in .claude\ai-builder-toolkit in your user folder (or under
 #      CLAUDE_CONFIG_DIR).
 #   3. Links the skills into .claude\skills with the toolkit's own installer.
 # It needs no admin rights, sends no usage data, and leaves alone every skill
@@ -16,8 +16,8 @@
 #
 # For a fork, a mirror or a test, these replace the default source. Each takes
 # an https:// address or a local path:
-#   AI_ENGINEER_TOOLKIT_REPO      the git repository
-#   AI_ENGINEER_TOOLKIT_ARCHIVE   the .zip that is used when git is missing
+#   AI_BUILDER_TOOLKIT_REPO      the git repository
+#   AI_BUILDER_TOOLKIT_ARCHIVE   the .zip that is used when git is missing
 #
 # Everything sits in one block, so a download that was cut off does not parse
 # and runs nothing. The block also keeps names out of your session. It never
@@ -36,7 +36,7 @@ function Install-Toolkit {
 
   if ($Help) {
     Say @'
-AI Engineer Toolkit installer
+AI Builder Toolkit installer
 
   (no option)      install all skills, or bring them up to date
   -Skill NAME      install only this skill. Use commas for more
@@ -61,13 +61,13 @@ AI Engineer Toolkit installer
     if ($text -and $text -notmatch '^[A-Za-z0-9][A-Za-z0-9._/-]*$') { throw "this name is not allowed: $text" }
   }
 
-  $repo = $env:AI_ENGINEER_TOOLKIT_REPO
-  if (-not $repo) { $repo = 'https://github.com/lirielgozi/ai-engineer-toolkit.git' }
+  $repo = $env:AI_BUILDER_TOOLKIT_REPO
+  if (-not $repo) { $repo = 'https://github.com/lirielgozi/ai-builder-toolkit.git' }
   $config = $env:CLAUDE_CONFIG_DIR
   if (-not $config) { $config = Join-Path $env:USERPROFILE '.claude' }
   $config = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($config)
   $skillsDir = Join-Path $config 'skills'
-  $root = Join-Path $config 'ai-engineer-toolkit'
+  $root = Join-Path $config 'ai-builder-toolkit'
   $versions = Join-Path $root 'versions'
   $stateFile = Join-Path $root 'state'
   $run = @{ Tmp = '' }
@@ -163,8 +163,8 @@ AI Engineer Toolkit installer
       Remove-Own (Join-Path $src '.git')
     } else {
       if ($ref -eq 'latest') { $ref = 'HEAD' }
-      $url = $env:AI_ENGINEER_TOOLKIT_ARCHIVE
-      if (-not $url) { $url = "https://github.com/lirielgozi/ai-engineer-toolkit/archive/$ref.zip" }
+      $url = $env:AI_BUILDER_TOOLKIT_ARCHIVE
+      if (-not $url) { $url = "https://github.com/lirielgozi/ai-builder-toolkit/archive/$ref.zip" }
       Test-Source $url
       Say 'git was not found, so this downloads an archive instead'
       $zip = Join-Path $run.Tmp 'toolkit.zip'

@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / ".claude-plugin" / "marketplace.json"
-REPO = "https://github.com/lirielgozi/ai-engineer-toolkit"
+REPO = "https://github.com/lirielgozi/ai-builder-toolkit"
 LONGEST = 200
 
 
@@ -66,7 +66,7 @@ def build():
         sys.exit("no skills found")
     names = ", ".join(e["name"] for e in single)
     return {
-        "name": "ai-engineer-toolkit",
+        "name": "ai-builder-toolkit",
         "description": "Skills for people who build apps and websites with Claude Code",
         "owner": {"name": "lirielgozi"},
         "plugins": [entry("toolkit", "./", f"Every skill in the toolkit: {names}.")] + single,

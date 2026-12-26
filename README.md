@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/images/banner.webp" alt="A blue plastic model kit on a desk in warm afternoon light, with the words AI Engineer Toolkit and small tools on the frame" width="100%">
+  <img src="docs/images/banner.webp" alt="A blue plastic model kit on a desk in warm afternoon light, with the words AI Builder Toolkit and small tools on the frame" width="100%">
 </p>
 
 <h2 align="center">Build it like you have a whole team behind you.</h2>
 
-<p align="center">Four skills for Claude Code that you install once and use in every project.</p>
+<p align="center">Skills for Claude Code that you install once and use in every project.</p>
 
 <p align="center">
   <a href="#install"><img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-1546e0"></a>
@@ -37,8 +37,8 @@ Already have a project? Start at any step.
 **Inside [Claude Code](https://code.claude.com/docs/en/overview)**, type these two lines, one at a time:
 
 ```text
-/plugin marketplace add lirielgozi/ai-engineer-toolkit
-/plugin install toolkit@ai-engineer-toolkit
+/plugin marketplace add lirielgozi/ai-builder-toolkit
+/plugin install toolkit@ai-builder-toolkit
 ```
 
 **Or from a terminal.** Pick one way, not both, or every skill is loaded twice.
@@ -46,13 +46,13 @@ Already have a project? Start at any step.
 macOS and Linux:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/lirielgozi/ai-engineer-toolkit/main/get.sh | bash
+curl -fsSL https://raw.githubusercontent.com/lirielgozi/ai-builder-toolkit/main/get.sh | bash
 ```
 
 Windows (PowerShell):
 
 ```powershell
-irm https://raw.githubusercontent.com/lirielgozi/ai-engineer-toolkit/main/get.ps1 | iex
+irm https://raw.githubusercontent.com/lirielgozi/ai-builder-toolkit/main/get.ps1 | iex
 ```
 
 That is it. Restart Claude Code and ask for what you need in your own words. To call a skill by name, type a slash
@@ -61,17 +61,17 @@ and choose it from the list.
 <details>
 <summary><b>Plugin: one skill, updates</b></summary>
 
-To take only one skill, use its name: `/plugin install ui-craft@ai-engineer-toolkit`. If Claude Code asks for
+To take only one skill, use its name: `/plugin install ui-craft@ai-builder-toolkit`. If Claude Code asks for
 it, run `/reload-plugins`.
 
-To update, run `claude plugin update toolkit@ai-engineer-toolkit` in a terminal, or open `/plugin`, go to
+To update, run `claude plugin update toolkit@ai-builder-toolkit` in a terminal, or open `/plugin`, go to
 Marketplaces and turn on auto-update for this one.
 </details>
 
 <details>
 <summary><b>Terminal: choose skills, update, uninstall</b></summary>
 
-The script keeps the toolkit in `~/.claude/ai-engineer-toolkit` and links the skills into `~/.claude/skills`.
+The script keeps the toolkit in `~/.claude/ai-builder-toolkit` and links the skills into `~/.claude/skills`.
 It needs no admin rights, sends no usage data and never touches a skill folder it did not make. You can read
 [get.sh](get.sh) and [get.ps1](get.ps1) first. Without git, it downloads an archive instead.
 
@@ -88,11 +88,11 @@ It needs no admin rights, sends no usage data and never touches a skill folder i
 Options go at the end of these lines:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/lirielgozi/ai-engineer-toolkit/main/get.sh | bash -s -- --skill ui-craft
+curl -fsSL https://raw.githubusercontent.com/lirielgozi/ai-builder-toolkit/main/get.sh | bash -s -- --skill ui-craft
 ```
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/lirielgozi/ai-engineer-toolkit/main/get.ps1))) -Skill ui-craft
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/lirielgozi/ai-builder-toolkit/main/get.ps1))) -Skill ui-craft
 ```
 </details>
 
