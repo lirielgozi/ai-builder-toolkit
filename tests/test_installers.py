@@ -61,7 +61,7 @@ class Case(unittest.TestCase):
         self.git("commit", "-q", "-m", "x")
 
     def run_script(self, script, *options, ok=True):
-        env = dict(os.environ, CLAUDE_CONFIG_DIR=str(self.config), AI_ENGINEER_TOOLKIT_REPO=str(self.source))
+        env = dict(os.environ, CLAUDE_CONFIG_DIR=str(self.config), AI_BUILDER_TOOLKIT_REPO=str(self.source))
         done = subprocess.run(shell_line(script, options), env=env, cwd=self.base, stdin=subprocess.DEVNULL,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300)
         text = done.stdout.decode("utf-8", "replace")
@@ -93,7 +93,7 @@ class Get(Case):
                 if self.config.exists():
                     self.run_script(script, "--uninstall")
                     self.assertEqual(self.installed(), [])
-                    self.assertFalse((self.config / "ai-engineer-toolkit").exists())
+                    self.assertFalse((self.config / "ai-builder-toolkit").exists())
                     remove(self.config)
 
     def test_everything_then_update_then_one_skill_less(self):
@@ -102,7 +102,7 @@ class Get(Case):
             self.assertFalse(self.config.exists())
             self.run_script(script)
             self.assertEqual(self.installed(), SKILLS)
-            self.assertEqual(sorted(p.name for p in self.config.iterdir()), ["ai-engineer-toolkit", "skills"])
+            self.assertEqual(sorted(p.name for p in self.config.iterdir()), ["ai-builder-toolkit", "skills"])
             listed = [line.split() for line in self.run_script(script, "--list").splitlines()]
             self.assertIn(["ui-craft", "installed"], listed)
             with open(self.source / "skills/ui-craft/SKILL.md", "a", encoding="utf-8") as file:

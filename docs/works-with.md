@@ -16,5 +16,5 @@
 - **Read the plan before you apply it.** The infrastructure starter is tested without an AWS account, so your first
   plan is the first look at your real one.
 
-Using it on a Mac, in Firefox or in Safari? [Tell us how it went](https://github.com/lirielgozi/ai-engineer-toolkit/issues),
+Using it on a Mac, in Firefox or in Safari? [Tell us how it went](https://github.com/lirielgozi/ai-builder-toolkit/issues),
 and it joins the list.

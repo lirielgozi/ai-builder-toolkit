@@ -1,5 +1,5 @@
 {
-  "name": "ai-engineer-toolkit",
+  "name": "ai-builder-toolkit",
   "description": "Skills for people who build apps and websites with Claude Code",
   "owner": {
     "name": "lirielgozi"
@@ -12,7 +12,7 @@
       "author": {
         "name": "lirielgozi"
       },
-      "homepage": "https://github.com/lirielgozi/ai-engineer-toolkit",
+      "homepage": "https://github.com/lirielgozi/ai-builder-toolkit",
       "license": "MIT"
     },
     {
@@ -22,7 +22,7 @@
       "author": {
         "name": "lirielgozi"
       },
-      "homepage": "https://github.com/lirielgozi/ai-engineer-toolkit",
+      "homepage": "https://github.com/lirielgozi/ai-builder-toolkit",
       "license": "MIT"
     },
     {
@@ -32,7 +32,7 @@
       "author": {
         "name": "lirielgozi"
       },
-      "homepage": "https://github.com/lirielgozi/ai-engineer-toolkit",
+      "homepage": "https://github.com/lirielgozi/ai-builder-toolkit",
       "license": "MIT"
     },
     {
@@ -42,7 +42,7 @@
       "author": {
         "name": "lirielgozi"
       },
-      "homepage": "https://github.com/lirielgozi/ai-engineer-toolkit",
+      "homepage": "https://github.com/lirielgozi/ai-builder-toolkit",
       "license": "MIT"
     },
     {
@@ -52,7 +52,7 @@
       "author": {
         "name": "lirielgozi"
       },
-      "homepage": "https://github.com/lirielgozi/ai-engineer-toolkit",
+      "homepage": "https://github.com/lirielgozi/ai-builder-toolkit",
       "license": "MIT"
     }
   ]
