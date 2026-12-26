@@ -77,7 +77,7 @@ this skill has a test that can fail, next to its reason, its source and the date
   <img src="docs/images/secure-by-design-rule-light.webp" alt="Terminal output of rule AC-03, A test walks every route without a session, with its requirement, reason, test, source, check date and status" width="100%">
 </picture>
 
-<sub>One of the 138 rules, as the skill's own script prints it. Colours added for reading.</sub>
+<sub>One of the 139 rules, as the skill's own script prints it. Colours added for reading.</sub>
 
 It works in four modes, and picks one from what you ask:
 
@@ -93,7 +93,7 @@ A plain website, such as a portfolio with a contact form, gets
 [a short path](skills/secure-by-design/references/site-path.md): about a page of spec and
 [a launch checklist](skills/secure-by-design/references/site-launch-checklist.md).
 
-Of the 138 rules, 86 cover security, reliability and websites. The other 52 cover privacy and law, with
+Of the 139 rules, 87 cover security, reliability and websites. The other 52 cover privacy and law, with
 separate files for Israel, the EU and UK, Germany and the US. It also understands requests in Hebrew.
 
 **Not for** testing other people's systems, reviewing a single diff or legal advice. Rules that need a
