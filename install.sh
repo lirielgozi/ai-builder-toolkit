@@ -13,7 +13,7 @@
 # When CLAUDE_CONFIG_DIR is set, it is used in place of ~/.claude.
 set -euo pipefail
 
-MODE=link; TARGET="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills"; FORCE=0; ONLY=""
+MODE="link"; TARGET="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills"; FORCE=0; ONLY=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --copy) MODE=copy ;;
