@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install the AI Engineer Toolkit skills for Claude Code with one command.
+# Install the AI Engineer Toolkit skills and agents for Claude Code with one command.
 #
 #   curl -fsSL https://raw.githubusercontent.com/lirielgozi/ai-engineer-toolkit/main/get.sh | bash
 #
@@ -10,9 +10,11 @@
 # Run with --help for the list. What it does:
 #   1. Fetches the toolkit with git, or as an archive when git is missing.
 #   2. Keeps it in ~/.claude/ai-engineer-toolkit (or under CLAUDE_CONFIG_DIR).
-#   3. Links the skills into ~/.claude/skills with the toolkit's own installer.
+#   3. Links the skills into ~/.claude/skills, and the agents argus and atlas
+#      into ~/.claude/agents, with the toolkit's own installer.
 # It needs no admin rights, sends no usage data, and leaves alone every skill
-# folder or link that it did not make itself.
+# and agent that it did not make itself.
+# The hooks, strict mode included, come only with the plugin.
 #
 # For a fork, a mirror or a test, these replace the default source. Each takes
 # an https:// address or a local path:
@@ -28,9 +30,10 @@ usage() {
   cat <<'USAGE'
 AI Engineer Toolkit installer
 
-  (no option)        install all skills, or bring them up to date
-  --skill NAME       install only this skill. Repeat it, or use commas
-  --list             show the skills and whether each one is installed
+  (no option)        install all skills and both agents, or bring them up to date
+  --skill NAME       install only this skill. Repeat it, or use commas.
+                     The name "agents" stands for argus and atlas
+  --list             show what there is and whether each part is installed
   --update           fetch the newest version of what is installed
   --uninstall        remove what this installer made. Add --skill for one skill
   --version TAG      use this tag or branch, and stay on it.
@@ -74,9 +77,29 @@ state() {
   tr -d '\r' < "$ROOT/state" | sed -n "s/^$1=//p"
 }
 
-# Who made the skill with this name: none, ours or other.
+# Where a part goes. The two agents are one part, called agents.
+path_of() {
+  if [ "$1" = agents ]; then say "$AGENTS_DIR/ai-engineer-toolkit"; else say "$SKILLS_DIR/$1"; fi
+}
+
+# True when the user has an agent of their own called argus or atlas. Claude
+# Code loads only one agent for each name, so ours would get in its way.
+same_agents() {
+  [ -d "$AGENTS_DIR" ] || return 1
+  [ -n "$(find -L "$AGENTS_DIR" -name '*.md' -type f ! -path "$AGENTS_DIR/ai-engineer-toolkit/*" \
+    -exec grep -lE "^name:[[:space:]]*[\"']?(argus|atlas)[\"']?[[:space:]]*$" {} + 2>/dev/null)" ]
+}
+
+why_skipped() {
+  if [ "$1" = agents ] && [ ! -e "$(path_of agents)" ] && [ ! -L "$(path_of agents)" ]; then say "you have your own agent called argus or atlas"
+  else say "$(path_of "$1") was not made by this installer"
+  fi
+}
+
+# Who made the part with this name: none, ours or other.
 owner() {
-  local dest="$SKILLS_DIR/$1" target
+  local dest target
+  dest="$(path_of "$1")"
   if [ -L "$dest" ]; then
     target="$(norm "$(readlink "$dest")")"
     case "$target" in
@@ -84,15 +107,20 @@ owner() {
       *) say other ;;
     esac
   elif [ -e "$dest" ]; then say other
+  elif [ "$1" = agents ] && same_agents; then say other
   else say none
   fi
 }
 
 # Remove one link. Without -r and without a slash at the end, rm takes the link
 # and never the files behind it.
-unlink_skill() { rm "${SKILLS_DIR:?}/${1:?}"; }
+unlink_part() {
+  local dest
+  dest="$(path_of "${1:?}")"
+  rm "${dest:?}"
+}
 
-# The names of the links in the skills folder that this installer made.
+# The names of the parts that this installer linked.
 our_links() {
   local path name
   for path in "$SKILLS_DIR"/*; do
@@ -100,6 +128,7 @@ our_links() {
     name="$(basename "$path")"
     if [ "$(owner "$name")" = ours ]; then printf '%s ' "$name"; fi
   done
+  if [ "$(owner agents)" = ours ]; then printf 'agents '; fi
 }
 
 skills_in() {
@@ -107,6 +136,12 @@ skills_in() {
   for dir in "$1"/skills/*/; do
     if [ -f "$dir/SKILL.md" ]; then printf '%s ' "$(basename "$dir")"; fi
   done
+}
+
+# Everything that can be installed. An older version may have no agents.
+parts_in() {
+  skills_in "$1"
+  if [ -f "$1/agents/argus.md" ]; then printf 'agents '; fi
 }
 
 # True when someone edited a file in this version after it was fetched.
@@ -183,12 +218,12 @@ run_list() {
     fetch "$REF"
     src="$TMP/src"
   fi
-  say "Skills in the toolkit:"
-  for name in $(skills_in "$src"); do
+  say "In the toolkit (agents means argus and atlas):"
+  for name in $(parts_in "$src"); do
     case "$(owner "$name")" in
       ours) status="installed" ;;
       none) status="not installed" ;;
-      *) status="there already, not made by this installer" ;;
+      *) status="not installed, because $(why_skipped "$name")" ;;
     esac
     printf '  %-20s %s\n' "$name" "$status"
   done
@@ -203,7 +238,7 @@ run_uninstall() {
   for name in $ours; do
     if [ -n "$WANTED" ] && ! in_list "$name" "$WANTED"; then left="$left $name"; continue; fi
     if [ "$DRY" = 1 ]; then say "  would remove  $name"
-    else unlink_skill "$name"; say "  removed    $name"
+    else unlink_part "$name"; say "  removed    $name"
     fi
     removed=1
   done
@@ -237,10 +272,10 @@ run_install() {
     TMP="$(mktemp -d "$ROOT/tmp.XXXXXX")"
   fi
   fetch "$REF"
-  all="$(skills_in "$TMP/src")"
+  all="$(parts_in "$TMP/src")"
 
   for name in $WANTED; do
-    in_list "$name" "$all" || die "there is no skill called $name. The skills are: $all"
+    in_list "$name" "$all" || die "there is no skill called $name. The names are: $all"
   done
   # What to have at the end: all of them, or the earlier choice plus the new one.
   if [ "$saved" = all ] || { [ "$ACTION" = install ] && [ -z "$WANTED" ]; }; then chosen=all
@@ -257,8 +292,8 @@ run_install() {
   dest="$ROOT/versions/$ID"
   if [ "$DRY" = 1 ]; then
     say "  would use     version $ID in $dest"
-    for name in $ready; do say "  would link    $name -> $SKILLS_DIR/$name"; done
-    for name in $skipped; do say "  would skip    $name, because $SKILLS_DIR/$name is not from this installer"; done
+    for name in $ready; do say "  would link    $name -> $(path_of "$name")"; done
+    for name in $skipped; do say "  would skip    $name, because $(why_skipped "$name")"; done
     say "Dry run. Nothing was changed."
     return 0
   fi
@@ -285,21 +320,22 @@ run_install() {
   fi
   for name in $ready; do say "  installed  $name"; done
   for name in $(our_links); do
-    in_list "$name" "$all" || { unlink_skill "$name"; say "  removed    $name (no longer in the toolkit)"; }
+    in_list "$name" "$all" || { unlink_part "$name"; say "  removed    $name (no longer in the toolkit)"; }
   done
   save_state "$REF" "$chosen" "$ID"
   prune "$ID"
 
   for name in $skipped; do
-    say "  SKIPPED    $name: $SKILLS_DIR/$name was not made by this installer."
+    say "  SKIPPED    $name: $(why_skipped "$name")."
   done
-  [ -z "$skipped" ] || say "To install a skipped skill, move that folder or link away and run this again."
-  [ -n "$ready" ] || die "no skill was installed."
+  [ -z "$skipped" ] || say "To install a skipped part, move what is there away and run this again."
+  [ -n "$ready" ] || die "nothing was installed."
   say ""
   say "The skills are linked in $SKILLS_DIR"
+  if [ "$(owner agents)" = ours ]; then say "The agents argus and atlas are linked in $AGENTS_DIR"; fi
   say "The toolkit is in $ROOT (version $ID)"
   [ "$REF" = latest ] || say "It stays on $REF. Use --version latest to follow the newest version."
-  say "Done. Restart Claude Code, because skills load when it starts."
+  say "Done. Restart Claude Code, because skills and agents load when it starts."
 }
 
 # Runs at every exit. The temporary folder comes from mktemp and is only ours.
@@ -337,6 +373,7 @@ main() {
   CONFIG="$(norm "$CONFIG")"
   case "$CONFIG" in /*) ;; *) CONFIG="$PWD/$CONFIG" ;; esac
   SKILLS_DIR="$CONFIG/skills"
+  AGENTS_DIR="$CONFIG/agents"
   ROOT="$CONFIG/ai-engineer-toolkit"
   ROOT_REAL="$ROOT"
   if [ -d "$ROOT" ]; then

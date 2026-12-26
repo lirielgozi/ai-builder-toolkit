@@ -1,4 +1,4 @@
-# Install the AI Engineer Toolkit skills for Claude Code with one command (Windows).
+# Install the AI Engineer Toolkit skills and agents for Claude Code with one command (Windows).
 #
 #   irm https://raw.githubusercontent.com/lirielgozi/ai-engineer-toolkit/main/get.ps1 | iex
 #
@@ -10,9 +10,11 @@
 #   1. Fetches the toolkit with git, or as an archive when git is missing.
 #   2. Keeps it in .claude\ai-engineer-toolkit in your user folder (or under
 #      CLAUDE_CONFIG_DIR).
-#   3. Links the skills into .claude\skills with the toolkit's own installer.
+#   3. Links the skills into .claude\skills, and the agents argus and atlas into
+#      .claude\agents, with the toolkit's own installer.
 # It needs no admin rights, sends no usage data, and leaves alone every skill
-# folder or link that it did not make itself.
+# and agent that it did not make itself.
+# The hooks, strict mode included, come only with the plugin.
 #
 # For a fork, a mirror or a test, these replace the default source. Each takes
 # an https:// address or a local path:
@@ -38,9 +40,10 @@ function Install-Toolkit {
     Say @'
 AI Engineer Toolkit installer
 
-  (no option)      install all skills, or bring them up to date
-  -Skill NAME      install only this skill. Use commas for more
-  -List            show the skills and whether each one is installed
+  (no option)      install all skills and both agents, or bring them up to date
+  -Skill NAME      install only this skill. Use commas for more.
+                   The name "agents" stands for argus and atlas
+  -List            show what there is and whether each part is installed
   -Update          fetch the newest version of what is installed
   -Uninstall       remove what this installer made. Add -Skill for one skill
   -Version TAG     use this tag or branch, and stay on it.
@@ -67,6 +70,7 @@ AI Engineer Toolkit installer
   if (-not $config) { $config = Join-Path $env:USERPROFILE '.claude' }
   $config = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($config)
   $skillsDir = Join-Path $config 'skills'
+  $agentsDir = Join-Path $config 'agents'
   $root = Join-Path $config 'ai-engineer-toolkit'
   $versions = Join-Path $root 'versions'
   $stateFile = Join-Path $root 'state'
@@ -92,27 +96,56 @@ AI Engineer Toolkit installer
     [IO.File]::WriteAllText($stateFile, "ref=$ref`nskills=$skills`nversion=$id`n")
   }
 
-  # Who made the skill with this name: none, ours or other.
+  # Where a part goes. The two agents are one part, called agents.
+  function Get-PartPath($name) {
+    if ($name -eq 'agents') { return Join-Path $agentsDir 'ai-engineer-toolkit' }
+    return Join-Path $skillsDir $name
+  }
+
+  # True when the user has an agent of their own called argus or atlas. Claude
+  # Code loads only one agent for each name, so ours would get in its way.
+  function Test-SameAgents {
+    if (-not (Test-Path -LiteralPath $agentsDir)) { return $false }
+    $own = (Get-PartPath 'agents') + '\'
+    foreach ($file in Get-ChildItem -LiteralPath $agentsDir -Filter *.md -File -Recurse) {
+      if ($file.FullName.StartsWith($own, [StringComparison]::OrdinalIgnoreCase)) { continue }
+      if (Select-String -LiteralPath $file.FullName -Pattern "^name:\s*[`"']?(argus|atlas)[`"']?\s*$" -Quiet) { return $true }
+    }
+    return $false
+  }
+
+  function Get-SkipReason($name) {
+    if ($name -eq 'agents' -and -not (Test-Path -LiteralPath (Get-PartPath $name))) {
+      return 'you have your own agent called argus or atlas'
+    }
+    return "$(Get-PartPath $name) was not made by this installer"
+  }
+
+  # Who made the part with this name: none, ours or other.
   function Get-Owner($name) {
-    $item = Get-Item -LiteralPath (Join-Path $skillsDir $name) -Force -ErrorAction SilentlyContinue
-    if (-not $item) { return 'none' }
+    $item = Get-Item -LiteralPath (Get-PartPath $name) -Force -ErrorAction SilentlyContinue
+    if (-not $item) {
+      if ($name -eq 'agents' -and (Test-SameAgents)) { return 'other' }
+      return 'none'
+    }
     if (-not ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) { return 'other' }
     $target = [string]@($item.Target)[0] -replace '^\\[\\?]\?\\', ''
     if ($target.StartsWith("$versions\", [StringComparison]::OrdinalIgnoreCase)) { return 'ours' }
     return 'other'
   }
 
-  # The names of the links in the skills folder that this installer made.
+  # The names of the parts that this installer linked.
   function Get-OurLinks {
     if (Test-Path -LiteralPath $skillsDir) {
       foreach ($item in Get-ChildItem -LiteralPath $skillsDir -Force) {
         if ((Get-Owner $item.Name) -eq 'ours') { $item.Name }
       }
     }
+    if ((Get-Owner 'agents') -eq 'ours') { 'agents' }
   }
 
   # Deletes the link only. The second value says not to go into the folder.
-  function Remove-Link($name) { [IO.Directory]::Delete((Join-Path $skillsDir $name), $false) }
+  function Remove-Link($name) { [IO.Directory]::Delete((Get-PartPath $name), $false) }
 
   # Deletes one folder, and only when it sits inside the toolkit folder or in
   # the temporary folder of this run.
@@ -128,6 +161,12 @@ AI Engineer Toolkit installer
     foreach ($dir in Get-ChildItem -LiteralPath (Join-Path $tree 'skills') -Directory -ErrorAction SilentlyContinue) {
       if (Test-Path -LiteralPath (Join-Path $dir.FullName 'SKILL.md')) { $dir.Name }
     }
+  }
+
+  # Everything that can be installed. An older version may have no agents.
+  function Get-PartNames($tree) {
+    Get-SkillNames $tree
+    if (Test-Path -LiteralPath (Join-Path $tree 'agents\argus.md')) { 'agents' }
   }
 
   function Get-Files($tree) {
@@ -215,12 +254,12 @@ AI Engineer Toolkit installer
       New-Temp ([IO.Path]::GetTempPath())
       $src = (Get-Toolkit $ref).Path
     }
-    Say 'Skills in the toolkit:'
-    foreach ($name in Get-SkillNames $src) {
+    Say 'In the toolkit (agents means argus and atlas):'
+    foreach ($name in Get-PartNames $src) {
       $status = switch (Get-Owner $name) {
         'ours' { 'installed' }
         'none' { 'not installed' }
-        default { 'there already, not made by this installer' }
+        default { "not installed, because $(Get-SkipReason $name)" }
       }
       Say ('  {0,-20} {1}' -f $name, $status)
     }
@@ -261,9 +300,9 @@ AI Engineer Toolkit installer
       New-Temp $root
     }
     $kit = Get-Toolkit $ref
-    $all = @(Get-SkillNames $kit.Path)
+    $all = @(Get-PartNames $kit.Path)
     foreach ($name in $wanted) {
-      if ($all -notcontains $name) { throw "there is no skill called $name. The skills are: $($all -join ', ')" }
+      if ($all -notcontains $name) { throw "there is no skill called $name. The names are: $($all -join ', ')" }
     }
 
     # What to have at the end: all of them, or the earlier choice plus the new one.
@@ -276,8 +315,8 @@ AI Engineer Toolkit installer
 
     if ($DryRun) {
       Say "  would use     version $($kit.Id) in $dest"
-      foreach ($name in $ready) { Say "  would link    $name -> $skillsDir\$name" }
-      foreach ($name in $skipped) { Say "  would skip    $name, because $skillsDir\$name is not from this installer" }
+      foreach ($name in $ready) { Say "  would link    $name -> $(Get-PartPath $name)" }
+      foreach ($name in $skipped) { Say "  would skip    $name, because $(Get-SkipReason $name)" }
       Say 'Dry run. Nothing was changed.'
       return
     }
@@ -311,14 +350,15 @@ AI Engineer Toolkit installer
     Save-State $ref $(if ($takeAll) { 'all' } else { $names -join ' ' }) $kit.Id
     Remove-OldVersions $kit.Id
 
-    foreach ($name in $skipped) { Say "  SKIPPED    ${name}: $skillsDir\$name was not made by this installer." }
-    if ($skipped.Count) { Say 'To install a skipped skill, move that folder or link away and run this again.' }
-    if (-not $ready.Count) { throw 'no skill was installed.' }
+    foreach ($name in $skipped) { Say "  SKIPPED    ${name}: $(Get-SkipReason $name)." }
+    if ($skipped.Count) { Say 'To install a skipped part, move what is there away and run this again.' }
+    if (-not $ready.Count) { throw 'nothing was installed.' }
     Say ''
     Say "The skills are linked in $skillsDir"
+    if ((Get-Owner 'agents') -eq 'ours') { Say "The agents argus and atlas are linked in $agentsDir" }
     Say "The toolkit is in $root (version $($kit.Id))"
     if ($ref -ne 'latest') { Say "It stays on $ref. Use -Version latest to follow the newest version." }
-    Say 'Done. Restart Claude Code, because skills load when it starts.'
+    Say 'Done. Restart Claude Code, because skills and agents load when it starts.'
   }
 
   # A folder with content and neither of our two entries is not ours to change.

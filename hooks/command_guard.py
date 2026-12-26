@@ -18,15 +18,15 @@ WALK_SECONDS = 1.0
 
 MESSAGES = {
     POLL: "This waits for something in a loop. Hand the exact command and a time cap to "
-          "auto-model-router:argus.",
+          "toolkit:argus.",
     LOG: "This reads a log with no line cap. Add a cap (tail -n 50, -Tail 50, --tail 50) or ask "
-         "auto-model-router:argus for the lines you need.",
+         "toolkit:argus for the lines you need.",
     BUILD: "This is a build, test or install run. Hand the exact command to "
-           "auto-model-router:argus and ask for pass or fail and the failing lines.",
-    GIT: "This commits, pushes, or opens or merges a pull request. Hand it to auto-model-router:atlas "
+           "toolkit:argus and ask for pass or fail and the failing lines.",
+    GIT: "This commits, pushes, or opens or merges a pull request. Hand it to toolkit:atlas "
          "with the branch, files, message and title already decided.",
     SWEEP: "This searches a large folder tree. Narrow it, cap the output, or hand it to "
-           "auto-model-router:argus.",
+           "toolkit:argus.",
 }
 INLINE_NOTE = "If it must run here, send it again with # INLINE=1 at the end."
 

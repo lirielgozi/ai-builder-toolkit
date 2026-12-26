@@ -6,7 +6,7 @@ import re
 import tempfile
 import time
 
-PLUGIN = "auto-model-router"
+PLUGIN = "toolkit"
 OWN_AGENTS = ("argus", "atlas")
 KEEP_DAYS = 7
 SCRATCH_NAMES = {"tmp", "temp", ".tmp", "scratch", "scratchpad"}
@@ -47,7 +47,7 @@ def context(event, text):
 # --- State, one small folder per session ------------------------------------
 
 def state_root():
-    base = os.environ.get("CLAUDE_PLUGIN_DATA") or os.path.join(tempfile.gettempdir(), PLUGIN)
+    base = os.environ.get("CLAUDE_PLUGIN_DATA") or os.path.join(tempfile.gettempdir(), "ai-engineer-toolkit")
     return os.path.join(base, "sessions")
 
 

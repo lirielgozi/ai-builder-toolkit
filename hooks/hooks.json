@@ -1,5 +1,5 @@
 {
-  "description": "Every command is written to run in sh, Git Bash and PowerShell. The README explains how.",
+  "description": "Every command is written to run in sh, Git Bash and PowerShell. docs/argus-and-atlas.md explains how.",
   "hooks": {
     "SessionStart": [
       {

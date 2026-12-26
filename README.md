@@ -4,7 +4,7 @@
 
 <h2 align="center">Build it like you have a whole team behind you.</h2>
 
-<p align="center">Skills for Claude Code that you install once and use in every project.</p>
+<p align="center">Four skills and two agents for Claude Code, in one plugin. Install it once and use it in every project.</p>
 
 <p align="center">
   <a href="#install"><img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-1546e0"></a>
@@ -13,8 +13,8 @@
   <a href="#add-a-skill"><img alt="Add a skill" src="https://img.shields.io/badge/Your%20idea-add%20a%20skill-ffcf2e"></a>
 </p>
 
-You bring the idea. These skills bring what a good team would add: security, design, cloud and a README worth
-opening. Each one is a set of instructions that Claude loads when your request matches it, so you just ask.
+You bring the idea. The skills bring what a good team would add: security, design, cloud and a README worth
+opening. Claude loads a skill when your request matches it, and hands the long work to the agents. You just ask.
 
 ## A project from start to finish
 
@@ -24,7 +24,7 @@ Say it in your own words. Here is what comes back:
 2. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-ui-craft-dark.webp"><img src="docs/images/icon-ui-craft-light.webp" alt="Cursor icon" width="22" align="absmiddle"></picture> **[ui-craft](#ui-craft)** “Build the pricing page”<br>A page with a look of its own, down to how the buttons feel.
 3. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-infra-as-code-dark.webp"><img src="docs/images/icon-infra-as-code-light.webp" alt="Folder icon" width="22" align="absmiddle"></picture> **[infra-as-code](#infra-as-code)** “Set up the bucket, the queue and a stage environment”<br>Clean code for your whole setup, with tests. Nothing is created until you say yes.
 4. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-readme-writer-dark.webp"><img src="docs/images/icon-readme-writer-light.webp" alt="Page icon" width="22" align="absmiddle"></picture> **[readme-writer](#readme-writer)** “Write a README with screenshots”<br>A front page with real pictures of your app, so people get it at a glance.
-5. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-auto-model-router-dark.webp"><img src="docs/images/icon-auto-model-router-light.webp" alt="Icon of a path that splits in two" width="22" align="absmiddle"></picture> **[auto-model-router](#auto-model-router)** “Ship it”<br>Two agents on cheaper models take the checking and the shipping, so your main conversation stays light. Optional, you install it separately.
+5. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-agents-dark.webp"><img src="docs/images/icon-agents-light.webp" alt="Icon of a path that splits in two" width="22" align="absmiddle"></picture> **[argus and atlas](#the-agents)** “Ship it”<br>`argus` checks and `atlas` does the shipping. Both run on cheaper models, so your main conversation stays light.
 
 Already have a project? Start at any step.
 
@@ -42,7 +42,7 @@ Already have a project? Start at any step.
 /plugin install toolkit@ai-engineer-toolkit
 ```
 
-**Or from a terminal.** Pick one way, not both, or every skill is loaded twice.
+**Or from a terminal.** Pick one way, not both, or everything is loaded twice.
 
 macOS and Linux:
 
@@ -62,11 +62,8 @@ and choose it from the list.
 <details>
 <summary><b>Plugin: one skill, updates</b></summary>
 
-To take only one skill, use its name: `/plugin install ui-craft@ai-engineer-toolkit`. If Claude Code asks for
-it, run `/reload-plugins`.
-
-[`auto-model-router`](#auto-model-router) is optional and comes only by name, because it blocks some commands:
-`/plugin install auto-model-router@ai-engineer-toolkit`. The terminal scripts do not install it.
+To take only one skill, without the agents, use its name: `/plugin install ui-craft@ai-engineer-toolkit`. If Claude
+Code asks for it, run `/reload-plugins`.
 
 To update, run `claude plugin update toolkit@ai-engineer-toolkit` in a terminal, or open `/plugin`, go to
 Marketplaces and turn on auto-update for this one.
@@ -75,13 +72,16 @@ Marketplaces and turn on auto-update for this one.
 <details>
 <summary><b>Terminal: choose skills, update, uninstall</b></summary>
 
-The script keeps the toolkit in `~/.claude/ai-engineer-toolkit` and links the skills into `~/.claude/skills`.
-It needs no admin rights, sends no usage data and never touches a skill folder it did not make. You can read
-[get.sh](get.sh) and [get.ps1](get.ps1) first. Without git, it downloads an archive instead.
+The script keeps the toolkit in `~/.claude/ai-engineer-toolkit` and links the skills into `~/.claude/skills` and the
+agents into `~/.claude/agents`. It needs no admin rights, sends no usage data and never touches a skill or an agent it
+did not make. You can read [get.sh](get.sh) and [get.ps1](get.ps1) first. Without git, it downloads an archive instead.
+
+The hooks (the rules at session start, the safety guard and strict mode) come only with the plugin.
 
 | What you want | macOS and Linux | Windows |
 |---|---|---|
 | Only some skills | `--skill ui-craft` | `-Skill ui-craft` |
+| Only the two agents | `--skill agents` | `-Skill agents` |
 | See what is there | `--list` | `-List` |
 | Update what is installed | `--update` | `-Update` |
 | Stay on a branch or a tag | `--version NAME` | `-Version NAME` |
@@ -104,14 +104,14 @@ curl -fsSL https://raw.githubusercontent.com/lirielgozi/ai-engineer-toolkit/main
 <summary><b>Clone: work on the skills yourself</b></summary>
 
 Clone the repository and run `bash install.sh`, or on Windows
-`powershell -ExecutionPolicy Bypass -File .\install.ps1`. The skills then link to your clone, so an edit there
+`powershell -ExecutionPolicy Bypass -File .\install.ps1`. The skills and agents then link to your clone, so an edit there
 is live after a restart, and `git pull` updates them.
 
 | `install.sh` | `install.ps1` | Effect |
 |---|---|---|
-| `--skill NAME` | `-Skill NAME` | Installs only this skill |
-| `--copy` | `-Copy` | Copies the skills, so later edits and pulls do not reach them |
-| `--project` | `-Project` | Installs into `.claude/skills` of the folder you run it from |
+| `--skill NAME` | `-Skill NAME` | Installs only this skill, or only the two agents with the name `agents` |
+| `--copy` | `-Copy` | Copies the files, so later edits and pulls do not reach them |
+| `--project` | `-Project` | Installs into `.claude` of the folder you run it from |
 | `--force` | `-Force` | Replaces a real folder that has a skill's name, after moving it to `skills-backup` next to the skills folder |
 
 Both use `CLAUDE_CONFIG_DIR` when it is set. Without the force option they skip a real folder and tell you. On
@@ -119,7 +119,7 @@ Windows use `install.ps1`, because `install.sh` in Git Bash usually makes copies
 </details>
 
 <details>
-<summary><b>What the skills need to run</b></summary>
+<summary><b>What the skills and agents need to run</b></summary>
 
 The skills are mostly Markdown. Only their scripts need something more, and Claude runs those for you.
 
@@ -128,7 +128,7 @@ The skills are mostly Markdown. Only their scripts need something more, and Clau
 | `secure-by-design`, `ui-craft` | Python 3.9 or later |
 | `infra-as-code` | OpenTofu or Terraform 1.11 or later, and Python 3.9 or later. AWS credentials only for a real plan or apply |
 | `readme-writer` | Python 3.9 or later, Playwright with Chromium (about 150 MB), Pillow, and network access to two CDNs for the render check |
-| `auto-model-router` (optional plugin) | Python 3.9 or later |
+| `argus` and `atlas` | Nothing. Their hooks need Python 3.9 or later |
 
 To install the readme-writer packages yourself (use `python3` where `python` is not Python 3):
 
@@ -138,7 +138,7 @@ python -m playwright install chromium
 ```
 </details>
 
-## The skills
+## The skills and the agents
 
 <table>
   <tr>
@@ -163,15 +163,15 @@ python -m playwright install chromium
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="#auto-model-router"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-auto-model-router-dark.webp"><img src="docs/images/skill-auto-model-router-light.webp" alt="Get more out of your Claude subscription. Argus checks, on Haiku: do the tests pass, is the build done. Atlas does, on Sonnet: fix the menu, push the branch." width="100%"></picture></a>
+      <a href="#the-agents"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-agents-dark.webp"><img src="docs/images/skill-agents-light.webp" alt="Get more out of your Claude subscription. Argus checks, on Haiku: do the tests pass, is the build done. Atlas does, on Sonnet: fix the menu, push the branch." width="100%"></picture></a>
     </td>
     <td width="50%" valign="middle">
-      <b><a href="#auto-model-router">auto-model-router</a></b><br>Two agents on cheaper models take the long work, so your main conversation stays small.<br><br><b>Optional.</b> This one is a separate plugin with agents and hooks. It blocks some commands, so the toolkit does not install it for you.
+      <b><a href="#the-agents">argus and atlas</a></b><br><code>argus</code> checks and <code>atlas</code> does the work, both on cheaper models, so your main conversation stays small.
     </td>
   </tr>
 </table>
 
-<sub>Click a picture to see what the skill does for you.</sub>
+<sub>Click a picture to see what it does for you.</sub>
 
 ## secure-by-design
 
@@ -290,34 +290,31 @@ says is unknown. The page you are reading was made the same way.
 
 [Read the skill](skills/readme-writer/SKILL.md) · [See the page layout it follows](skills/readme-writer/references/readme-anatomy.md)
 
-## auto-model-router
+## The agents
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-auto-model-router-dark.webp"><img src="docs/images/icon-auto-model-router-light.webp" alt="Icon of a path that splits in two" width="28" align="absmiddle"></picture> **Get more out of your Claude subscription.**<br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-agents-dark.webp"><img src="docs/images/icon-agents-light.webp" alt="Icon of a path that splits in two" width="28" align="absmiddle"></picture> **Get more out of your Claude subscription.**<br>
 `argus` checks on Haiku, `atlas` does the work on Sonnet, and your main model keeps the decisions.
 
-- **What you get:** two agents on cheaper models. `argus` only checks, and `atlas` does things. Hooks send long work
-  to them, and only a short report comes back.
+- **What you get:** two agents that come with the toolkit, each with its full instructions. `argus` looks things up, reads
+  logs and runs your tests. `atlas` changes code, researches, works in the browser and ships. You get a short report.
 - **Use it** when your sessions are long, with many builds, logs, searches and pull requests.
 - **Say** “Ship it”
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-auto-model-router-dark.webp"><img src="docs/images/skill-auto-model-router-light.webp" alt="Get more out of your Claude subscription. Argus checks, on Haiku: do the tests pass, is the build done. Atlas does, on Sonnet: fix the menu, push the branch." width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-agents-dark.webp"><img src="docs/images/skill-agents-light.webp" alt="Get more out of your Claude subscription. Argus checks, on Haiku: do the tests pass, is the build done. Atlas does, on Sonnet: fix the menu, push the branch." width="100%"></picture>
 
 <sub>An example of what goes to each agent. Your main conversation plans, decides and talks to you.</sub>
 
 Every step in a conversation sends the whole conversation again, so a long log is paid for again and again. Here
 the log stays with the agent. How much you save depends on your work.
 
-**Optional, because it blocks some commands.** In the main conversation it stops builds, tests, installs, long logs,
-waiting loops, commits and pushes, and names the agent to use. Each hook has a switch to turn it off. If you want
-that, add the marketplace as shown in [Install](#install), then type:
+A safety guard stops both agents from deleting things and force pushing, and stops `argus` from changing your files.
 
-```text
-/plugin install auto-model-router@ai-engineer-toolkit
-```
+**Strict mode** also blocks builds, long logs and pushes in the main conversation and names the agent to use. It is off
+until you turn it on with `/plugin configure toolkit@ai-engineer-toolkit`.
 
 **Not for** short sessions with tiny questions, or as a replacement for Claude Code's permissions.
 
-[Read how it works](plugins/auto-model-router/README.md) · [See what it works with](docs/works-with.md)
+[Read how they work](docs/argus-and-atlas.md) · [See what it works with](docs/works-with.md)
 
 ## Add a skill
 
@@ -330,7 +327,7 @@ Have a skill of your own that others would love? It takes six steps.
    same script fails when the list is out of date.
 4. Give it a colour and a picture. [`palette.json`](docs/images/src/palette.json) holds the next free colour, and
    the top of [`build.py`](docs/images/src/build.py) explains the four steps.
-5. Add it to this page: a cell in the picture grid and a section of its own.
+5. Add it to this page: a cell in the picture grid, a section of its own and the number of skills at the top.
 6. Install from your clone, restart Claude Code and try it. A pull request then runs
    [the checks](.github/workflows/checks.yml).
 

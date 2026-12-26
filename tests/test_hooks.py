@@ -1,4 +1,4 @@
-"""Tests for every hook. Run: python plugins/auto-model-router/tests/test_hooks.py"""
+"""Tests for every hook. Run: python tests/test_hooks.py"""
 import json
 import os
 import shutil
@@ -23,6 +23,7 @@ import safety_guard  # noqa: E402
 import session_start  # noqa: E402
 
 SCRATCH = "/tmp/session-1/scratchpad"
+STRICT = {"CLAUDE_PLUGIN_OPTION_" + name.upper(): "true" for name in run.DEFAULTS}
 
 
 class Case(unittest.TestCase):
@@ -131,7 +132,7 @@ class CommandGuard(Case):
     def test_one_message_names_the_agent(self):
         for command, agent in (("npm test", "argus"), ("git push", "atlas")):
             text = reason(command_guard.check(self.payload(command)))
-            self.assertIn("auto-model-router:" + agent, text)
+            self.assertIn("toolkit:" + agent, text)
             self.assertLessEqual(len(text.splitlines()), 2)
 
     def test_sweeps(self):
@@ -183,7 +184,7 @@ class CommandGuard(Case):
     def test_only_the_main_conversation(self):
         for tool in ("Bash", "PowerShell"):
             for who in ({"agent_id": "a1"}, {"agent_type": "general-purpose"},
-                        {"agent_id": "a1", "agent_type": "auto-model-router:argus"}):
+                        {"agent_id": "a1", "agent_type": "toolkit:argus"}):
                 self.assertIsNone(command_guard.check(self.payload("npm test", tool, **who)))
 
     def test_no_block_when_the_state_cannot_be_saved(self):
@@ -201,7 +202,7 @@ class SafetyGuard(Case):
         for agent in agents:
             for command in commands:
                 with self.subTest(agent=agent, command=command):
-                    self.assertEqual(self.refused("auto-model-router:" + agent, command, tool), expected)
+                    self.assertEqual(self.refused("toolkit:" + agent, command, tool), expected)
 
     def test_destructive(self):
         self.each_agent(["argus", "atlas"], [
@@ -252,7 +253,7 @@ class SafetyGuard(Case):
             self.each_agent(["argus"], waiting[:1] + ["npm test", "gh pr view 5", "gh run view 1"], False, tool)
 
     def test_other_agents_are_never_touched(self):
-        for agent in ("general-purpose", "argus", "atlas", "other:atlas", "", "auto-model-router:unknown"):
+        for agent in ("general-purpose", "argus", "atlas", "other:atlas", "", "toolkit:unknown"):
             self.assertFalse(self.refused(agent, "rm -rf build"), agent)
         self.assertIsNone(safety_guard.check(self.payload("rm -rf build")))
 
@@ -336,7 +337,7 @@ class SessionStart(Case):
     def test_rules(self):
         text = session_start.check(self.payload())["hookSpecificOutput"]["additionalContext"]
         for name in common.OWN_AGENTS:
-            self.assertIn("auto-model-router:" + name, text)
+            self.assertIn("toolkit:" + name, text)
             self.assertTrue((PLUGIN / "agents" / (name + ".md")).is_file())
         self.assertLess(len(text), 2000)
         self.assertIsNone(session_start.check(self.payload(agent_id="a")))
@@ -371,7 +372,7 @@ class Runner(Case):
         for event in ("command", "read", "reminder", "unknown"):
             for text in texts:
                 with self.subTest(event=event, text=text):
-                    done = self.run_py(event, text)
+                    done = self.run_py(event, text, **STRICT)
                     self.assertEqual((done.returncode, done.stdout, done.stderr), (0, b"", b""))
 
     def test_the_real_temp_folder(self):
@@ -382,9 +383,9 @@ class Runner(Case):
         for tool, command in (("Bash", "cd '%s' && cat out.log" % folder), ("Bash", "cat '%s/out.log'" % folder),
                               ("PowerShell", "Set-Location '%s'; Get-Content .\\out.log" % real)):
             text = json.dumps(self.payload(command, tool, cwd="/home/someone/app"))
-            self.assertEqual(self.run_py("command", text).stdout, b"", command)
+            self.assertEqual(self.run_py("command", text, CLAUDE_PLUGIN_OPTION_COMMAND_GUARD="true").stdout, b"", command)
         text = json.dumps(self.payload(tool="Read", tool_input={"file_path": str(real / "out.log")}))
-        self.assertEqual(self.run_py("read", text).stdout, b"")
+        self.assertEqual(self.run_py("read", text, CLAUDE_PLUGIN_OPTION_READ_GUARD="true").stdout, b"")
 
     def test_odd_commands_do_not_raise(self):
         pieces = ["'", '"', "$(", "`", "<<E", "\n", "{", "}", "(", ")", "|", "&&", "#", "\\", "@'", ">", "2>&1",
@@ -397,14 +398,32 @@ class Runner(Case):
                         self.kinds(command, tool)
                         safety_guard.reason("argus", command, tool == "PowerShell", self.payload())
 
-    def test_switches(self):
-        text = json.dumps(self.payload("npm test", cwd="/home/someone/app"))
-        self.assertIn(b"deny", self.run_py("command", text).stdout)
-        self.assertEqual(self.run_py("command", text, CLAUDE_PLUGIN_OPTION_COMMAND_GUARD="false").stdout, b"")
-        self.assertEqual(self.run_py("command", text, AUTO_MODEL_ROUTER_OFF="command_guard").stdout, b"")
-        self.assertEqual(self.run_py("session-start", "{}", AUTO_MODEL_ROUTER_OFF="all").stdout, b"")
+    def test_defaults_and_switches(self):
         config = json.loads((PLUGIN / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))["userConfig"]
-        self.assertEqual(set(config), set(run.SETTING.values()) | {"command_guard", "agent_safety"})
+        self.assertEqual({name: option["default"] for name, option in config.items()}, run.DEFAULTS)
+        self.assertEqual([name for name, on in run.DEFAULTS.items() if on], ["session_rules", "agent_safety"])
+        log = self.write("app.log", 500)
+        main = json.dumps(self.payload("npm test", cwd="/home/someone/app"))
+        agent = json.dumps(self.payload("rm -rf src", agent_id="a", agent_type="toolkit:atlas"))
+        read = json.dumps(self.payload(tool="Read", tool_input={"file_path": str(log)}))
+        cases = [("command", main, "command_guard"), ("read", read, "read_guard"),
+                 ("command", agent, "agent_safety"), ("session-start", "{}", "session_rules")]
+        for event, text, name in cases:
+            option = "CLAUDE_PLUGIN_OPTION_" + name.upper()
+            with self.subTest(name=name):
+                self.assertEqual(bool(self.run_py(event, text).stdout), run.DEFAULTS[name], "default")
+                self.assertEqual(bool(self.run_py(event, text, **{option: ""}).stdout), run.DEFAULTS[name], "empty")
+                self.assertTrue(self.run_py(event, text, **{option: "true"}).stdout)
+                self.assertFalse(self.run_py(event, text, **{option: "false"}).stdout)
+                for off in (name, "all"):
+                    done = self.run_py(event, text, **{option: "true", "AI_ENGINEER_TOOLKIT_OFF": off})
+                    self.assertFalse(done.stdout, off)
+
+    def test_reminders_are_off_by_default(self):
+        text = json.dumps(self.payload(tool="Read", hook_event_name="PostToolUse"))
+        for env, expected in (({}, False), ({"CLAUDE_PLUGIN_OPTION_REMINDERS": "true"}, True)):
+            answers = [self.run_py("reminder", text, **env).stdout for _ in range(3)]
+            self.assertEqual(any(answers), expected)
 
     def shells(self):
         found = []
@@ -412,9 +431,8 @@ class Runner(Case):
             found.append(["sh", "-c"])
         else:
             git = shutil.which("git")
-            bash = Path(git).resolve().parent.parent / "bin" / "bash.exe" if git else None
-            if bash and bash.is_file():
-                found.append([str(bash), "-c"])
+            folders = list(Path(git).resolve().parents)[1:3] if git else []
+            found += [[str(f / "bin/bash.exe"), "-c"] for f in folders if (f / "bin/bash.exe").is_file()]
             found.append(["powershell", "-NoProfile", "-NonInteractive", "-Command"])
         return found
 

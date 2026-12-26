@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Keep .claude-plugin/marketplace.json in step with the skills and plugins folders.
+"""Keep .claude-plugin/marketplace.json in step with the skills and agents folders.
 
   python scripts/marketplace.py           check, and fail when it is out of date
   python scripts/marketplace.py --write   write it again
 
-The file lists one plugin with every skill, and one plugin for each skill. The
-name and the short description come from each skill's SKILL.md, so adding a
-skill needs one run with --write and no editing. Each folder in plugins is a
-plugin of its own, described by its plugin.json. The plugin with every skill does
-not include it. Needs Python 3.9 or later.
+The file lists the toolkit plugin, which is this whole folder with every skill,
+both agents and the hooks, and then one plugin for each skill. A single skill's
+source is its own folder, so it never brings the agents or the hooks. The name
+and the short description come from each skill's SKILL.md, so adding a skill
+needs one run with --write and no editing. Needs Python 3.9 or later.
 """
 import json
 import re
@@ -56,18 +56,14 @@ def entry(name, source, description):
     }
 
 
-def separate_plugins():
-    """The plugins that are installed only by name."""
-    found = []
-    for path in sorted(ROOT.glob("plugins/*/.claude-plugin/plugin.json")):
-        manifest = json.loads(path.read_text(encoding="utf-8"))
-        folder = path.parent.parent.name
-        if manifest.get("name") != folder:
-            sys.exit(f"{path}: the name must be the same as the folder, {folder}")
-        if not manifest.get("description"):
-            sys.exit(f"{path}: the manifest needs a description")
-        found.append(entry(folder, f"./plugins/{folder}", manifest["description"]))
-    return found
+def toolkit_entry(names):
+    """The plugin in the root folder: every skill, both agents and the hooks."""
+    path = ROOT / ".claude-plugin" / "plugin.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    if manifest.get("name") != "toolkit":
+        sys.exit(f"{path}: the name must be toolkit")
+    agents = ", ".join(p.stem for p in sorted(ROOT.glob("agents/*.md")))
+    return entry("toolkit", "./", f"Everything in one install. Skills: {names}. Agents: {agents}.")
 
 
 def build():
@@ -83,10 +79,9 @@ def build():
     names = ", ".join(e["name"] for e in single)
     return {
         "name": "ai-engineer-toolkit",
-        "description": "Skills for people who build apps and websites with Claude Code",
+        "description": "Skills and agents for people who build apps and websites with Claude Code",
         "owner": {"name": "lirielgozi"},
-        "plugins": [entry("toolkit", "./", f"Every skill in the toolkit: {names}.")]
-        + single + separate_plugins(),
+        "plugins": [toolkit_entry(names)] + single,
     }
 
 

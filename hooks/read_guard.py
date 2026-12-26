@@ -17,4 +17,4 @@ def check(payload):
         return None
     return common.deny(
         "This is a long log. Read a part of it with offset and a limit of up to %d lines, search it with "
-        "Grep, or ask auto-model-router:argus for the lines you need." % common.LONG_LOG)
+        "Grep, or ask toolkit:argus for the lines you need." % common.LONG_LOG)

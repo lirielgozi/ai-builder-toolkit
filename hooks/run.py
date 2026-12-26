@@ -19,13 +19,26 @@ SETTING = {
 }
 
 
+# The last three are strict mode, which people turn on themselves. The same
+# defaults are in plugin.json, for the settings screen.
+DEFAULTS = {
+    "session_rules": True,
+    "agent_safety": True,
+    "command_guard": False,
+    "read_guard": False,
+    "reminders": False,
+}
+
+
 def is_on(name):
-    """A hook is on unless the plugin option or AUTO_MODEL_ROUTER_OFF turns it off."""
-    off = os.environ.get("AUTO_MODEL_ROUTER_OFF", "").replace(",", " ").lower().split()
+    """The plugin option decides, then the default. AI_ENGINEER_TOOLKIT_OFF turns hooks off for one session."""
+    off = os.environ.get("AI_ENGINEER_TOOLKIT_OFF", "").replace(",", " ").lower().split()
     if "all" in off or name in off:
         return False
-    value = os.environ.get("CLAUDE_PLUGIN_OPTION_" + name.upper(), "true")
-    return value.strip().lower() not in ("false", "0", "no", "off")
+    value = os.environ.get("CLAUDE_PLUGIN_OPTION_" + name.upper(), "").strip().lower()
+    if DEFAULTS[name]:
+        return value not in ("false", "0", "no", "off")
+    return value in ("true", "1", "yes", "on")
 
 
 def answer(event, payload):
