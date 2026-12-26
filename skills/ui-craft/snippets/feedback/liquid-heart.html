@@ -1,31 +1,37 @@
 <!--
 title: Liquid heart
-use: A rare, fond action such as saving a favourite, once per page.
-avoid: Long feeds, where it plays hundreds of times. Use the quick like there.
-try: Click it, then click again half way
+use: A rare, fond moment, such as a first favourite or a thank you. Keep it to one heart per page.
+avoid: Long feeds and daily actions. A fireworks show gets old after a few times, so use the quick like there.
+try: Click it and wait until it is full. Then click again half way
 source: reel 6
 -->
 <style>
-/* Heart red is a one-off, the liquid has to read as a heart in both themes. */
-.uc-liquid-heart{--red:light-dark(#ef3e4f,#ff5d6c);--deep:light-dark(#a3172b,#ffb3bb);display:grid;place-items:center;color:var(--ink)}
-.uc-liquid-heart-button{display:grid;place-items:center;width:148px;height:148px;padding:0;border:0;border-radius:40px;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* A heart is red whatever the accent of the page is, so the red is its own. */
+.uc-liquid-heart{--heart:#e5152d;--deep:light-dark(#a90c20,#ff7d89);position:relative;isolation:isolate;display:grid;place-items:center;color:var(--ink)}
+.uc-liquid-heart-button{position:relative;display:grid;place-items:center;width:148px;height:148px;padding:0;border:0;border-radius:40px;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .uc-liquid-heart-button:focus-visible{outline:3px solid var(--accent);outline-offset:-6px}
 .uc-liquid-heart-button svg{width:124px;height:124px;overflow:visible;transition:scale 260ms var(--spring)}
 .uc-liquid-heart-button:active svg{scale:.9;transition-duration:90ms}
 .uc-liquid-heart-outline{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;transition:stroke var(--base) var(--ease-out)}
 /* The clip has an id. Copies on one page can share it while the heart keeps this shape. */
-.uc-liquid-heart-front{fill:var(--red)}
-.uc-liquid-heart-back{fill:var(--red);opacity:.45}
+.uc-liquid-heart-front{fill:var(--heart)}
+.uc-liquid-heart-back{fill:var(--heart);opacity:.45}
 .uc-liquid-heart-shine{fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;opacity:0;transition:opacity var(--fast)}
-/* The outline and the shine wait until the liquid is nearly up, then the heart beats once. */
+/* The outline and the shine wait until the liquid is nearly up. The script sets data-full when it is, and then the heart beats once and glows. */
 .uc-liquid-heart-button[aria-pressed=true] .uc-liquid-heart-outline{stroke:var(--deep);transition-delay:560ms}
 .uc-liquid-heart-button[aria-pressed=true] .uc-liquid-heart-shine{opacity:.9;transition:opacity var(--base) 520ms}
-.uc-liquid-heart-button[aria-pressed=true] .uc-liquid-heart-beat{animation:uc-liquid-heart-beat 380ms var(--ease-out) 600ms}
+.uc-liquid-heart[data-full] .uc-liquid-heart-beat{animation:uc-liquid-heart-beat 520ms var(--ease-out)}
+.uc-liquid-heart-button::before{content:"";position:absolute;inset:-26px;border-radius:50%;background:radial-gradient(closest-side,var(--heart),transparent);opacity:0;pointer-events:none}
+.uc-liquid-heart[data-full] .uc-liquid-heart-button::before{animation:uc-liquid-heart-glow 1.1s ease-out}
+.uc-liquid-heart-button svg{position:relative}
+/* The show is drawn behind the heart, on a canvas that is larger than the button and is there only while something flies. */
+.uc-liquid-heart canvas{position:absolute;z-index:-1;left:50%;top:50%;width:min(460px,100vw - 32px);height:440px;translate:-50% -50%;pointer-events:none}
 .uc-liquid-heart-beat{transform-origin:12px 12px}
-@keyframes uc-liquid-heart-beat{35%{transform:scale(1.1)}70%{transform:scale(.98)}}
+@keyframes uc-liquid-heart-beat{22%{transform:scale(1.2)}48%{transform:scale(.95)}70%{transform:scale(1.05)}}
+@keyframes uc-liquid-heart-glow{20%{opacity:.42}}
 @media (prefers-reduced-motion:reduce){
   .uc-liquid-heart-button svg{transition:none}
-  .uc-liquid-heart-button[aria-pressed=true] .uc-liquid-heart-beat{animation:none}
+  .uc-liquid-heart[data-full] .uc-liquid-heart-beat{animation:none}
   .uc-liquid-heart-button[aria-pressed=true] :is(.uc-liquid-heart-outline,.uc-liquid-heart-shine){transition-delay:0s}
 }
 </style>
@@ -44,9 +50,83 @@ source: reel 6
 <script>
 (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const REDS = ['#e5152d', '#ff3b50', '#b80f26', '#ff7a88', '#ffb1ba'], SPARKS = ['#ff5a6a', '#f6a723', '#ffc961'];
+  const HEART = new Path2D('M12 20.6C5.7 15.7 2.8 12.5 2.8 8.9a4.8 4.8 0 0 1 9.2-1.9 4.8 4.8 0 0 1 9.2 1.9c0 3.6-2.9 6.8-9.2 11.7z');
+  const STAR = new Path2D('M0-1Q.12-.12 1 0 .12.12 0 1-.12.12-1 0-.12-.12 0-1Z');
+  const rand = (a, b) => a + Math.random() * (b - a), pick = list => list[Math.random() * list.length | 0];
+
+  // The fireworks. Everything that flies is one object with a speed, a drag and a weight. x 0, y 0 is the middle of the heart.
+  function fireworks(root) {
+    let canvas = null, pen, bits = [], frame = 0, last = 0;
+    const add = (kind, x, y, angle, speed, more) => bits.push({ kind, x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, age: 0, wait: 0, drag: 2.7, weight: 230, turn: rand(0, 6), spin: 0, tilt: 0, ...more });
+    const burst = (x, y, hearts, sparks, power, from) => {
+      const start = rand(0, 6);
+      for (let i = 0; i < hearts; i++) {
+        const a = start + (i + rand(-.35, .35)) / hearts * Math.PI * 2, size = rand(.5, .85) + (Math.random() < .3 ? .45 : 0);
+        // Large hearts are heavier, so they fly less far and fall sooner.
+        add('heart', x + Math.cos(a) * from, y + Math.sin(a) * from, a, power * rand(.6, 1.1) * (1.2 - size * .3), { size, tilt: rand(-.5, .5), spin: rand(-2.4, 2.4), flip: rand(3, 7), weight: rand(170, 260) + size * 60, life: rand(1.2, 1.85), color: pick(REDS) });
+      }
+      for (let i = 0; i < sparks; i++) add('spark', x, y, rand(0, Math.PI * 2), power * rand(.7, 1.5), { size: rand(1.8, 3), drag: 3.6, weight: 150, life: rand(.45, .95), color: pick(SPARKS) });
+    };
+    const steps = {
+      heart(b, p) {
+        const s = b.size * Math.min(1, b.age / .09) * Math.min(1, (1 - p) / .32);
+        pen.rotate(b.tilt); pen.scale(s * Math.cos(b.turn), s); pen.translate(-12, -12);
+        pen.fill(HEART);
+      },
+      spark(b, p) {
+        pen.lineWidth = b.size * (1 - p); pen.globalAlpha *= 1 - p * p;
+        pen.beginPath(); pen.moveTo(0, 0); pen.lineTo(-b.vx * .055, -b.vy * .055); pen.stroke();
+      },
+      rocket(b) { pen.lineWidth = 2.6; pen.beginPath(); pen.moveTo(0, 0); pen.lineTo(-b.vx * .06, -b.vy * .06); pen.stroke(); },
+      star(b, p) { const s = b.size * Math.sin(p * Math.PI) * (1 + .18 * Math.sin(b.age * 26)); pen.rotate(b.tilt + p * .7); pen.scale(s, s); pen.fill(STAR); }
+    };
+    const end = () => { cancelAnimationFrame(frame); frame = 0; bits = []; canvas?.remove(); canvas = null; };
+    const tick = now => {
+      if (root.closest('[data-paused]') || !root.isConnected) return end();
+      const dt = Math.min((now - last) / 1000, .032); last = now;
+      const w = canvas.clientWidth, h = canvas.clientHeight, dpr = devicePixelRatio || 1;
+      // The size in real pixels follows the zoom of the browser, so edges stay sharp.
+      if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+      pen.setTransform(1, 0, 0, 1, 0, 0); pen.clearRect(0, 0, canvas.width, canvas.height);
+      for (const b of [...bits]) {
+        if ((b.wait -= dt) > 0) continue;
+        b.age += dt;
+        const p = b.age / b.life;
+        if (p >= 1) { bits.splice(bits.indexOf(b), 1); if (b.kind === 'rocket') burst(b.x, b.y, 11, 20, rand(270, 330), 4); continue; }
+        const slow = Math.exp(-b.drag * dt);
+        b.vx *= slow; b.vy = b.vy * slow + b.weight * dt;
+        b.x += b.vx * dt; b.y += b.vy * dt; b.tilt += b.spin * dt; b.turn += (b.flip || 0) * dt;
+        if (b.kind === 'rocket') add('spark', b.x, b.y, rand(1, 2.2), rand(10, 50), { size: 1.6, life: rand(.2, .4), color: pick(SPARKS) });
+        pen.setTransform(dpr, 0, 0, dpr, (w / 2 + b.x) * dpr, (h / 2 + b.y) * dpr);
+        // Nothing is cut off by the edge of the canvas, it fades before it gets there.
+        pen.globalAlpha = Math.max(0, Math.min(1, (w / 2 - Math.abs(b.x)) / 26, (h / 2 - Math.abs(b.y)) / 26));
+        pen.fillStyle = pen.strokeStyle = b.color; pen.lineCap = 'round';
+        steps[b.kind](b, p);
+      }
+      if (bits.length) frame = requestAnimationFrame(tick); else end();
+    };
+    return {
+      play() {
+        burst(0, -4, 22, 28, 450, 38);
+        // Two rockets leave the heart, one after the other, and open on their own.
+        const side = pick([-1, 1]);
+        [side, -side].forEach((s, i) => add('rocket', s * 14, -30, -Math.PI / 2 + s * rand(.55, .8), rand(390, 450), { drag: 1.6, weight: 260, wait: .1 + i * rand(.2, .3), life: rand(.34, .42), color: '#ff5a6a' }));
+        for (let i = 0; i < 4; i++) add('star', rand(60, 120) * (i % 2 ? 1 : -1), rand(-110, 40), 0, 0, { size: rand(10, 17), weight: 0, wait: .25 + i * .22, life: rand(.45, .65), color: '#f6a723' });
+        if (canvas) return;
+        canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
+        pen = canvas.getContext('2d'); root.append(canvas);
+        last = performance.now(); frame = requestAnimationFrame(tick);
+      },
+      // Taking the heart back cancels what has not started and lets the rest go out quickly.
+      stop() { bits = bits.filter(b => b.wait <= 0 && b.kind !== 'rocket'); bits.forEach(b => { b.life = Math.min(b.life, b.age + .35); }); }
+    };
+  }
+
   document.querySelectorAll('.uc-liquid-heart').forEach((root) => {
     const button = root.querySelector('button');
     const [back, front] = root.querySelectorAll('.uc-liquid-heart-back, .uc-liquid-heart-front');
+    const show = fireworks(root);
     // level 0 is empty, 1 is full. tilt leans the surface, chop is the wave height.
     let level = 0, tilt = 0, tiltSpeed = 0, chop = 0, time = 0, last = 0, frame = 0;
     // The liquid is a polygon with a wavy top, redrawn while it moves.
@@ -61,10 +141,12 @@ source: reel 6
       const dt = Math.min((now - last) / 1000, .032); last = now; time += dt;
       const target = button.getAttribute('aria-pressed') === 'true' ? 1 : 0;
       // Fills in about 0.6 s and drains in about 0.35 s.
+      const was = level;
       if (root.closest('[data-paused]')) { level = target; chop = tilt = tiltSpeed = 0; }
       level += Math.sign(target - level) * Math.min(Math.abs(target - level), dt * (target ? 1.7 : 3));
       chop += ((level === target ? 0 : 1.1) - chop) * dt * (level === target ? 3 : 14);
       tiltSpeed += (-tilt * 170 - tiltSpeed * 5) * dt; tilt += tiltSpeed * dt;
+      if (level === 1 && was < 1 && !root.closest('[data-paused]')) { root.dataset.full = ''; show.play(); }
       paint();
       const busy = level !== target || chop > .02 || Math.abs(tilt) + Math.abs(tiltSpeed) > .02;
       frame = busy ? requestAnimationFrame(tick) : 0;
@@ -72,7 +154,8 @@ source: reel 6
     button.addEventListener('click', () => {
       const on = button.getAttribute('aria-pressed') !== 'true';
       button.setAttribute('aria-pressed', on);
-      if (calm.matches) { level = on ? 1 : 0; paint(); return; }
+      if (!on) { root.removeAttribute('data-full'); show.stop(); }
+      if (calm.matches) { level = on ? 1 : 0; root.toggleAttribute('data-full', on); paint(); return; } // no show, only the soft glow
       tiltSpeed += on ? 4.5 : -3; // the shove that starts the slosh
       if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
     });

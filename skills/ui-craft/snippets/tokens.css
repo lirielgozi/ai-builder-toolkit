@@ -1,21 +1,21 @@
-/* Shared tokens. Swap the values for the project's own. Every neutral shares the oxblood hue. */
+/* Shared tokens. Swap the values for the project's own. Every neutral shares the cool silver hue. */
 :root{
   color-scheme:light dark;
-  --bg:light-dark(#fff,#1d0a0e);
-  --surface:light-dark(#fff,#2a1116);
-  --raised:light-dark(#fff,#3a1a21);
-  --field:light-dark(#f8b3c0,#5a1826);
-  --sunk:light-dark(#f7ecee,#150609);
-  --ink:light-dark(#38101a,#fbeaed);
-  --muted:light-dark(#7a4f59,#cfa3ad);
-  --line:light-dark(rgb(56 16 26/.14),rgb(255 226 232/.16));
-  --solid:light-dark(#4a1220,#fbdfe5);
-  --on-solid:light-dark(#fff,#38101a);
-  --accent:light-dark(#1f3fd6,#9db0ff);
-  --on-accent:light-dark(#fff,#150609);
-  --good:light-dark(#2f6b3c,#9ad1a3);
+  --bg:light-dark(#fff,#0d1015);
+  --surface:light-dark(#fff,#171b22);
+  --raised:light-dark(#fff,#232935);
+  --field:light-dark(#dde2e9,#262d3a);
+  --sunk:light-dark(#f1f3f6,#090b0f);
+  --ink:light-dark(#11151c,#eef1f6);
+  --muted:light-dark(#525b6a,#a6b0c0);
+  --line:light-dark(rgb(17 21 28/.14),rgb(226 234 248/.16));
+  --solid:light-dark(#161b24,#eef1f6);
+  --on-solid:light-dark(#fff,#11151c);
+  --accent:light-dark(#1546e0,#8fb0ff);
+  --on-accent:light-dark(#fff,#0a1330);
+  --good:light-dark(#12724f,#7fd6ac);
   --bad:light-dark(#c2261d,#ff9a8c);
-  --shadow:light-dark(rgb(74 18 32/.22),rgb(0 0 0/.5));
+  --shadow:light-dark(rgb(24 34 54/.2),rgb(0 0 0/.55));
   --radius:14px;
   --ease-out:cubic-bezier(.22,1,.36,1);
   --ease-in:cubic-bezier(.5,0,.9,.4);

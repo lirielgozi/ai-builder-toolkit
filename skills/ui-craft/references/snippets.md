@@ -66,13 +66,14 @@ The files are written to run side by side in a demo. Change these parts in real 
 
 | Need | Slug | Path | When to use | When not |
 |---|---|---|---|---|
-| A like worth remembering. **Signature** | `liquid-heart` | `feedback/liquid-heart.html` | A favourite on a detail page | Feeds where people like many things in a row |
+| A like worth remembering. **Signature** | `liquid-heart` | `feedback/liquid-heart.html` | A rare, fond moment. It fills with red and ends in small heart fireworks | Feeds, and anything people do every day |
 | A like with a count | `like-roll` | `feedback/like-roll.html` | Lists, posts and comments | Counts that change by themselves all the time |
 | Keep something for later | `save-sparkle` | `feedback/save-sparkle.html` | Saving one recipe, place or article from its own card | Every row of a list, or saving a document |
 | Refuse a wrong value | `error-shake` | `feedback/error-shake.html` | A short form sent with a value that cannot work | While someone types, or errors that are not theirs |
 | A small "done" | `check-pop` | `feedback/check-pop.html` | A finished step or a completed task | Every row of a long checklist |
 | Show where an item went | `cart-arc` | `feedback/cart-arc.html` | Adding to a cart or list that is visible on screen | When the target is hidden or far down the page |
-| Celebrate the end. **Signature** | `confetti-finish` | `feedback/confetti-finish.html` | The end of something long, once it has really succeeded | Routine saves, payments of bills, sad or serious topics |
+| Celebrate the end. **Signature** | `confetti-finish` | `feedback/confetti-finish.html` | The end of something long, once it has really succeeded. Paper from two sides that flutters down | Routine saves, payments of bills, sad or serious topics |
+| Say it is gone and offer it back | `undo-toast` | `feedback/undo-toast.html` | Deleting or archiving one thing that can come back | Errors, or news people must not miss |
 | Loading that does not jump | `skeleton-handoff` | `feedback/skeleton-handoff.html` | Content whose shape is known | Waits so short that it only flashes |
 | Results that feel instant | `fast-search` | `feedback/fast-search.html` | Search or filters over data you can cache | As a way to hide a slow server |
 

@@ -225,6 +225,8 @@ next one does not. The same goes for the tide table in `SKILL.md`.
 ## Checking a direction
 
 - **Swap test:** put another company's name on it. If it still works, start again.
+- **Glance test:** a stranger must understand the first screen or the banner at first glance, in about three
+  seconds. A clever metaphor that needs explaining fails, however well it is drawn. Use the plain thing.
 - **Insider test:** would someone in the trade smile at a detail, or see a cliche? The obvious
   symbol (a chef's hat, a gavel, a light bulb) is usually the cliche.
 - **Habit test:** is this what you made last time, or what every new site looks like this year?

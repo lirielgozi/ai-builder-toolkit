@@ -36,7 +36,7 @@ Open `snippets.md` once you know what should move, and the others when a questio
 - **The project's own design system wins.** If it has tokens, components or a brand guide, use
   them, even where this skill would choose otherwise. One consistent system beats a better button
   that matches nothing.
-- **Do not turn one new look into the new default.** The pink and oxblood palette in `tokens.css`
+- **Do not turn one new look into the new default.** The silver and cobalt palette in `tokens.css`
   and the demo is an example, there so the snippets run. Never carry it into a project by habit.
   The same goes for the worked examples in `direction.md`, and for whatever you made last time.
 - **Never invent proof.** No made up numbers, customer names, logos, reviews or awards. If a
@@ -223,7 +223,7 @@ treatment and perhaps one signature moment.
 
 **Direction**
 - [ ] The look comes from the subject and would be wrong for another company
-- [ ] One thing is clearly first on the first screen, and it says what this is
+- [ ] The first screen says what this is at first glance. A clever metaphor that needs explaining fails
 - [ ] No invented numbers, names, logos or quotes, and no placeholder text
 
 **Detail**

@@ -10,10 +10,10 @@ source: reel 2
 .uc-theme-wipe-button{display:flex;align-items:center;gap:14px;min-height:64px;padding:0 18px 0 22px;border:0;border-radius:20px;background:var(--surface);box-shadow:0 0 0 1px var(--line),0 14px 28px -14px var(--shadow);color:inherit;font:inherit;font-size:17px;font-weight:650;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .uc-theme-wipe-button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .uc-theme-wipe-button:active{scale:.97}
-.uc-theme-wipe-track{position:relative;width:68px;height:38px;overflow:hidden;border-radius:19px;background:light-dark(#8cc8f2,#2a2350)}
+.uc-theme-wipe-track{position:relative;width:68px;height:38px;overflow:hidden;border-radius:19px;background:light-dark(#8cc8f2,#1d2c4d)}
 /* The knob is a sun by day. By night a bite in the track colour turns it into a moon. */
 .uc-theme-wipe-knob{position:absolute;left:5px;top:5px;width:28px;height:28px;overflow:hidden;border-radius:50%;background:light-dark(#ffc42e,#f4ecd8);transition:transform var(--slow) var(--spring)}
-.uc-theme-wipe-knob::after{content:"";position:absolute;inset:-4px -8px 6px 10px;border-radius:50%;background:#2a2350;transform:translate(24px,-20px);transition:transform var(--slow) var(--ease-out)}
+.uc-theme-wipe-knob::after{content:"";position:absolute;inset:-4px -8px 6px 10px;border-radius:50%;background:#1d2c4d;transform:translate(24px,-20px);transition:transform var(--slow) var(--ease-out)}
 .uc-theme-wipe [aria-checked=true] .uc-theme-wipe-knob{transform:translateX(30px)}
 .uc-theme-wipe [aria-checked=true] .uc-theme-wipe-knob::after{transform:none}
 /* Page level part. A class on the root scopes it, so other view transitions are not affected. */

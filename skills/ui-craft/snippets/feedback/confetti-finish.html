@@ -1,13 +1,13 @@
 <!--
 title: Confetti finish
-use: The end of a long or rare task, such as a first launch or a finished course.
+use: The end of a long or rare task, such as a first launch or a finished course. Keep it that rare.
 avoid: Anything done daily, and any result that can still fail after the check mark.
 try: Click Publish and wait for the end
 source: reel 1
 -->
 <style>
 /* Lime is a one-off. It appears only at the finish, which is why it feels like a prize. */
-.uc-confetti-finish{--lime:#d3fb3c;position:relative;display:grid;place-items:center;width:100%;height:220px;color:var(--ink)}
+.uc-confetti-finish{--lime:#d3fb3c;position:relative;isolation:isolate;display:grid;place-items:center;width:100%;height:220px;color:var(--ink)}
 /* The button keeps its size and its focus ring. Only the face inside changes shape, by clip-path, so corners stay round and layout is never touched. */
 .uc-confetti-finish-button{position:relative;display:grid;place-items:center;width:172px;height:52px;padding:0;border:0;border-radius:26px;background:none;color:var(--on-solid);font:inherit;font-size:16px;font-weight:650;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--spring)}
 /* The face is 208 by 96. The insets cut out a 172 by 52 button, a 200 by 10 bar and a 76 disc, with room to overshoot. */
@@ -25,7 +25,8 @@ source: reel 1
 .uc-confetti-finish[data-step=busy] .uc-confetti-finish-face::before{opacity:1;translate:0;transition:translate 1.3s linear(0,.18 12%,.24 28%,.55 42%,.62 60%,.9 78%,1) 220ms}
 .uc-confetti-finish[data-step=done] .uc-confetti-finish-face{background:var(--lime);clip-path:inset(10px 66px round 38px);transition:clip-path 420ms linear(0,.7 25%,1.16 48%,1.06 66%,.98 82%,1),background-color var(--fast)}
 .uc-confetti-finish[data-step=done] svg{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset 260ms var(--ease-out) 200ms}
-.uc-confetti-finish-chip{position:absolute;left:50%;top:50%;pointer-events:none}
+/* The paper flies on a canvas behind the disc, larger than the part and there only during the show. */
+.uc-confetti-finish canvas{position:absolute;z-index:-1;left:50%;top:50%;width:min(480px,100vw - 32px);height:460px;translate:-50% -50%;pointer-events:none}
 .uc-confetti-finish-status{position:absolute;bottom:14px;margin:0;font-size:14px;font-weight:600;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.uc-confetti-finish .uc-confetti-finish-button,.uc-confetti-finish .uc-confetti-finish-button svg,.uc-confetti-finish .uc-confetti-finish-face{transition:background-color var(--base)!important}}
 </style>
@@ -36,33 +37,75 @@ source: reel 1
 <script>
 (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const colours = ['#ff6a3d', '#d8263f', '#ffc928', '#2f6bff', '#d3fb3c'];
+  // Each paper has a front and a darker back.
+  const PAPERS = [['#19b394', '#0c7f68'], ['#4bb8f5', '#1d86c4'], ['#ffd23f', '#d9a300'], ['#2f6bff', '#1a45bd'], ['#d3fb3c', '#9dc11a']];
+  const rand = (a, b) => a + Math.random() * (b - a), pick = list => list[Math.random() * list.length | 0];
+
+  // Two cannons at the lower corners fire inward, the paper crosses, stalls and then flutters down.
+  function paper(root) {
+    const canvas = document.createElement('canvas'), pen = canvas.getContext('2d');
+    canvas.setAttribute('aria-hidden', 'true');
+    root.append(canvas);
+    const w = canvas.clientWidth, h = canvas.clientHeight, bits = [];
+    for (const side of [-1, 1]) for (let i = 0; i < 46; i++) {
+      const angle = -Math.PI / 2 - side * rand(.08, .82), speed = rand(520, 1500), ribbon = i % 15 === 0;
+      bits.push({ x: side * Math.min(190, w / 2 - 24), y: 118, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, wait: (side + 1) * .07 + rand(0, .13), age: 0, life: rand(2.3, 3.4), ribbon,
+        long: ribbon ? rand(34, 50) : rand(9, 16), wide: rand(6, 10), tilt: rand(0, 6), spin: rand(-3, 3), turn: rand(0, 6), flip: rand(5, 11) * pick([-1, 1]), sway: rand(0, 6), beat: rand(2.2, 3.8), paper: pick(PAPERS) });
+    }
+    let last = performance.now();
+    const tick = now => {
+      const dt = Math.min((now - last) / 1000, .032), dpr = devicePixelRatio || 1;
+      last = now;
+      if (!bits.length || !root.isConnected || root.closest('[data-paused]')) return canvas.remove();
+      // The size in real pixels follows the zoom of the browser, so edges stay sharp.
+      if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+      pen.setTransform(1, 0, 0, 1, 0, 0); pen.clearRect(0, 0, canvas.width, canvas.height);
+      for (const b of [...bits]) {
+        if ((b.wait -= dt) > 0) continue;
+        b.age += dt;
+        if (b.age >= b.life) { bits.splice(bits.indexOf(b), 1); continue; }
+        const flat = Math.abs(Math.cos(b.turn)); // 1 is flat on the air, 0 is edge on
+        // A flat sheet is held up by the air, an edge drops through it. That difference is the flutter.
+        const slow = Math.exp(-(2.2 + flat * 1.5) * dt);
+        b.vx = b.vx * slow + Math.sin(b.age * b.beat + b.sway) * 150 * dt;
+        b.vy = b.vy * slow + 270 * dt;
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        b.turn += b.flip * dt * (.45 + Math.min(1, Math.hypot(b.vx, b.vy) / 400)); b.tilt += (b.spin * .4 + b.vx * .004) * dt;
+        pen.setTransform(dpr, 0, 0, dpr, (w / 2 + b.x) * dpr, (h / 2 + b.y) * dpr);
+        pen.globalAlpha = Math.max(0, Math.min(1, (b.life - b.age) / .5, (w / 2 - Math.abs(b.x)) / 26, (h / 2 - Math.abs(b.y)) / 26));
+        pen.rotate(b.tilt);
+        const front = Math.cos(b.turn) > 0;
+        if (b.ribbon) {
+          // A paper streamer, drawn in short pieces that change side along the curl.
+          pen.lineWidth = 3.2; pen.lineCap = 'butt';
+          for (let i = 0; i < 14; i++) {
+            const at = k => [(k / 14 - .5) * b.long, Math.sin(k * .9 + b.age * 7) * 5];
+            pen.strokeStyle = b.paper[Math.cos(i * .9 + b.age * 7) > 0 ? 0 : 1];
+            pen.beginPath(); pen.moveTo(...at(i)); pen.lineTo(...at(i + 1.15)); pen.stroke();
+          }
+          continue;
+        }
+        pen.scale(1, Math.max(.08, flat));
+        pen.fillStyle = b.paper[front ? 0 : 1];
+        pen.fillRect(-b.long / 2, -b.wide / 2, b.long, b.wide);
+        // Light from above. For a moment in each turn the sheet faces it and flashes.
+        const shine = Math.max(0, Math.cos(b.turn - .5)) ** 14;
+        if (shine > .02) { pen.fillStyle = `rgb(255 255 255/${shine * .85})`; pen.fillRect(-b.long / 2, -b.wide / 2, b.long, b.wide); }
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
   document.querySelectorAll('.uc-confetti-finish').forEach((root) => {
     const button = root.querySelector('button'), status = root.querySelector('p');
     const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-    const burst = () => {
-      for (let i = 0; i < 34; i++) {
-        const chip = document.createElement('i'), r = Math.random;
-        const angle = -Math.PI / 2 + (r() - .5) * 3.4, speed = 150 + r() * 260, spin = (r() - .5) * 1400, flip = 400 + r() * 900;
-        chip.className = 'uc-confetti-finish-chip';
-        chip.style.cssText = `width:${i % 3 ? 7 : 9}px;height:${i % 3 ? 12 : 9}px;margin:-5px;border-radius:${i % 3 ? 2 : 9}px;background:${colours[i % 5]}`;
-        root.prepend(chip); // behind the disc, so it seems to come out of it
-        // Air drag slows the throw, then gravity takes over and the paper flutters.
-        const frames = Array.from({ length: 25 }, (_, n) => {
-          const t = n / 24 * 1.5, drag = (1 - Math.exp(-3.4 * t)) / 3.4;
-          const x = Math.cos(angle) * speed * drag * 1.15 + Math.sin(t * 7 + i) * 5 * t, y = Math.sin(angle) * speed * drag + 95 * t * t;
-          return { transform: `translate(${x}px,${y}px) rotate(${spin * drag}deg) rotateX(${flip * t}deg)`, opacity: n > 19 ? (24 - n) / 5 : 1 };
-        });
-        chip.animate(frames, { duration: 1500, fill: 'both' }).onfinish = () => chip.remove();
-      }
-    };
     button.addEventListener('click', async () => {
       if (root.dataset.step !== 'idle') return; // further clicks change nothing until it is ready again
       root.dataset.step = 'busy'; button.setAttribute('aria-disabled', 'true'); status.textContent = 'Publishing';
       await wait(1560);
       root.dataset.step = 'done'; status.textContent = 'Your shop is live';
-      if (!calm.matches) { await wait(130); burst(); }
-      await wait(2300);
+      if (!calm.matches) { await wait(130); paper(root); }
+      await wait(3000);
       root.dataset.step = 'idle'; button.removeAttribute('aria-disabled'); status.textContent = '';
     });
   });

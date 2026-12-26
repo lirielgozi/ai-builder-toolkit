@@ -13,9 +13,9 @@ order: 2
 .uc-alpha-borders-row{display:grid;grid-template-columns:repeat(3,1fr);width:100%;overflow:hidden;border-radius:14px}
 .uc-alpha-borders-row div{display:grid;place-items:center;height:140px;color:var(--ink)}
 /* The three surfaces are fixed samples. Each one declares its own scheme, so light-dark() picks the right alpha. */
-.uc-alpha-borders-row>:nth-child(1){color-scheme:light;background:#f6dfae}
-.uc-alpha-borders-row>:nth-child(2){color-scheme:light;background:#8fb8f4}
-.uc-alpha-borders-row>:nth-child(3){color-scheme:dark;background:#4a1428}
+.uc-alpha-borders-row>:nth-child(1){color-scheme:light;background:#cfeadb}
+.uc-alpha-borders-row>:nth-child(2){color-scheme:light;background:#9cc3f5}
+.uc-alpha-borders-row>:nth-child(3){color-scheme:dark;background:#14284a}
 .uc-alpha-borders-row span{display:grid;place-items:center;width:66px;height:84px;border:2px solid light-dark(rgb(0 0 0/.14),rgb(255 255 255/.2));border-radius:12px;font-weight:600;transition:border-color var(--slow) var(--ease-out)}
 .uc-alpha-borders:has([value=before]:checked) .uc-alpha-borders-row span{border-color:#e4e4e7}
 /* Before and after switch, the same in every craft file. A second copy on one page needs its own radio name. */
@@ -31,7 +31,7 @@ order: 2
 @media (prefers-reduced-motion:reduce){.uc-alpha-borders *,.uc-alpha-borders *::before,.uc-alpha-borders *::after{transition-duration:0s!important}}
 </style>
 <div class="uc-alpha-borders">
-  <div class="uc-alpha-borders-row"><div><span>Sand</span></div><div><span>Sky</span></div><div><span>Wine</span></div></div>
+  <div class="uc-alpha-borders-row"><div><span>Mint</span></div><div><span>Sky</span></div><div><span>Navy</span></div></div>
   <p class="uc-alpha-borders-note"><span>#e4e4e7 on everything</span><span>black 14%, white 20% on dark</span></p>
   <div class="uc-alpha-borders-switch" role="radiogroup" aria-label="Version">
     <label><input type="radio" name="uc-alpha-borders" value="before">Before</label>

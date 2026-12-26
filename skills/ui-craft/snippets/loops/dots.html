@@ -11,7 +11,8 @@ order: 2
 .uc-dots{container-type:inline-size;width:100%}
 .uc-dots__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 8px;margin:0;padding:0;list-style:none}
 @container (min-width:560px){.uc-dots__grid{grid-template-columns:repeat(8,1fr)}}
-.uc-dots__item{display:grid;justify-items:center;gap:10px;min-width:0;color:var(--ink);font-size:13px;line-height:1.2;text-align:center}
+/* At rest a part is grey and still easy to see, 3 to 1 or better. It lights up in the accent. Only a 56px icon is repainted. */
+.uc-dots__item{--rest:color-mix(in srgb,var(--ink) 54%,transparent);display:grid;justify-items:center;gap:10px;min-width:0;color:var(--ink);font-size:13px;line-height:1.2;text-align:center}
 
 /* Wave: start */
 .uc-dots-wave__dot{fill:currentColor;stroke:none}
@@ -23,13 +24,12 @@ order: 2
 /* Wave: end */
 
 /* Fade: start */
-.uc-dots-fade__dot{fill:currentColor;stroke:none}
+.uc-dots-fade__dot{fill:var(--rest);stroke:none}
 .uc-dots-fade__on{fill:var(--accent)}
-.uc-dots-fade__dot{opacity:calc(1 - var(--i)*.32)}
 @media (prefers-reduced-motion:no-preference){
   .uc-dots-fade__dot{animation:uc-dots-fade-pass 1.6s var(--ease-in-out) infinite;animation-delay:calc(var(--i)*260ms)}
 }
-@keyframes uc-dots-fade-pass{0%,70%,100%{opacity:.2}30%{opacity:1}}
+@keyframes uc-dots-fade-pass{0%,70%,100%{fill:var(--rest)}30%{fill:var(--accent)}}
 /* Fade: end */
 
 /* Stairs: start */

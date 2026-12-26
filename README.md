@@ -1,25 +1,25 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.webp">
-    <img src="docs/images/banner-light.webp" alt="ai-engineer-toolkit, drawn as a frame of moulded model kit parts: a padlock and key for secure-by-design, a switch, button, slider and pointer for ui-craft, a page and a small diagram for readme-writer" width="100%">
+    <img src="docs/images/banner-light.webp" alt="A blue plastic model kit on a desk, with the words AI Engineer Toolkit and small tools on the frame" width="100%">
   </picture>
 </p>
 
-<h3 align="center">Three Claude Code skills for the parts AI tends to skip when it writes working code fast.</h3>
+<h3 align="center">Skills for Claude Code that you install once and use in every project.</h3>
 
 <p align="center">
   For anyone who builds apps and websites with Claude Code and wants them safe to launch, good to look at
   and easy for the next person to understand.
 </p>
 
-| Skill | What it adds | What to type |
+| Skill | What it does | When to use it |
 |---|---|---|
-| [**secure-by-design**](#secure-by-design) | Security, reliability, privacy and legal rules in the spec, each with a test | "Write a spec for a booking app with login and payments" |
-| [**ui-craft**](#ui-craft) | A look that comes from the subject, then states, detail and motion | "This landing page looks AI made. Fix it" |
-| [**readme-writer**](#readme-writer) | A README drawn from the real code and checked as GitHub shows it | "Write a README for this repo" |
+| [**secure-by-design**](#secure-by-design) | Adds security, reliability, privacy and legal rules to a project, each with a test | Starting a project, adding login, payments or uploads, and before a launch |
+| [**ui-craft**](#ui-craft) | Designs and polishes screens so they do not look AI made | Building a page or an app screen, or when one feels generic or cheap |
+| [**readme-writer**](#readme-writer) | Writes a README people understand, drawn from the real code | Before other people read or join the repository |
 
 You do not have to call a skill by name. Claude Code loads it when your request matches. To ask for one
-directly, type `/secure-by-design`, `/ui-craft` or `/readme-writer`.
+directly, type a slash and its name, such as `/ui-craft`.
 
 <p align="center">
   <a href="#install">Install</a> ·
@@ -53,7 +53,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 > [!IMPORTANT]
 > Restart Claude Code afterwards. Skills load when it starts, so an open session does not see new ones.
 
-This links all three skills into `~/.claude/skills`, where every project can use them. Keep the cloned
+This links every skill in this repository into `~/.claude/skills`, where every project can use them. Keep the cloned
 folder, because the links point to it. `git pull` updates the skills.
 
 ## When each one comes in
@@ -107,7 +107,7 @@ A page looks generated when nobody made a decision about it. This skill makes th
 type, the colour, one picture and a layout that belong to this subject. Then it works on spacing,
 states and motion.
 
-<img src="docs/images/ui-craft-parts.gif" alt="Six interface parts in motion: a delete button that fills while held, a heart that fills with liquid, an upload that turns into a progress bar, an orange flying into a cart, a message being sent and a check mark popping in" width="100%">
+<img src="docs/images/ui-craft-parts.gif" alt="Six interface parts in motion: a like button whose count rolls up, an upload button that turns into a progress bar, tabs with a gliding highlight, an apple flying into a cart, a switch turning on and a deleted message coming back with Undo" width="100%">
 
 <sub>Six parts from the library, recorded on its demo page and placed side by side.</sub>
 
@@ -118,11 +118,11 @@ and corners. Each file says when to use it and when not to. To try them all, ope
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/ui-craft-bento.webp" alt="A bento grid for a kite shop: a large kite tile beside smaller tiles with cloth colours, prices, a class date, the wind, opening days and a map" width="100%"></td>
+    <td width="50%"><img src="docs/images/ui-craft-bento.webp" alt="A bento grid for a bike shop: a large bicycle tile beside smaller tiles with colours, prices, a date, the weather, opening days and a map" width="100%"></td>
     <td width="50%"><img src="docs/images/ui-craft-trial-page.webp" alt="A landing page for Rentline: a large headline beside a doorbell panel where two tenants' lights show late rent" width="100%"></td>
   </tr>
   <tr>
-    <td><b>One snippet, the bento grid.</b> In the demo you drag its edge and it goes from four columns to one. The kite shop is made up.</td>
+    <td><b>One snippet, the bento grid.</b> In the demo you drag its edge and it goes from four columns to one. The bike shop is made up.</td>
     <td><b>A page made in a trial.</b> Rentline is a made up product and its tenants are samples. Its one picture is a doorbell panel, because the page is for landlords.</td>
   </tr>
 </table>
@@ -204,14 +204,14 @@ documenting keeps things tidy.
    decide when to load the skill.
 2. Put longer guidance in `references/` and code in `scripts/` beside it.
 3. Run the installer again and restart Claude Code.
-4. Add the skill to the tables on this page.
+4. Add one row for it to the table at the top of this page. The banner names no skill, so it stays as it is.
 
 The folders follow the open [Agent Skills](https://agentskills.io) format. The
 [Claude Code guide to skills](https://code.claude.com/docs/en/skills) explains how they are found and loaded.
 
 ## Status
 
-All three skills are ready to use. What is missing or not proven yet:
+The skills are ready to use. What is missing or not proven yet:
 
 - **No licence.** None has been chosen, so there is no permission yet to reuse or redistribute this work.
 - **Installers.** Both were run on Windows 11 for this page. macOS and Linux were not tested.
