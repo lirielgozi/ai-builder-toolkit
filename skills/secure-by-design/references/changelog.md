@@ -3,6 +3,11 @@
 Newest first, one short entry per pull request. A removed rule gets its own line in the form
 `- Retired: XX-00, reason`, so that its id is never used again.
 
+## 2026-12-26
+
+- New rule RE-16: every release has a way back, a fresh backup before a database change, and a check
+  of the live system from outside.
+
 ## 2026-12-25
 
 - First version: 86 security, reliability and website rules, and 52 privacy and legal rules (common,

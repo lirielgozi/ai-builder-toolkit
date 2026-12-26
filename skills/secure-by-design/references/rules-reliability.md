@@ -184,3 +184,14 @@ Some reliability points already live in other files. Do not write them twice:
 - **Last checked:** 2026-12-25
 - **Review every:** 180 days
 - **Status:** verified
+
+### RE-16: Every release has a way back
+- **Tags:** site, database, automation
+- **Applies when:** A new version goes to a system that people use, that holds data, or that acts by itself.
+- **Requirement:** Release the same version that was tested on the staging system. Before it starts, write down how to go back to the last good version, and whether that version still works with the changed database. If the database changes, take a fresh backup first and check that the file is complete. Pick a quiet time, and let the release refuse to start while something critical is in progress. Afterwards, check the live system from outside and compare the settings with a copy taken before. If the release closes a security hole, say that going back opens it again.
+- **Why:** Some faults show only with real traffic. Without a way back that was planned, the choice is to repair a broken system under pressure or to stay offline.
+- **Test:** On staging, release, go back to the previous version on the changed database, and check that it works. After each live release, a script requests the health page, a protected route without a login (expect 401) and the attacks that were fixed (expect a refusal), and compares version, database changes and settings with what was planned.
+- **Source:** https://sre.google/workbook/canarying-releases/, https://sre.google/sre-book/release-engineering/, https://www.postgresql.org/docs/current/backup-dump.html
+- **Last checked:** 2026-12-26
+- **Review every:** 180 days
+- **Status:** verified
