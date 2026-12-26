@@ -15,8 +15,8 @@ order: 8
 .uc-eased-scrim-photo svg{width:100%;height:100%}
 /* Same dark at the bottom. The eased one has seven stops and lets go slowly, stop by stop. */
 .uc-eased-scrim-photo::before,.uc-eased-scrim-photo::after{content:"";position:absolute;inset:0;transition:opacity var(--slow) var(--ease-out)}
-.uc-eased-scrim-photo::before{background:linear-gradient(to top,rgb(38 10 20/.88) 0%,rgb(38 10 20/.76) 19%,rgb(38 10 20/.57) 34%,rgb(38 10 20/.39) 47%,rgb(38 10 20/.2) 61%,rgb(38 10 20/.06) 80%,transparent)}
-.uc-eased-scrim-photo::after{background:linear-gradient(to top,rgb(38 10 20/.88) 26%,transparent 50%);opacity:0}
+.uc-eased-scrim-photo::before{background:linear-gradient(to top,rgb(8 20 40/.88) 0%,rgb(8 20 40/.76) 19%,rgb(8 20 40/.57) 34%,rgb(8 20 40/.39) 47%,rgb(8 20 40/.2) 61%,rgb(8 20 40/.06) 80%,transparent)}
+.uc-eased-scrim-photo::after{background:linear-gradient(to top,rgb(8 20 40/.88) 26%,transparent 50%);opacity:0}
 .uc-eased-scrim:has([value=before]:checked) .uc-eased-scrim-photo::before{opacity:0}
 .uc-eased-scrim:has([value=before]:checked) .uc-eased-scrim-photo::after{opacity:1}
 .uc-eased-scrim-photo p{position:absolute;z-index:1;inset:auto 14px 12px;margin:0;font-size:17px;font-weight:700;line-height:1.15}
@@ -41,7 +41,7 @@ order: 8
 <div class="uc-eased-scrim">
   <div class="uc-eased-scrim-demo">
     <div class="uc-eased-scrim-photo">
-      <svg viewBox="0 0 206 144" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#ffe3b8" d="M0 0h206v144H0z"/><circle cx="150" cy="44" r="20" fill="#fff6e2"/><path fill="#f7bd94" d="M0 74 46 44l38 30 34-20 88 44v46H0z"/><path fill="#ee9f80" d="M0 100c50-22 120-18 206 0v44H0z"/></svg>
+      <svg viewBox="0 0 206 144" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#cfe2f3" d="M0 0h206v144H0z"/><circle cx="150" cy="44" r="20" fill="#fffbe8"/><path fill="#9fbdd8" d="M0 74 46 44l38 30 34-20 88 44v46H0z"/><path fill="#6d96b8" d="M0 100c50-22 120-18 206 0v44H0z"/></svg>
       <p>First light over the pass</p>
     </div>
     <svg class="uc-eased-scrim-plot" viewBox="0 0 48 144" aria-hidden="true"><path class="uc-eased-scrim-hard" d="M42 140V107L6 72V4"/><path class="uc-eased-scrim-soft" d="M42 140C38 112 28 86 18 60 12 42 6 24 6 4"/></svg>

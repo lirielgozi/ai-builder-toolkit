@@ -24,6 +24,7 @@ source: reel 6
   --uc-toggle-squash-l:28px;--uc-toggle-squash-r:4px;background:var(--good);
   transition:--uc-toggle-squash-r 200ms var(--ease-out),--uc-toggle-squash-l 300ms var(--ease-out) 90ms,background-color 300ms;
 }
+.uc-toggle-squash input:checked~.track .knob{background:light-dark(#fff,var(--sunk))}
 /* Pressing leans the knob toward where it will go. */
 .uc-toggle-squash:active .track{--uc-toggle-squash-r:21px}
 .uc-toggle-squash:active input:checked~.track{--uc-toggle-squash-l:21px}
@@ -31,7 +32,7 @@ source: reel 6
 /* The knob is a clip on a full size plate. It gets thinner as it gets longer, so its mass stays the same. */
 .uc-toggle-squash .knob{
   --thin:calc(4px + (32px - var(--uc-toggle-squash-l) - var(--uc-toggle-squash-r))*.17);
-  position:absolute;inset:0;background:light-dark(#fff,var(--sunk));
+  position:absolute;inset:0;background:light-dark(#fff,var(--ink));transition:background-color var(--base);
   clip-path:inset(var(--thin) var(--uc-toggle-squash-r) var(--thin) var(--uc-toggle-squash-l) round 14px);
 }
 .uc-toggle-squash input:focus-visible~.track{outline:2px solid var(--accent);outline-offset:3px}

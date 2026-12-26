@@ -13,18 +13,20 @@ source: reel 1
 .uc-cart-arc-count{position:absolute;top:0;right:0;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:700;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}
 .uc-cart-arc-item{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
 .uc-cart-arc-thumb{display:grid;place-items:center;width:52px;height:52px;border-radius:10px;background:var(--field)}
-.uc-cart-arc-fruit{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffd59a 0 12%,transparent 34%),#f08a24}
+.uc-cart-arc-fruit{position:relative;width:28px;height:26px;border-radius:46% 46% 50% 50%/42% 42% 58% 58%;background:radial-gradient(circle at 34% 30%,#dff5b8 0 12%,transparent 34%),#6fb52e}
+.uc-cart-arc-fruit::before{content:"";position:absolute;left:13px;top:-6px;width:2.5px;height:9px;border-radius:2px;background:#5d4a2f;rotate:12deg}
+.uc-cart-arc-fruit::after{content:"";position:absolute;left:15px;top:-7px;width:10px;height:6px;border-radius:100% 0;background:#2f7a3c}
 .uc-cart-arc-item b{display:block;font-size:15px}
 .uc-cart-arc-item small{font-size:13px;color:var(--muted)}
 .uc-cart-arc-add{min-width:60px;height:44px;border:0;border-radius:11px;background:var(--solid);color:var(--on-solid);font:inherit;font-weight:650;cursor:pointer;transition:scale var(--base) var(--spring)}
 .uc-cart-arc-add:active{scale:.92;transition-duration:60ms}
 .uc-cart-arc-add:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.uc-cart-arc-fly{position:absolute;left:-13px;top:-13px;z-index:1;pointer-events:none}
-.uc-cart-arc-trail{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke:#f08a24;stroke-width:3;stroke-linecap:round;stroke-dasharray:0 9}
+.uc-cart-arc-item~.uc-cart-arc-fly{position:absolute;left:-13px;top:-13px;z-index:1;pointer-events:none}
+.uc-cart-arc-trail{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke:#6fb52e;stroke-width:3;stroke-linecap:round;stroke-dasharray:0 9}
 </style>
 <div class="uc-cart-arc">
-  <div class="uc-cart-arc-bar">Corner grocer<span class="uc-cart-arc-cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4H5l2.3 11h10.5L20.5 7.5H6"/><circle cx="8.5" cy="19.5" r="1.2"/><circle cx="16.5" cy="19.5" r="1.2"/></svg><span class="uc-cart-arc-count" role="status" aria-label="0 in cart">0</span></span></div>
-  <div class="uc-cart-arc-item"><span class="uc-cart-arc-thumb"><i class="uc-cart-arc-fruit"></i></span><span><b>Jaffa orange</b><small>$0.80 each</small></span><button class="uc-cart-arc-add" type="button" aria-label="Add one Jaffa orange to the cart">Add</button></div>
+  <div class="uc-cart-arc-bar">Your basket<span class="uc-cart-arc-cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4H5l2.3 11h10.5L20.5 7.5H6"/><circle cx="8.5" cy="19.5" r="1.2"/><circle cx="16.5" cy="19.5" r="1.2"/></svg><span class="uc-cart-arc-count" role="status" aria-label="0 in cart">0</span></span></div>
+  <div class="uc-cart-arc-item"><span class="uc-cart-arc-thumb"><i class="uc-cart-arc-fruit"></i></span><span><b>Green apple</b><small>$0.80 each</small></span><button class="uc-cart-arc-add" type="button" aria-label="Add one Green apple to the cart">Add</button></div>
 </div>
 <script>
 (() => {

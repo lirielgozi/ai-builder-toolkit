@@ -368,6 +368,19 @@ def build(parts):
         "SHELL_JS": (SRC / "shell.js").read_text(encoding="utf-8").strip(),
     }
     page = (SRC / "shell.html").read_text(encoding="utf-8")
+    known = {s["slug"]: s for s in flat}
+
+    def use(m):
+        """A part shown a second time, on the first screen. Its radio group needs a name of its own."""
+        slug = m[1]
+        if slug not in known:
+            sys.exit(f"shell.html uses {slug}, which is not a valid snippet")
+        markup = re.sub(r"[ \t]*<!--.*?-->\n?", "", known[slug]["markup"], flags=re.S)
+        if re.search(r"\sid=", markup):
+            sys.exit(f"{slug} has an id, so it cannot be shown twice")
+        return re.sub(r'name="([^"]+)"', r'name="\1-top"', markup)
+
+    page = re.sub(r"\{\{USE:([a-z0-9-]+)\}\}", use, page)
     return re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: fill[m[1]], page), len(flat)
 
 

@@ -11,11 +11,12 @@ order: 1
 .uc-loaders{container-type:inline-size;width:100%}
 .uc-loaders__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 8px;margin:0;padding:0;list-style:none}
 @container (min-width:560px){.uc-loaders__grid{grid-template-columns:repeat(8,1fr)}}
-.uc-loaders__item{display:grid;justify-items:center;gap:10px;min-width:0;color:var(--ink);font-size:13px;line-height:1.2;text-align:center}
+/* At rest a part is grey and still easy to see, 3 to 1 or better. It lights up in the accent. Only a 56px icon is repainted. */
+.uc-loaders__item{--rest:color-mix(in srgb,var(--ink) 54%,transparent);display:grid;justify-items:center;gap:10px;min-width:0;color:var(--ink);font-size:13px;line-height:1.2;text-align:center}
 
 /* Sweep: start */
-.uc-loaders-sweep{color:color-mix(in srgb,var(--ink) 18%,transparent)}
-.uc-loaders-sweep__arc{stroke:var(--accent);stroke-dasharray:60 40;transform-origin:24px 24px}
+.uc-loaders-sweep{color:var(--rest);stroke-width:1.6}
+.uc-loaders-sweep__arc{stroke-width:3;stroke:var(--accent);stroke-dasharray:60 40;transform-origin:24px 24px}
 @media (prefers-reduced-motion:no-preference){
   .uc-loaders-sweep__arc{animation:uc-loaders-sweep-grow 1.6s var(--ease-in-out) infinite,uc-loaders-sweep-turn 2.4s linear infinite}
 }
@@ -32,7 +33,7 @@ order: 1
 /* Chase: end */
 
 /* Orbit: start */
-.uc-loaders-orbit__track{opacity:.18}
+.uc-loaders-orbit__track{stroke:var(--rest);stroke-width:1.6}
 .uc-loaders-orbit__moon{color:var(--accent);transform-origin:24px 24px}
 .uc-loaders-orbit__moon circle{fill:currentColor}
 @media (prefers-reduced-motion:no-preference){
@@ -54,11 +55,11 @@ order: 1
 /* Split: end */
 
 /* Ticks: start */
-.uc-loaders-ticks__tick{stroke:var(--accent);opacity:calc(.15 + var(--i)*.075)}
+.uc-loaders-ticks__tick{stroke:color-mix(in srgb,var(--accent) calc(var(--i)*9%),var(--rest))}
 @media (prefers-reduced-motion:no-preference){
   .uc-loaders-ticks__tick{animation:uc-loaders-ticks-fade 1.08s linear infinite;animation-delay:calc(var(--i)*90ms - 1.08s)}
 }
-@keyframes uc-loaders-ticks-fade{0%{opacity:1}100%{opacity:.15}}
+@keyframes uc-loaders-ticks-fade{0%{stroke:var(--accent)}100%{stroke:var(--rest)}}
 /* Ticks: end */
 
 /* Comet: start */

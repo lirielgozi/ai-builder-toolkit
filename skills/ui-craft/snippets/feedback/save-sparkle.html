@@ -22,8 +22,8 @@ source: reel 9
 /* The celebration belongs to the saved state only. Taking it back just removes it, with no show. */
 .uc-save-sparkle button::after{content:"";position:absolute;inset:0;border-radius:24px;border:2px solid var(--accent);opacity:0;pointer-events:none}
 .uc-save-sparkle i{position:absolute;left:calc(50% - var(--s)/2);top:calc(50% - var(--s)/2);width:var(--s);height:var(--s);background:var(--accent);clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%);opacity:0;pointer-events:none}
-.uc-save-sparkle i:nth-of-type(3n+1){background:light-dark(#e09a00,#ffc83d)}
-.uc-save-sparkle i:nth-of-type(3n+2){background:var(--bad)}
+.uc-save-sparkle i:nth-of-type(3n+1){background:light-dark(#d9a300,#ffd23f)}
+.uc-save-sparkle i:nth-of-type(3n+2){background:var(--good)}
 .uc-save-sparkle [aria-pressed=true]::after{animation:uc-save-sparkle-ring 480ms var(--ease-out)}
 .uc-save-sparkle [aria-pressed=true] i{animation:uc-save-sparkle-fly 520ms var(--ease-out)}
 .uc-save-sparkle [aria-pressed=true] .mark{animation:uc-save-sparkle-hop 360ms var(--ease-out)}
@@ -34,8 +34,8 @@ source: reel 9
 @media (prefers-reduced-motion:reduce){.uc-save-sparkle button,.uc-save-sparkle button::after,.uc-save-sparkle button *{animation:none!important;scale:1}}
 </style>
 <div class="uc-save-sparkle">
-  <svg class="art" viewBox="0 0 248 92" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#f3c64f" d="M0 0h248v92H0z"/><path fill="#e2ad2c" d="M0 66h248v26H0z"/><ellipse cx="124" cy="68" rx="76" ry="13" fill="#b9831a"/><path fill="#fff8ea" d="M52 44h144c0 26-26 38-72 38S52 70 52 44Z"/><ellipse cx="124" cy="44" rx="72" ry="14" fill="#fffdf6"/><ellipse cx="124" cy="45" rx="62" ry="10" fill="#d8482f"/><path fill="none" stroke="#f7b18f" stroke-width="3" stroke-linecap="round" d="M82 44c14-7 28 6 42 0s26 5 40-1"/><path fill="#3f7a3a" d="M112 41c-2-8 6-13 14-11 0 8-6 13-14 11Zm18 4c4-6 12-6 17-1-5 5-12 6-17 1Z"/></svg>
-  <b>Burnt lemon soup</b>
+  <svg class="art" viewBox="0 0 248 92" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#cfe5e6" d="M0 0h248v92H0z"/><path fill="#b4d3d5" d="M0 66h248v26H0z"/><ellipse cx="124" cy="68" rx="76" ry="13" fill="#8db3b7"/><path fill="#f7fafb" d="M52 44h144c0 26-26 38-72 38S52 70 52 44Z"/><ellipse cx="124" cy="44" rx="72" ry="14" fill="#fff"/><ellipse cx="124" cy="45" rx="62" ry="10" fill="#8fbf52"/><path fill="none" stroke="#dcefb9" stroke-width="3" stroke-linecap="round" d="M82 44c14-7 28 6 42 0s26 5 40-1"/><path fill="#2f6b3c" d="M112 41c-2-8 6-13 14-11 0 8-6 13-14 11Zm18 4c4-6 12-6 17-1-5 5-12 6-17 1Z"/></svg>
+  <b>Green pea soup</b>
   <button type="button" aria-pressed="false" aria-label="Save this recipe"><svg class="mark" viewBox="0 0 18 22" aria-hidden="true"><path d="M2 2h14v17l-7-5-7 5Z"/></svg><span class="word" aria-hidden="true"><span>Save</span><span>Saved</span></span><i style="--x:-56px;--y:-20px;--dx:-22px;--dy:-16px;--s:13px"></i><i style="--x:-28px;--y:-24px;--dx:-8px;--dy:-15px;--s:17px"></i><i style="--x:4px;--y:-24px;--dx:2px;--dy:-17px;--s:12px"></i><i style="--x:34px;--y:-24px;--dx:10px;--dy:-14px;--s:16px"></i><i style="--x:60px;--y:-18px;--dx:24px;--dy:-14px;--s:12px"></i><i style="--x:64px;--y:8px;--dx:30px;--dy:8px;--s:17px"></i><i style="--x:44px;--y:24px;--dx:14px;--dy:20px;--s:13px"></i><i style="--x:10px;--y:24px;--dx:3px;--dy:22px;--s:16px"></i><i style="--x:-24px;--y:24px;--dx:-8px;--dy:18px;--s:12px"></i><i style="--x:-52px;--y:20px;--dx:-22px;--dy:18px;--s:17px"></i><i style="--x:-64px;--y:2px;--dx:-30px;--dy:0px;--s:12px"></i></button>
 </div>
 <script>

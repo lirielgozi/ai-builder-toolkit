@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Interface parts</title>
-<meta name="claude:search" content="A working catalogue of small interface animations and design details: buttons, controls, cards, feedback, entrances, page effects, looping icons and craft rules. Try each part live, read when to use it and when not to, filter by word, slow the motion down, switch between light and dark, and copy the exact CSS, HTML and JavaScript with the design tokens it needs. The first screen has a spring test panel that turns stiffness and damping into a CSS easing.">
+<title>Interface animations to try and copy</title>
+<meta name="claude:search" content="A working catalogue of small interface animations and design details: buttons, controls, cards, feedback, entrances, page effects, looping icons and craft rules. Try each part live, read when to use it and when not to, filter by word, slow the motion down, switch between light and dark, and copy the exact CSS, HTML and JavaScript with the design tokens it needs. The first screen has a like button, a button with progress, tabs, a cart, a switch, a slider and a message with Undo, all working.">
 <meta name="description" content="Small interface animations and design details to try live, with the CSS, HTML and JavaScript to copy.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=Spline+Sans+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&amp;family=Spline+Sans+Mono:wght@400..600&display=swap">
 <style>
 {{TOKENS}}
 </style>
@@ -20,77 +20,27 @@
 <body class="sh-body">
 <a class="sh-skip" href="#parts">Skip to the parts</a>
 <header class="sh-hero">
-  <div class="sh-hero__text">
-    <h1 class="sh-hero__title">Interface parts</h1>
-    <p class="sh-hero__lead">{{COUNT}} working pieces of interface motion and detail. Try one, read when it fits, and copy the exact code that runs it.</p>
+  <div class="sh-hero__head">
+    <h1 class="sh-hero__title">Interface animations you can try and copy</h1>
+    <p class="sh-hero__lead">{{COUNT}} working buttons, menus, cards and small details. Everything below is live, so press it, then copy the code into your own page.</p>
   </div>
-  <div class="sh-rig">
-    <svg class="sh-cable" viewBox="0 0 200 200" aria-hidden="true"><path d="M150-10C150 70 100 60 100 206"/><path d="M150-10C150 70 100 60 100 206"/></svg>
-    <section class="sh-panel" aria-label="Spring test panel">
-      <i class="sh-screw"></i><i class="sh-screw"></i><i class="sh-screw"></i><i class="sh-screw"></i>
-      <div class="sh-window">
-        <svg class="sh-scope" viewBox="0 0 620 270" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-          <defs>
-            <linearGradient id="sh-g-weight"><stop offset="0" stop-color="#13278f"/><stop offset=".3" stop-color="#5673f5"/><stop offset=".62" stop-color="#1f3fd6"/><stop offset="1" stop-color="#0f1f73"/></linearGradient>
-            <linearGradient id="sh-g-cap" x2="0" y2="1"><stop offset="0" stop-color="#8ea3ff"/><stop offset="1" stop-color="#4b69f2"/></linearGradient>
-            <linearGradient id="sh-g-coil"><stop offset="0" stop-color="#8a5a66"/><stop offset=".35" stop-color="#fff"/><stop offset="1" stop-color="#a87582"/></linearGradient>
-            <radialGradient id="sh-g-shade"><stop offset=".35" stop-color="#140006" stop-opacity=".6"/><stop offset="1" stop-color="#140006" stop-opacity="0"/></radialGradient>
-            <linearGradient id="sh-g-roll"><stop offset="0" stop-color="#4a1220" stop-opacity=".42"/><stop offset=".4" stop-color="#4a1220" stop-opacity=".12"/><stop offset="1" stop-color="#4a1220" stop-opacity="0"/></linearGradient>
-            <linearGradient id="sh-g-well" x2="0" y2="1"><stop offset="0" stop-color="#2c0a13"/><stop offset="1" stop-color="#5b1a2a"/></linearGradient>
-            <pattern id="sh-p-grid" width="80" height="270" patternUnits="userSpaceOnUse">
-              <path d="M0 0V270M20 24V246M40 24V246M60 24V246M0 39H80M0 75H80M0 111H80M0 183H80M0 219H80" class="sh-scope__grid"/>
-              <path d="M0 147H80" class="sh-scope__rest"/>
-              <path d="M0 24H80M0 246H80" class="sh-scope__margin"/>
-              <g class="sh-scope__hole"><circle cx="10" cy="12" r="4.5"/><circle cx="30" cy="12" r="4.5"/><circle cx="50" cy="12" r="4.5"/><circle cx="70" cy="12" r="4.5"/><circle cx="10" cy="258" r="4.5"/><circle cx="30" cy="258" r="4.5"/><circle cx="50" cy="258" r="4.5"/><circle cx="70" cy="258" r="4.5"/></g>
-            </pattern>
-          </defs>
-          <rect width="430" height="270" class="sh-scope__paper"/>
-          <g data-rig="paper"><rect x="-100" width="640" height="270" fill="url(#sh-p-grid)"/></g>
-          <path data-rig="trace" class="sh-scope__trace"/>
-          <rect width="60" height="270" fill="url(#sh-g-roll)"/>
-          <rect x="430" width="190" height="270" fill="url(#sh-g-well)"/>
-          <path d="M430 0V270" class="sh-scope__edge"/>
-          <path d="M525 0V270" class="sh-scope__rod"/>
-          <ellipse data-rig="shade" cx="533" cy="0" rx="62" ry="50" class="sh-scope__shade"/>
-          <path data-rig="back" class="sh-scope__back"/>
-          <path data-rig="front" class="sh-scope__front"/>
-          <rect x="497" y="-6" width="56" height="20" rx="4" class="sh-scope__mount"/>
-          <g data-rig="weight" class="sh-scope__weight">
-            <path d="M398 34 488 30V38Z" class="sh-scope__arm"/>
-            <rect x="484" y="24" width="14" height="20" rx="3" class="sh-scope__mount"/>
-            <path d="M490 8V60a35 10 0 0 0 70 0V8Z" fill="url(#sh-g-weight)"/>
-            <ellipse cx="525" cy="8" rx="35" ry="10" fill="url(#sh-g-cap)"/>
-            <ellipse cx="525" cy="8" rx="9" ry="3" fill="#13278f"/>
-            <circle cx="398" cy="34" r="4" class="sh-scope__nib"/>
-            <rect x="470" y="-24" width="110" height="120" fill="transparent"/>
-          </g>
-        </svg>
-      </div>
-      <div class="sh-print">
-        <p class="sh-print__read" aria-live="off"><b data-rig="time">0.80 s</b> to settle, <b data-rig="over">12%</b> past rest</p>
-        <button class="sh-key sh-key--small" type="button" data-rig="copy"><span class="sh-key__cap">Copy as CSS</span></button>
-      </div>
-      <div class="sh-deck">
-        <div class="sh-knob" data-knob="k">
-          <svg class="sh-knob__scale" viewBox="0 0 120 120" aria-hidden="true"></svg>
-          <span class="sh-knob__body"><span class="sh-knob__cap"></span></span>
-          <input type="range" min="0" max="100" value="50" aria-label="Stiffness">
-          <span class="sh-knob__name" aria-hidden="true">Stiffness</span>
+  <ul class="sh-board">
+    <li class="sh-cell sh-cell--post">
+      <div class="sh-cell__live">
+        <div class="sh-post">
+          <div class="sh-post__pic"><svg viewBox="0 0 330 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Drawing of a mountain lake in the morning"><path fill="#cfe4f2" d="M0 0h330v300H0z"/><circle cx="236" cy="74" r="28" fill="#fff6d2"/><path fill="#9dbdd6" d="M0 150 58 92l44 36 62-74 70 78 40-32 56 50v60H0z"/><path fill="#fff" opacity=".75" d="m164 54 24 27-12 6-12-8-12 9-10-9z"/><path fill="#5c8bab" d="M0 178c40-34 86-38 128-14 50-34 112-34 202 6v40H0z"/><path fill="#1f5673" d="M0 190h330v110H0z"/><path fill="#3f7c9a" d="M0 190h330v18c-90 10-210 10-330 0z"/><path fill="#fff6d2" opacity=".7" d="M214 214h46v4h-46zM206 228h62v4h-62zM220 242h34v4h-34z"/><path fill="#123b46" d="m34 214 18-66 18 66zM12 222l15-52 15 52zM66 220l12-42 12 42z"/><path fill="#123b46" d="M0 216c50-8 96 0 122 20 20 16 10 44-24 64H0z"/><g transform="translate(-46 4)"><path fill="#f7fbfd" d="M196 262h62l-10 13h-42z"/><path fill="#ffd23f" d="M226 226v32h-20z"/><path fill="#f7fbfd" d="M230 216v42h24z"/></g></svg></div>
+          <div class="sh-post__row"><p class="sh-post__who" style="margin:0"><b>Morning on the lake</b><small>Photo by Maya</small></p>{{USE:like-roll}}</div>
         </div>
-        <div class="sh-knob" data-knob="c">
-          <svg class="sh-knob__scale" viewBox="0 0 120 120" aria-hidden="true"></svg>
-          <span class="sh-knob__body"><span class="sh-knob__cap"></span></span>
-          <input type="range" min="0" max="100" value="33" aria-label="Damping">
-          <span class="sh-knob__name" aria-hidden="true">Damping</span>
-        </div>
-        <label class="sh-flip"><input type="checkbox" role="switch" data-rig="repeat"><span class="sh-flip__slot"><span class="sh-flip__lever"></span></span><span class="sh-flip__name">Repeat</span></label>
-        <button class="sh-key sh-key--big" type="button" data-rig="pull"><span class="sh-key__cap">Pull and<br>let go</span></button>
       </div>
-      <textarea class="sh-panel__css" data-rig="css" readonly hidden rows="4" aria-label="Spring as CSS"></textarea>
-      <p class="sh-sr" role="status" data-rig="say"></p>
-    </section>
-  </div>
-  <p class="sh-hero__note">The panel runs a small spring. Drag the weight down and let go, or press the key. The two knobs change how it settles.</p>
+      <div class="sh-cell__foot"><span>Like button</span><a href="#part-like-roll" data-code="like-roll" aria-label="Code for the like button">Code</a></div>
+    </li>
+    <li class="sh-cell"><div class="sh-cell__live">{{USE:upload-morph}}</div><div class="sh-cell__foot"><span>Button with progress</span><a href="#part-upload-morph" data-code="upload-morph" aria-label="Code for the button with progress">Code</a></div></li>
+    <li class="sh-cell sh-cell--extra"><div class="sh-cell__live">{{USE:tab-glide}}</div><div class="sh-cell__foot"><span>Tabs</span><a href="#part-tab-glide" data-code="tab-glide" aria-label="Code for the tabs">Code</a></div></li>
+    <li class="sh-cell"><div class="sh-cell__live">{{USE:cart-arc}}</div><div class="sh-cell__foot"><span>Add to cart</span><a href="#part-cart-arc" data-code="cart-arc" aria-label="Code for add to cart">Code</a></div></li>
+    <li class="sh-cell"><div class="sh-cell__live">{{USE:toggle-squash}}</div><div class="sh-cell__foot"><span>Switch</span><a href="#part-toggle-squash" data-code="toggle-squash" aria-label="Code for the switch">Code</a></div></li>
+    <li class="sh-cell sh-cell--extra"><div class="sh-cell__live">{{USE:slider-tilt}}</div><div class="sh-cell__foot"><span>Slider</span><a href="#part-slider-tilt" data-code="slider-tilt" aria-label="Code for the slider">Code</a></div></li>
+    <li class="sh-cell"><div class="sh-cell__live">{{USE:undo-toast}}</div><div class="sh-cell__foot"><span>Message with Undo</span><a href="#part-undo-toast" data-code="undo-toast" aria-label="Code for the message with Undo">Code</a></div></li>
+  </ul>
 </header>
 <div class="sh-bar" data-bar>
   <nav class="sh-bar__links" aria-label="Sections">{{LINKS}}</nav>

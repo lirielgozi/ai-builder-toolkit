@@ -6,7 +6,8 @@ try: Click it, more than once
 source: reel 1
 -->
 <style>
-.uc-like-roll{--red:light-dark(#d81f4a,#ff7d95);display:grid;place-items:center}
+/* The same red as the liquid heart. A heart does not take the accent. */
+.uc-like-roll{--heart:#e5152d;display:grid;place-items:center}
 .uc-like-roll-button{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 24px 0 20px;border:0;border-radius:99px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink);font:inherit;font-size:19px;font-weight:650;font-variant-numeric:tabular-nums;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:box-shadow var(--base),scale 300ms var(--spring)}
 .uc-like-roll-button:hover{box-shadow:inset 0 0 0 1.5px var(--muted)}
 .uc-like-roll-button:active{scale:.95;transition-duration:var(--fast)}
@@ -14,10 +15,10 @@ source: reel 1
 .uc-like-roll-heart{position:relative;display:grid;width:26px;height:26px}
 .uc-like-roll-heart svg{grid-area:1/1;width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 /* The full heart grows out of the outline and goes a little too far. */
-.uc-like-roll-heart .uc-like-roll-full{fill:var(--red);stroke:var(--red);scale:0;transition:scale var(--fast) var(--ease-in)}
+.uc-like-roll-heart .uc-like-roll-full{fill:var(--heart);stroke:var(--heart);scale:0;transition:scale var(--fast) var(--ease-in)}
 .uc-like-roll-button[aria-pressed=true]>.uc-like-roll-heart .uc-like-roll-full{scale:1;transition:scale 420ms linear(0,.5 12%,1.12 26%,1.28 35%,1.2 45%,.96 62%,.95 70%,1.01 86%,1)}
 /* One soft ring, only when liking. */
-.uc-like-roll-heart::after{content:"";position:absolute;inset:-12px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--red);opacity:0}
+.uc-like-roll-heart::after{content:"";position:absolute;inset:-12px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--heart);opacity:0}
 .uc-like-roll-button[aria-pressed=true]>.uc-like-roll-heart::after{animation:uc-like-roll-ring 420ms var(--ease-out)}
 @keyframes uc-like-roll-ring{from{transform:scale(.3);opacity:.7}to{transform:scale(1.15);opacity:0}}
 /* Only the digit that changed rolls, 110 ms after the heart, so the eye gets them in order. */

@@ -151,7 +151,7 @@ background: linear-gradient(90deg in oklch, #2563eb, #f59e0b);
 make one that carries a poster or a first screen:
 
 1. Choose four colours from one named subject: a pale base, two middle colours of one family and a deep end.
-   Kelp at low tide gives foam, wet frond, deeper frond and dark water.
+   A lake early in the morning gives mist, shallow water, deep water and the dark bottom.
 2. Order them from light to deep. The pale end holds dark text and the deep end holds light text. Keep words
    out of the middle, where neither has enough contrast.
 3. Bend the light. Put a large `radial-gradient` off centre, outside an edge, so the bands are curves, and add

@@ -13,12 +13,12 @@ source: reel 6
 .uc-skeleton-handoff-layer{position:relative;grid-area:1/1;display:grid;grid-template-columns:36px 1fr;column-gap:10px;padding:12px}
 .uc-skeleton-handoff-pic{grid-column:1/-1;height:64px;margin-bottom:10px;border-radius:8px;overflow:hidden}
 .uc-skeleton-handoff-pic svg{display:block;width:100%;height:100%}
-.uc-skeleton-handoff-face{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#e9b48d 0 22%,transparent 24%),radial-gradient(ellipse 42% 38% at 50% 100%,#fff3d6 97%,transparent),#1d6b63}
+.uc-skeleton-handoff-face{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#e9b48d 0 22%,transparent 24%),radial-gradient(ellipse 42% 38% at 50% 100%,#f4f8fb 97%,transparent),#2a7d8f}
 .uc-skeleton-handoff-who{display:grid;align-content:center;line-height:18px}
 .uc-skeleton-handoff-who small{font-size:13px;color:var(--muted)}
 .uc-skeleton-handoff-body{grid-column:1/-1;margin:8px 0 0}
 .uc-skeleton-handoff-body span{display:block;white-space:nowrap}
-.uc-skeleton-handoff-ghost :is(.uc-skeleton-handoff-pic,.uc-skeleton-handoff-face),.uc-skeleton-handoff-ghost b::before,.uc-skeleton-handoff-ghost small::before,.uc-skeleton-handoff-ghost .uc-skeleton-handoff-body span::before{background:light-dark(#ead9dc,#50282f)}
+.uc-skeleton-handoff-ghost :is(.uc-skeleton-handoff-pic,.uc-skeleton-handoff-face),.uc-skeleton-handoff-ghost b::before,.uc-skeleton-handoff-ghost small::before,.uc-skeleton-handoff-ghost .uc-skeleton-handoff-body span::before{background:color-mix(in oklab,var(--ink) 13%,var(--surface))}
 .uc-skeleton-handoff-ghost :is(b,small,.uc-skeleton-handoff-body span)::before{content:"";display:inline-block;width:var(--w);height:.7em;border-radius:5px;vertical-align:middle}
 /* One band of card colour sweeps over everything. It dims the shapes and is invisible in the gaps. */
 .uc-skeleton-handoff-ghost::after{content:"";position:absolute;inset:0 -40%;background:linear-gradient(105deg,transparent 38%,var(--surface) 50%,transparent 62%);opacity:.75;animation:uc-skeleton-handoff-sweep 1.5s linear infinite}
@@ -46,10 +46,10 @@ source: reel 6
       <p class="uc-skeleton-handoff-body"><span class="uc-skeleton-handoff-three" style="--w:96%"></span><span class="uc-skeleton-handoff-four" style="--w:70%"></span></p>
     </div>
     <div class="uc-skeleton-handoff-layer uc-skeleton-handoff-real">
-      <div class="uc-skeleton-handoff-pic uc-skeleton-handoff-one"><svg viewBox="0 0 240 64" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#ffd9a0" d="M0 0h240v64H0z"/><circle cx="176" cy="30" r="13" fill="#ff7a4d"/><path fill="#1d6b63" d="M0 42c40-22 70-20 120-4s80 10 120-6v32H0z"/><path fill="#0f4a47" d="M0 56c60-14 150-10 240 0v8H0z"/></svg></div>
+      <div class="uc-skeleton-handoff-pic uc-skeleton-handoff-one"><svg viewBox="0 0 240 64" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#cfe4f2" d="M0 0h240v64H0z"/><circle cx="176" cy="30" r="13" fill="#fff6d2"/><path fill="#2a7d8f" d="M0 42c40-22 70-20 120-4s80 10 120-6v32H0z"/><path fill="#12506a" d="M0 56c60-14 150-10 240 0v8H0z"/></svg></div>
       <div class="uc-skeleton-handoff-face uc-skeleton-handoff-one"></div>
-      <div class="uc-skeleton-handoff-who uc-skeleton-handoff-two"><b>Swimming at Akko</b><small>Noa Peled, 4 min read</small></div>
-      <p class="uc-skeleton-handoff-body"><span class="uc-skeleton-handoff-three">The water is warmest in October</span><span class="uc-skeleton-handoff-four">and the town is quiet again.</span></p>
+      <div class="uc-skeleton-handoff-who uc-skeleton-handoff-two"><b>Swimming in October</b><small>4 min read</small></div>
+      <p class="uc-skeleton-handoff-body"><span class="uc-skeleton-handoff-three">The sea is still warm, the beach</span><span class="uc-skeleton-handoff-four">is quiet and parking is easy.</span></p>
     </div>
   </div>
   <button class="uc-skeleton-handoff-replay" type="button">Replay</button>

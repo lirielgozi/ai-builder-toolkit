@@ -11,28 +11,29 @@ order: 6
 .uc-signals{container-type:inline-size;width:100%}
 .uc-signals__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 8px;margin:0;padding:0;list-style:none}
 @container (min-width:560px){.uc-signals__grid{grid-template-columns:repeat(8,1fr)}}
-.uc-signals__item{display:grid;justify-items:center;gap:10px;min-width:0;color:var(--ink);font-size:13px;line-height:1.2;text-align:center}
+/* At rest a part is grey and still easy to see, 3 to 1 or better. It lights up in the accent. Only a 56px icon is repainted. */
+.uc-signals__item{--rest:color-mix(in srgb,var(--ink) 54%,transparent);display:grid;justify-items:center;gap:10px;min-width:0;color:var(--ink);font-size:13px;line-height:1.2;text-align:center}
 
 /* Wi-Fi: start */
 .uc-signals-wi-fi__dot{fill:currentColor;stroke:none}
-.uc-signals-wi-fi__wave{stroke:var(--accent);opacity:calc(1 - var(--i)*0.3)}
+.uc-signals-wi-fi__wave{stroke:var(--accent)}
 @media (prefers-reduced-motion:no-preference){
   .uc-signals-wi-fi__wave{animation:uc-signals-wi-fi-light 1.8s var(--ease-in-out) infinite;animation-delay:calc(var(--i)*150ms)}
 }
-@keyframes uc-signals-wi-fi-light{0%,65%,100%{opacity:.2}25%{opacity:1}}
+@keyframes uc-signals-wi-fi-light{0%,65%,100%{stroke:var(--rest)}25%{stroke:var(--accent)}}
 /* Wi-Fi: end */
 
 /* Tap to pay: start */
 .uc-signals-tap-to-pay__dot{fill:currentColor;stroke:none}
-.uc-signals-tap-to-pay__wave{stroke:var(--accent);opacity:calc(1 - var(--i)*0.24)}
+.uc-signals-tap-to-pay__wave{stroke:var(--accent)}
 @media (prefers-reduced-motion:no-preference){
   .uc-signals-tap-to-pay__wave{animation:uc-signals-tap-to-pay-light 1.6s var(--ease-in-out) infinite;animation-delay:calc(var(--i)*120ms)}
 }
-@keyframes uc-signals-tap-to-pay-light{0%,65%,100%{opacity:.2}25%{opacity:1}}
+@keyframes uc-signals-tap-to-pay-light{0%,65%,100%{stroke:var(--rest)}25%{stroke:var(--accent)}}
 /* Tap to pay: end */
 
 /* Radar: start */
-.uc-signals-radar__beam{fill:var(--accent);stroke:none;opacity:.3;transform-origin:24px 24px}
+.uc-signals-radar__beam{fill:var(--accent);stroke:none;opacity:.7;transform-origin:24px 24px}
 .uc-signals-radar__blip{fill:var(--accent);stroke:none}
 @media (prefers-reduced-motion:no-preference){
   .uc-signals-radar__beam{animation:uc-signals-radar-turn 2.4s linear infinite}
@@ -40,7 +41,7 @@ order: 6
 }
 @keyframes uc-signals-radar-turn{to{transform:rotate(1turn)}}
 /* The blip sits at 45 degrees, one eighth of the way round */
-@keyframes uc-signals-radar-ping{0%,11%{opacity:.1}13%{opacity:1}80%,100%{opacity:.1}}
+@keyframes uc-signals-radar-ping{0%,11%{fill:var(--rest)}13%{fill:var(--accent)}80%,100%{fill:var(--rest)}}
 /* Radar: end */
 
 /* Link: start */
@@ -52,38 +53,39 @@ order: 6
 /* Link: end */
 
 /* Beacon: start */
-.uc-signals-beacon__dot{fill:var(--accent);stroke:none;opacity:calc(.25 + var(--i)*.25)}
+.uc-signals-beacon__dot{fill:var(--rest);stroke:none}
+.uc-signals-beacon__dot:nth-child(4){fill:var(--accent)}
 @media (prefers-reduced-motion:no-preference){
   .uc-signals-beacon__dot{animation:uc-signals-beacon-climb 1.8s var(--ease-in-out) infinite;animation-delay:calc(var(--i)*-180ms)}
 }
-@keyframes uc-signals-beacon-climb{0%,60%,100%{opacity:.2}30%{opacity:1}}
+@keyframes uc-signals-beacon-climb{0%,60%,100%{fill:var(--rest)}30%{fill:var(--accent)}}
 /* Beacon: end */
 
 /* Antenna: start */
 .uc-signals-antenna__dot{fill:currentColor;stroke:none}
-.uc-signals-antenna__wave{stroke:var(--accent);opacity:calc(1 - var(--i)*0.45)}
+.uc-signals-antenna__wave{stroke:var(--accent)}
 @media (prefers-reduced-motion:no-preference){
   .uc-signals-antenna__wave{animation:uc-signals-antenna-light 1.7s var(--ease-in-out) infinite;animation-delay:calc(var(--i)*170ms)}
 }
-@keyframes uc-signals-antenna-light{0%,65%,100%{opacity:.2}25%{opacity:1}}
+@keyframes uc-signals-antenna-light{0%,65%,100%{stroke:var(--rest)}25%{stroke:var(--accent)}}
 /* Antenna: end */
 
 /* Reception: start */
 .uc-signals-reception__bar{stroke:var(--accent);stroke-width:4.5}
-.uc-signals-reception__bar:nth-child(4){opacity:.2}
+.uc-signals-reception__bar:nth-child(4){stroke:var(--rest)}
 @media (prefers-reduced-motion:no-preference){
   .uc-signals-reception__bar{animation:uc-signals-reception-climb 2s steps(1) infinite;animation-delay:calc(var(--i)*220ms)}
 }
-@keyframes uc-signals-reception-climb{0%{opacity:1}55%,100%{opacity:.2}}
+@keyframes uc-signals-reception-climb{0%{stroke:var(--accent)}55%,100%{stroke:var(--rest)}}
 /* Reception: end */
 
 /* Broadcast: start */
 .uc-signals-broadcast__dot{fill:currentColor;stroke:none}
-.uc-signals-broadcast__wave{stroke:var(--accent);opacity:calc(1 - var(--i)*0.3)}
+.uc-signals-broadcast__wave{stroke:var(--accent)}
 @media (prefers-reduced-motion:no-preference){
   .uc-signals-broadcast__wave{animation:uc-signals-broadcast-light 2s var(--ease-in-out) infinite;animation-delay:calc(var(--i)*140ms)}
 }
-@keyframes uc-signals-broadcast-light{0%,65%,100%{opacity:.2}25%{opacity:1}}
+@keyframes uc-signals-broadcast-light{0%,65%,100%{stroke:var(--rest)}25%{stroke:var(--accent)}}
 /* Broadcast: end */
 </style>
 <div class="uc-signals">
