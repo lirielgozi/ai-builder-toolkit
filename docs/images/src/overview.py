@@ -9,7 +9,7 @@ def col(t):
     i = lambda n: u(R / f"{n}-{t}.webp")
     cell = lambda n: f'<div><img src="{i("skill-"+n)}"><p><img class="ic" src="{i("icon-"+n)}"><b>{n}</b></p></div>'
     sw = "".join(f'<span style="background:{c[t]["ground"]};color:{c[t]["on"]}">{c["color"]}</span>' for c in [*P["skills"].values(), *P["next"]])
-    return f'''<section class="{t}"><img src="{u(D / f"banner-{t}.webp")}"><div class="g">{"".join(map(cell, N))}</div>
+    return f'''<section class="{t}"><img src="{u(D / "banner.webp")}"><div class="g">{"".join(map(cell, N))}</div>
 <h3>One at full README width</h3><img src="{i("skill-secure-by-design")}">
 <h3>Before</h3><img src="{i("readme-before")}"><h3>After</h3><img src="{i("readme-after")}">
 <h3>Colours: four in use, three waiting</h3><div class="sw">{sw}</div></section>'''
