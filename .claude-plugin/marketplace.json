@@ -54,6 +54,16 @@
       },
       "homepage": "https://github.com/lirielgozi/ai-engineer-toolkit",
       "license": "MIT"
+    },
+    {
+      "name": "auto-model-router",
+      "source": "./plugins/auto-model-router",
+      "description": "Keeps the main conversation small: two helper agents on cheaper models, and hooks that send long work to them.",
+      "author": {
+        "name": "lirielgozi"
+      },
+      "homepage": "https://github.com/lirielgozi/ai-engineer-toolkit",
+      "license": "MIT"
     }
   ]
 }

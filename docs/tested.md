@@ -18,3 +18,14 @@ The skills are ready to use. This page says what was checked and where the limit
   scanner, has not run yet. The audit script reads text, so it does not judge values that come from variables.
 - **readme-writer.** The render check uses Mermaid 11.4.1. GitHub runs its own version, so look at the diagrams
   there after a push. Footnotes, math and emoji shortcodes are not reproduced.
+- **auto-model-router.** The hook tests pass on Windows 11 with Python 3.13 and on Ubuntu (WSL) with Python 3.14. The hook
+  command was run in Git Bash, PowerShell 5.1 and `sh`. The plugin was installed in an empty configuration of
+  Claude Code 2.1.358, where the session start hook ran and its setting turned it off. Every hook also ran in
+  headless sessions of the same version on Windows 11, with user settings left out. A script on the same computer
+  played the model there, so the tool calls were chosen by the test. In those sessions the rules reached the main
+  conversation, each kind of block worked in Bash and PowerShell, `INLINE=1` worked only after a block, and the
+  settings turned the hooks off. `argus` was started on Haiku and `atlas` on Sonnet, `argus` could not commit or write
+  through the shell, neither agent could force push or delete a remote branch, and an edit, a commit and a push to
+  a local remote went through `atlas`. No real model took part, so it is not known how often Claude picks an
+  agent by itself or how well the agents follow their instructions. Browser work, the pull request, check and
+  merge steps of "ship it", macOS and PowerShell 7 were not tested, and no saving was measured.

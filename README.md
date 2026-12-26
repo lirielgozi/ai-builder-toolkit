@@ -156,6 +156,11 @@ python -m playwright install chromium
       <br><b><a href="#readme-writer">readme-writer</a></b><br>Real screenshots, clear diagrams and a page people actually read.
     </td>
   </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <b><a href="plugins/auto-model-router/README.md">auto-model-router</a></b>, a separate plugin<br>Get more out of your Claude subscription.<br>Two agents on cheaper models do the long work, and hooks keep it out of your main conversation. Add it with <code>/plugin install auto-model-router@ai-engineer-toolkit</code>.
+    </td>
+  </tr>
 </table>
 
 <sub>Click a picture to see what the skill does for you.</sub>
