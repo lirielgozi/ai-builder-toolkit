@@ -7,8 +7,9 @@ Chromium, Pillow, and network access for two web fonts and the files of the READ
 A picture for a new skill:
   1. In palette.json, move the first colour of "next" into "skills" under the skill's name.
   2. Draw icons/<skill>.svg on a 64 grid. Colour "P" is the drawing, "T" is the tile behind it.
-  3. Write parts/<skill>.json (headline and alt text) and parts/<skill>.html (the right side,
-     about 470 px wide, text at 22 px or more so that it stays readable at half size).
+  3. Write parts/<skill>.json (headline, with \\n where a line ends, and alt text) and
+     parts/<skill>.html (the right side, about 470 px wide, text at 22 px or more so that it
+     stays readable at half size).
   4. Run build.py <skill>, then contrast.py, then overview.py, and look at the sheet it makes.
 
 The numbers in the pictures come from samples/. Run a sample again when what it shows changes:
@@ -125,9 +126,12 @@ def main():
                 pg.evaluate("document.fonts.ready")
                 pg.evaluate("document.querySelectorAll('.uc-toggle-squash input').forEach(i=>i.checked=true)")
                 pg.wait_for_timeout(900)
+                wide = pg.evaluate("(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.say h1')); return r.getBoundingClientRect().width })()")
+                if wide > 270:
+                    sys.exit(f"{name}: the headline is {wide:.0f} px wide and the limit is 270. Break the lines earlier.")
                 shot = WORK / f"skill-{name}-{t}.png"
                 pg.screenshot(path=str(shot))
-                webp(Image.open(shot).convert("RGB"), f"skill-{name}-{t}", 1400)
+                webp(Image.open(shot).convert("RGB"), f"skill-{name}-{t}", 1400, 66)
                 ic = b.new_context(viewport={"width": 48, "height": 48}, device_scale_factor=3).new_page()
                 ic.set_content(f'<style>body{{margin:0}}svg{{display:block}}</style>{icon(name, t)}')
                 ic.screenshot(path=str(WORK / "icon.png"), omit_background=True)

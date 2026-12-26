@@ -2,7 +2,9 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.webp"><img src="docs/images/banner-light.webp" alt="A blue plastic model kit on a desk, with the words AI Engineer Toolkit and small tools on the frame" width="100%"></picture>
 </p>
 
-<h3 align="center">Skills for Claude Code that you install once and use in every project.</h3>
+<h2 align="center">Build it like you have a whole team behind you.</h2>
+
+<p align="center">Skills for Claude Code that you install once and use in every project.</p>
 
 <p align="center">
   <a href="#install"><img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-1546e0"></a>
@@ -11,19 +13,19 @@
   <a href="#add-a-skill"><img alt="Add a skill" src="https://img.shields.io/badge/Your%20idea-add%20a%20skill-ffcf2e"></a>
 </p>
 
-A skill is a set of instructions that Claude loads when your request matches it. These cover the parts of a
-project that are easy to get wrong: safety, design, cloud setup and the README.
+You bring the idea. These skills bring what a good team would add: security, design, cloud and a README worth
+opening. Each one is a set of instructions that Claude loads when your request matches it, so you just ask.
 
 ## A project from start to finish
 
-What you might say at each step, and what happens then:
+Say it in your own words. Here is what comes back:
 
-1. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-secure-by-design-dark.webp"><img src="docs/images/icon-secure-by-design-light.webp" alt="Padlock icon" width="22" align="absmiddle"></picture> **[secure-by-design](#secure-by-design)** “New project: a site for a dance studio with a contact form”<br>Asks a few questions, then writes the rules that apply into the plan. Before launch, ask “Is this safe to launch?” and it ranks the real problems.
-2. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-ui-craft-dark.webp"><img src="docs/images/icon-ui-craft-light.webp" alt="Cursor icon" width="22" align="absmiddle"></picture> **[ui-craft](#ui-craft)** “Build the pricing page”<br>Settles the look first, then builds the page.
-3. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-infra-as-code-dark.webp"><img src="docs/images/icon-infra-as-code-light.webp" alt="Folder icon" width="22" align="absmiddle"></picture> **[infra-as-code](#infra-as-code)** “Set up the bucket, the queue and a stage environment”<br>Writes the code and stops before anything is created.
-4. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-readme-writer-dark.webp"><img src="docs/images/icon-readme-writer-light.webp" alt="Page icon" width="22" align="absmiddle"></picture> **[readme-writer](#readme-writer)** “Write a README with screenshots”<br>Runs the app, takes the pictures and writes the page.
+1. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-secure-by-design-dark.webp"><img src="docs/images/icon-secure-by-design-light.webp" alt="Padlock icon" width="22" align="absmiddle"></picture> **[secure-by-design](#secure-by-design)** “New project: a site for a dance studio with a contact form”<br>Your plan starts with the right protection in it, and a test for each rule. Before launch, ask “Is this safe to launch?” and get the real problems, ranked.
+2. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-ui-craft-dark.webp"><img src="docs/images/icon-ui-craft-light.webp" alt="Cursor icon" width="22" align="absmiddle"></picture> **[ui-craft](#ui-craft)** “Build the pricing page”<br>A page with a look of its own, down to how the buttons feel.
+3. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-infra-as-code-dark.webp"><img src="docs/images/icon-infra-as-code-light.webp" alt="Folder icon" width="22" align="absmiddle"></picture> **[infra-as-code](#infra-as-code)** “Set up the bucket, the queue and a stage environment”<br>Clean code for your whole setup, with tests. Nothing is created until you say yes.
+4. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-readme-writer-dark.webp"><img src="docs/images/icon-readme-writer-light.webp" alt="Page icon" width="22" align="absmiddle"></picture> **[readme-writer](#readme-writer)** “Write a README with screenshots”<br>A front page with real pictures of your app, so people get it at a glance.
 
-You can start at any step, also in a project that already exists.
+Already have a project? Start at any step.
 
 ## Install
 
@@ -53,7 +55,7 @@ Windows (PowerShell):
 irm https://raw.githubusercontent.com/lirielgozi/ai-engineer-toolkit/main/get.ps1 | iex
 ```
 
-Then restart Claude Code and ask for what you need in your own words. To call a skill by name, type a slash
+That is it. Restart Claude Code and ask for what you need in your own words. To call a skill by name, type a slash
 and choose it from the list.
 
 <details>
@@ -136,46 +138,49 @@ python -m playwright install chromium
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="#secure-by-design"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-secure-by-design-dark.webp"><img src="docs/images/skill-secure-by-design-light.webp" alt="Rule AC-03, a test walks every route without a session. Four of five pages answered as planned and /export opened to anyone. After the fix the test passes." width="100%"></picture></a>
-      <br><b><a href="#secure-by-design">secure-by-design</a></b><br>Safe to launch, with a test for every rule
+      <a href="#secure-by-design"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-secure-by-design-dark.webp"><img src="docs/images/skill-secure-by-design-light.webp" alt="Launch without the fear of getting hacked. A test of five pages without a login finds that /export opens to anyone. After the fix the test passes." width="100%"></picture></a>
+      <br><b><a href="#secure-by-design">secure-by-design</a></b><br>Every rule comes with a test, so you find the holes before someone else does.
     </td>
     <td width="50%" valign="top">
-      <a href="#ui-craft"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-ui-craft-dark.webp"><img src="docs/images/skill-ui-craft-light.webp" alt="Interface parts from the library: a price plan with the middle one raised, a pool season ticket, a switch, tabs and a blue button" width="100%"></picture></a>
-      <br><b><a href="#ui-craft">ui-craft</a></b><br>Pages and app screens with a look of their own
+      <a href="#ui-craft"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-ui-craft-dark.webp"><img src="docs/images/skill-ui-craft-light.webp" alt="Design so good, nobody will guess AI built it. Interface parts from the library: a price plan with the middle one raised, a pool season ticket, a switch, tabs and a blue button" width="100%"></picture></a>
+      <br><b><a href="#ui-craft">ui-craft</a></b><br>It settles the look first, then builds with ready parts that move, react and feel finished.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="#infra-as-code"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-infra-as-code-dark.webp"><img src="docs/images/skill-infra-as-code-light.webp" alt="A folder tree with bootstrap, modules, shared, stage and prod beside a plan for stage: 17 to add, 0 to change, 0 to destroy" width="100%"></picture></a>
-      <br><b><a href="#infra-as-code">infra-as-code</a></b><br>Cloud setup you can read before it runs
+      <a href="#infra-as-code"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-infra-as-code-dark.webp"><img src="docs/images/skill-infra-as-code-light.webp" alt="Cloud infrastructure like a senior DevOps engineer built it. A folder tree with bootstrap, modules, shared, stage and prod beside a plan for stage: 17 to add, 0 to change, 0 to destroy" width="100%"></picture></a>
+      <br><b><a href="#infra-as-code">infra-as-code</a></b><br>Your own modules, state in S3, and a plan you read before anything changes.
     </td>
     <td width="50%" valign="top">
-      <a href="#readme-writer"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-readme-writer-dark.webp"><img src="docs/images/skill-readme-writer-light.webp" alt="Before: a README with a name and one line. After: the same project with a picture of the app, badges and a short table." width="100%"></picture></a>
-      <br><b><a href="#readme-writer">readme-writer</a></b><br>A front page people understand
+      <a href="#readme-writer"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-readme-writer-dark.webp"><img src="docs/images/skill-readme-writer-light.webp" alt="The README everyone will talk about. Before: a README with a name and one line. After: the same project with a picture of the app, badges and a short table." width="100%"></picture></a>
+      <br><b><a href="#readme-writer">readme-writer</a></b><br>Real screenshots, clear diagrams and a page people actually read.
     </td>
   </tr>
 </table>
 
-<sub>Click a picture to read about the skill.</sub>
+<sub>Click a picture to see what the skill does for you.</sub>
 
 ## secure-by-design
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-secure-by-design-dark.webp"><img src="docs/images/icon-secure-by-design-light.webp" alt="Padlock icon" width="28" align="absmiddle"></picture> **A login can work and still protect nothing, if the pages behind it open without it.**
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-secure-by-design-dark.webp"><img src="docs/images/icon-secure-by-design-light.webp" alt="Padlock icon" width="28" align="absmiddle"></picture> **Launch without the fear of getting hacked.**<br>
+Every rule comes with a test, so you find the holes before someone else does.
 
-- **What you get:** the security, reliability, privacy and legal rules that fit your project, each with a test
-  that can fail.
-- **Use it** when you start a project, add login, payments or uploads, and before a launch.
+- **What you get:** only the rules that fit your project, for security, reliability, privacy and law. The
+  tests can fail, so a pass means something.
+- **Use it** when you start a project, add login, payments or uploads, and before you go live.
 - **Say** “Is this safe to launch?”
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-secure-by-design-dark.webp"><img src="docs/images/skill-secure-by-design-light.webp" alt="Rule AC-03, a test walks every route without a session. Four of five pages answered as planned and /export opened to anyone. After the fix the test passes." width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-secure-by-design-dark.webp"><img src="docs/images/skill-secure-by-design-light.webp" alt="Launch without the fear of getting hacked. A test of five pages without a login finds that /export opens to anyone. After the fix the test passes." width="100%"></picture>
 
-<sub>A real run of one rule on a small sample app, before and after the fix.</sub>
+<sub>A real run on a small sample app. Two private pages asked for a login. A third opened to anyone, and the test caught it.</sub>
 
-It writes the rules into a plan, builds with safe defaults, or audits what you have. An audit only reads, and
-names the file and line. A plain website gets
-[a short path](skills/secure-by-design/references/site-path.md) of about a page. Legal rules cover Israel, the
-EU and UK, Germany and the US, each with its source and the date it was last checked. It also understands
-requests in Hebrew.
+A login can work and still protect nothing, if the pages behind it open without it. This skill is made to
+catch that kind of hole. It puts the rules into your plan, builds with safe defaults and audits what you already
+have. An audit only reads, and points to the file and line.
+
+Just a plain website? You get [a short path](skills/secure-by-design/references/site-path.md) of about a page.
+Legal rules cover Israel, the EU and UK, Germany and the US, each with its source and the date it was last
+checked. You can ask in Hebrew too.
 
 **Not for** testing other people's systems, reviewing a single diff or legal advice.
 
@@ -183,9 +188,11 @@ requests in Hebrew.
 
 ## ui-craft
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-ui-craft-dark.webp"><img src="docs/images/icon-ui-craft-light.webp" alt="Cursor icon" width="28" align="absmiddle"></picture> **A page looks generated when nobody made a decision about it.**
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-ui-craft-dark.webp"><img src="docs/images/icon-ui-craft-light.webp" alt="Cursor icon" width="28" align="absmiddle"></picture> **Design so good, nobody will guess AI built it.**<br>
+It settles the look first, then builds with ready parts that move, react and feel finished.
 
-- **What you get:** a look chosen for your subject, then careful spacing, states and motion.
+- **What you get:** a look that belongs to your subject, with the spacing, states and motion that make it feel
+  cared for.
 - **Use it** when you build a page or an app screen, or when one feels generic or cheap.
 - **Say** “Make this button feel better”
 
@@ -193,16 +200,17 @@ requests in Hebrew.
 
 <sub>Six parts from the library, recorded on its demo page.</sub>
 
-The library has more than 50 snippets in plain HTML, CSS and script, with nothing to install. Each one says
-when to use it and when not to. To try them, open
-[`skills/ui-craft/demo/index.html`](skills/ui-craft/demo/index.html) in a browser after cloning.
+A page looks generated when nobody made a decision about it. Here the decisions come first, and then more than
+50 ready snippets bring them to life. They are plain HTML, CSS and script, with nothing to install, and each one
+says when to use it and when not to. Come and play: clone the repository and open
+[`skills/ui-craft/demo/index.html`](skills/ui-craft/demo/index.html) in a browser.
 
 <img src="docs/images/ui-craft-bento.webp" alt="A bento grid for a bike shop: a large bicycle tile beside smaller tiles with colours, prices, a date, the weather, opening days and a map" width="100%">
 
-<sub>One snippet, the bento grid. In the demo you drag its edge and it goes from four columns to one. The bike shop is made up.</sub>
+<sub>One snippet, the bento grid. Drag its edge in the demo and watch it go from four columns to one. The bike shop is made up.</sub>
 
-[A script](skills/ui-craft/scripts/audit_ui.py) looks for the usual signs of a generated page in your code. If
-your project has its own design system, that system wins.
+Not sure about a page you already have? [A script](skills/ui-craft/scripts/audit_ui.py) looks for the usual signs
+of a generated page in your code. If your project has its own design system, that system wins.
 
 **Not for** README files, infographics, charts or slide decks.
 
@@ -211,27 +219,32 @@ your project has its own design system, that system wins.
 
 ## infra-as-code
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-infra-as-code-dark.webp"><img src="docs/images/icon-infra-as-code-light.webp" alt="Folder icon" width="28" align="absmiddle"></picture> **Cloud settings made by hand live in one person's memory. This writes them down.**
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-infra-as-code-dark.webp"><img src="docs/images/icon-infra-as-code-light.webp" alt="Folder icon" width="28" align="absmiddle"></picture> **Cloud infrastructure like a senior DevOps engineer built it.**<br>
+Your own modules, state in S3, and a plan you read before anything changes.
 
-- **What you get:** AWS setup as [OpenTofu](https://opentofu.org) or Terraform code, in the same folders in
-  every project, with tests that create nothing.
+- **What you get:** your AWS setup as [OpenTofu](https://opentofu.org) or Terraform code, in the same clear
+  folders every time, with tests that create nothing.
 - **Use it** when you set up a project's cloud, add an environment, read a plan or fix state.
 - **Say** “Why does the plan want to replace this?”
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-infra-as-code-dark.webp"><img src="docs/images/skill-infra-as-code-light.webp" alt="A folder tree with bootstrap, modules, shared, stage and prod beside a plan for stage: 17 to add, 0 to change, 0 to destroy" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-infra-as-code-dark.webp"><img src="docs/images/skill-infra-as-code-light.webp" alt="Cloud infrastructure like a senior DevOps engineer built it. A folder tree with bootstrap, modules, shared, stage and prod beside a plan for stage: 17 to add, 0 to change, 0 to destroy" width="100%"></picture>
 
 <sub>The starter's folders, and the plan for its storage module. It was planned against a mock of AWS.</sub>
 
+Cloud settings made by hand live in one person's memory. Here they live in code that anyone on the project can
+open and follow.
+
 - **You decide what runs.** Claude shows what a plan would delete or replace, and applies exactly that plan
   only after your yes.
-- **State that survives mistakes.** One S3 bucket per account and one state per folder, with locking,
-  encryption and old versions to go back to.
+- **A way back from mistakes.** One S3 bucket per account and one state per folder, with locking,
+  encryption and old versions you can return to.
 - **No secrets in state.** The code knows a secret's name and never its value.
-- **No surprise on the bill.** Costly parts are off by default, with the price beside the switch.
+- **You see the cost first.** Costly parts are off by default, with the price beside the switch.
 
-It brings [a starter to copy](skills/infra-as-code/templates/terraform/README.md) and
+You never start from an empty folder. There is
+[a starter to copy](skills/infra-as-code/templates/terraform/README.md), and
 [a script](skills/infra-as-code/scripts/check_iac.py) that finds gaps, such as state without a lock or an admin
-port open to the internet. In a repository that already has infrastructure code, your conventions win.
+port open to the internet. Already have infrastructure code? Your conventions win.
 
 **Not for** CDK, CloudFormation, Pulumi or Kubernetes files.
 
@@ -239,31 +252,34 @@ port open to the internet. In a repository that already has infrastructure code,
 
 ## readme-writer
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-readme-writer-dark.webp"><img src="docs/images/icon-readme-writer-light.webp" alt="Page icon" width="28" align="absmiddle"></picture> **It reads the repository before it writes a word.**
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-readme-writer-dark.webp"><img src="docs/images/icon-readme-writer-light.webp" alt="Page icon" width="28" align="absmiddle"></picture> **The README everyone will talk about.**<br>
+Real screenshots, clear diagrams and a page people actually read.
 
-- **What you get:** commands from the real scripts, diagrams from the real code and pictures from the running
-  app.
-- **Use it** before other people read or join the repository.
+- **What you get:** a page that shows your project at its best and stays true to it. Commands come from the real
+  scripts, diagrams from the real code and pictures from the running app.
+- **Use it** before you share the repository or someone new joins.
 - **Say** “Add screenshots and an architecture diagram to the README”
 
-**Before.** The README of Bin night, a small sample app made for this page:
+**Before.** Two lines that nobody remembers. Bin night is a small sample app made for this page:
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-before-dark.webp"><img src="docs/images/readme-before-light.webp" alt="The old README of the sample app: the name bin-night and one line of text" width="100%"></picture>
 
-**After.** The first screen of the page the skill's steps produced:
+**After.** The same app, and now you want to try it. This is the first screen the skill's steps produced:
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-after-dark.webp"><img src="docs/images/readme-after-light.webp" alt="The new README of the sample app: a title, one sentence, badges, a screenshot that shows the food and plastic bins going out tonight, and a short table" width="100%"></picture>
 
-Then it renders the page the way GitHub does, in light and dark, and fixes what broke.
-[The render check](skills/readme-writer/scripts/render_check.py) fails on a diagram that does not draw, a
+It reads the repository before it writes a word. Then it renders the page the way GitHub does, in light and dark,
+and fixes what broke. [The render check](skills/readme-writer/scripts/render_check.py) fails on a diagram that does not draw, a
 missing image or a broken link inside the repository. What the skill cannot trace to a file, it leaves out or
-says is unknown. This page was made the same way.
+says is unknown. The page you are reading was made the same way.
 
 **Not for** API reference, changelogs, contributing guides or fixing one typo.
 
 [Read the skill](skills/readme-writer/SKILL.md) · [See the page layout it follows](skills/readme-writer/references/readme-anatomy.md)
 
 ## Add a skill
+
+Have a skill of your own that others would love? It takes six steps.
 
 1. Create `skills/<name>/SKILL.md`. Its frontmatter needs `name`, the same as the folder, and `description`,
    which says what the skill does and when to use it. Claude reads the description to decide when to load it.
