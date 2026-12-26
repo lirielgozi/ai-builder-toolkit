@@ -64,6 +64,9 @@ and choose it from the list.
 To take only one skill, use its name: `/plugin install ui-craft@ai-engineer-toolkit`. If Claude Code asks for
 it, run `/reload-plugins`.
 
+[`auto-model-router`](#auto-model-router) is optional and comes only by name, because it blocks some commands:
+`/plugin install auto-model-router@ai-engineer-toolkit`. The terminal scripts do not install it.
+
 To update, run `claude plugin update toolkit@ai-engineer-toolkit` in a terminal, or open `/plugin`, go to
 Marketplaces and turn on auto-update for this one.
 </details>
@@ -124,6 +127,7 @@ The skills are mostly Markdown. Only their scripts need something more, and Clau
 | `secure-by-design`, `ui-craft` | Python 3.9 or later |
 | `infra-as-code` | OpenTofu or Terraform 1.11 or later, and Python 3.9 or later. AWS credentials only for a real plan or apply |
 | `readme-writer` | Python 3.9 or later, Playwright with Chromium (about 150 MB), Pillow, and network access to two CDNs for the render check |
+| `auto-model-router` (optional plugin) | Python 3.9 or later |
 
 To install the readme-writer packages yourself (use `python3` where `python` is not Python 3):
 
@@ -154,6 +158,14 @@ python -m playwright install chromium
     <td width="50%" valign="top">
       <a href="#readme-writer"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-readme-writer-dark.webp"><img src="docs/images/skill-readme-writer-light.webp" alt="The README everyone will talk about. Before: a README with a name and one line. After: the same project with a picture of the app, badges and a short table." width="100%"></picture></a>
       <br><b><a href="#readme-writer">readme-writer</a></b><br>Real screenshots, clear diagrams and a page people actually read.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="#auto-model-router"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-auto-model-router-dark.webp"><img src="docs/images/skill-auto-model-router-light.webp" alt="Get more out of your Claude subscription. Argus checks, on Haiku: do the tests pass, is the build done. Atlas does, on Sonnet: fix the menu, push the branch." width="100%"></picture></a>
+    </td>
+    <td width="50%" valign="middle">
+      <b><a href="#auto-model-router">auto-model-router</a></b><br>Two agents on cheaper models take the long work, so your main conversation stays small.<br><br><b>Optional.</b> This one is a separate plugin with agents and hooks. It blocks some commands, so the toolkit does not install it for you.
     </td>
   </tr>
 </table>
@@ -276,6 +288,35 @@ says is unknown. The page you are reading was made the same way.
 **Not for** API reference, changelogs, contributing guides or fixing one typo.
 
 [Read the skill](skills/readme-writer/SKILL.md) · [See the page layout it follows](skills/readme-writer/references/readme-anatomy.md)
+
+## auto-model-router
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-auto-model-router-dark.webp"><img src="docs/images/icon-auto-model-router-light.webp" alt="Icon of a path that splits in two" width="28" align="absmiddle"></picture> **Get more out of your Claude subscription.**<br>
+The hooks were tested in Claude Code with a scripted model. Work with real models is not tested yet.
+
+- **What you get:** two agents on cheaper models. `argus` only checks, and `atlas` does things. Hooks send long work
+  to them, and only a short report comes back.
+- **Use it** when your sessions are long, with many builds, logs, searches and pull requests.
+- **Say** “Ship it”
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-auto-model-router-dark.webp"><img src="docs/images/skill-auto-model-router-light.webp" alt="Get more out of your Claude subscription. Argus checks, on Haiku: do the tests pass, is the build done. Atlas does, on Sonnet: fix the menu, push the branch." width="100%"></picture>
+
+<sub>An example of what goes to each agent. Your main conversation plans, decides and talks to you.</sub>
+
+Every step in a conversation sends the whole conversation again, so a long log is paid for again and again. Here
+the log stays with the agent. What you save depends on your work. It was not measured, so there is no number here.
+
+**Optional, because it blocks some commands.** In the main conversation it stops builds, tests, installs, long logs,
+waiting loops, commits and pushes, and names the agent to use. Each hook has a switch to turn it off. If you want
+that, add the marketplace as shown in [Install](#install), then type:
+
+```text
+/plugin install auto-model-router@ai-engineer-toolkit
+```
+
+**Not for** short sessions with tiny questions, or as a replacement for Claude Code's permissions.
+
+[Read how it works](plugins/auto-model-router/README.md) · [See what was tested](docs/tested.md)
 
 ## Add a skill
 

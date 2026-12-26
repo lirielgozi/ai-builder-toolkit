@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Keep .claude-plugin/marketplace.json in step with the skills folder.
+"""Keep .claude-plugin/marketplace.json in step with the skills and plugins folders.
 
   python scripts/marketplace.py           check, and fail when it is out of date
   python scripts/marketplace.py --write   write it again
 
 The file lists one plugin with every skill, and one plugin for each skill. The
 name and the short description come from each skill's SKILL.md, so adding a
-skill needs one run with --write and no editing. Needs Python 3.9 or later.
+skill needs one run with --write and no editing. Each folder in plugins is a
+plugin of its own, described by its plugin.json. The plugin with every skill does
+not include it. Needs Python 3.9 or later.
 """
 import json
 import re
@@ -54,6 +56,20 @@ def entry(name, source, description):
     }
 
 
+def separate_plugins():
+    """The plugins that are installed only by name."""
+    found = []
+    for path in sorted(ROOT.glob("plugins/*/.claude-plugin/plugin.json")):
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        folder = path.parent.parent.name
+        if manifest.get("name") != folder:
+            sys.exit(f"{path}: the name must be the same as the folder, {folder}")
+        if not manifest.get("description"):
+            sys.exit(f"{path}: the manifest needs a description")
+        found.append(entry(folder, f"./plugins/{folder}", manifest["description"]))
+    return found
+
+
 def build():
     single = []
     for path in sorted(ROOT.glob("skills/*/SKILL.md")):
@@ -69,7 +85,8 @@ def build():
         "name": "ai-engineer-toolkit",
         "description": "Skills for people who build apps and websites with Claude Code",
         "owner": {"name": "lirielgozi"},
-        "plugins": [entry("toolkit", "./", f"Every skill in the toolkit: {names}.")] + single,
+        "plugins": [entry("toolkit", "./", f"Every skill in the toolkit: {names}.")]
+        + single + separate_plugins(),
     }
 
 

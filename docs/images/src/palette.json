@@ -20,14 +20,14 @@
       "color": "aqua",
       "light": {"ground":"#94dfea","on":"#062f3a","solid":"#0b7285","onSolid":"#ffffff","tint":"#dcf4f8","text":"#0a6576"},
       "dark":  {"ground":"#0b5566","on":"#ffffff","solid":"#62cfe0","onSolid":"#062f3a","tint":"#12343d","text":"#7ddbe9"}
-    }
-  },
-  "next": [
-    {
+    },
+    "auto-model-router": {
       "color": "violet",
       "light": {"ground":"#cfc4fb","on":"#22124f","solid":"#6442c9","onSolid":"#ffffff","tint":"#eeeafe","text":"#5a39bd"},
       "dark":  {"ground":"#46318f","on":"#ffffff","solid":"#b7a5f8","onSolid":"#1d1042","tint":"#2a2346","text":"#bfb0fa"}
-    },
+    }
+  },
+  "next": [
     {
       "color": "lime",
       "light": {"ground":"#cde86a","on":"#232e00","solid":"#557000","onSolid":"#ffffff","tint":"#f0f8d2","text":"#4d6500"},
