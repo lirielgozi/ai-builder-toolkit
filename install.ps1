@@ -3,22 +3,33 @@
 #   If scripts are disabled:  powershell -ExecutionPolicy Bypass -File .\install.ps1
 #   .\install.ps1 -Copy        copy instead of linking
 #   .\install.ps1 -Project     install into .\.claude\skills of the current directory
+#   .\install.ps1 -Skill ui-craft   only this skill (use commas for more)
 #   .\install.ps1 -Force       replace a real folder with a skill's name; the old
 #                              folder is moved to <name>.bak-<timestamp> beside it
 # Only folders named like a skill in this repo are touched; everything else in
 # the target folder is left as it is. An existing link is replaced (only the
 # link is removed); a real folder is left alone unless -Force is given.
-param([switch]$Copy, [switch]$Project, [switch]$Force)
+# When CLAUDE_CONFIG_DIR is set, it is used in place of %USERPROFILE%\.claude.
+param([switch]$Copy, [switch]$Project, [switch]$Force, [string[]]$Skill)
 
 $repo   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $target = if ($Project) { Join-Path $PWD ".claude\skills" }
+          elseif ($env:CLAUDE_CONFIG_DIR) { Join-Path $env:CLAUDE_CONFIG_DIR "skills" }
           else { Join-Path $env:USERPROFILE ".claude\skills" }
+# With powershell -File, "a,b" arrives as one string.
+$only = @($Skill | ForEach-Object { $_ -split "," } | Where-Object { $_ })
+foreach ($name in $only) {
+  if (-not (Test-Path -LiteralPath (Join-Path $repo "skills\$name\SKILL.md"))) {
+    Write-Host "no skill called $name in $repo\skills"; exit 1
+  }
+}
 New-Item -ItemType Directory -Force $target | Out-Null
 $refused = @()
 
 Get-ChildItem (Join-Path $repo "skills") -Directory | ForEach-Object {
   # Keep the name: inside catch, $_ is the error, not this folder.
   $name = $_.Name
+  if ($only.Count -and $only -notcontains $name) { return }
   $src  = $_.FullName
   $dest = Join-Path $target $name
   if (-not (Test-Path (Join-Path $src "SKILL.md"))) { Write-Host "  skip $name (no SKILL.md)"; return }

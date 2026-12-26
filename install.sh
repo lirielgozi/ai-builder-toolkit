@@ -3,30 +3,39 @@
 #   ./install.sh            symlink into ~/.claude/skills   (edit here, live there)
 #   ./install.sh --copy     copy instead of symlink
 #   ./install.sh --project  install into ./.claude/skills of the current directory
+#   ./install.sh --skill ui-craft   only this skill (repeat it for more)
 #   ./install.sh --force    replace a real folder with a skill's name; the old
 #                           folder is moved to <name>.bak-<timestamp> beside it
 # Only folders named like a skill in this repo are touched; everything else in
 # the target folder is left as it is. An existing link is replaced (only the
 # link is removed); a real folder is left alone unless --force is given.
+# When CLAUDE_CONFIG_DIR is set, it is used in place of ~/.claude.
 set -euo pipefail
 
-MODE=link; TARGET="$HOME/.claude/skills"; FORCE=0
-for a in "$@"; do
-  case "$a" in
+MODE=link; TARGET="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills"; FORCE=0; ONLY=""
+while [ $# -gt 0 ]; do
+  case "$1" in
     --copy) MODE=copy ;;
     --project) TARGET="$PWD/.claude/skills" ;;
     --force) FORCE=1 ;;
-    *) echo "unknown option: $a"; exit 1 ;;
+    --skill) [ $# -ge 2 ] || { echo "--skill needs a name"; exit 1; }
+      ONLY="$ONLY $2"; shift ;;
+    *) echo "unknown option: $1"; exit 1 ;;
   esac
+  shift
 done
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+for name in $ONLY; do
+  [ -f "$REPO/skills/$name/SKILL.md" ] || { echo "no skill called $name in $REPO/skills"; exit 1; }
+done
 mkdir -p "$TARGET"
 refused=()
 
 for dir in "$REPO"/skills/*/; do
   name="$(basename "$dir")"
   dest="$TARGET/$name"
+  if [ -n "$ONLY" ]; then case " $ONLY " in *" $name "*) ;; *) continue ;; esac; fi
   [ -f "$dir/SKILL.md" ] || { echo "  skip $name (no SKILL.md)"; continue; }
   if [ -L "$dest" ]; then
     # A link is removed as a link (no trailing slash), never followed into the skill.
