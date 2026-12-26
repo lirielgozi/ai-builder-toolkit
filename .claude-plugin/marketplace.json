@@ -1,0 +1,49 @@
+{
+  "name": "ai-engineer-toolkit",
+  "description": "Skills for people who build apps and websites with Claude Code",
+  "owner": {
+    "name": "lirielgozi"
+  },
+  "plugins": [
+    {
+      "name": "toolkit",
+      "source": "./",
+      "description": "Every skill in the toolkit: readme-writer, secure-by-design, ui-craft.",
+      "author": {
+        "name": "lirielgozi"
+      },
+      "homepage": "https://github.com/lirielgozi/ai-engineer-toolkit",
+      "license": "MIT"
+    },
+    {
+      "name": "readme-writer",
+      "source": "./skills/readme-writer",
+      "description": "Writes or rewrites a repository's README, the front page of the repo, so a newcomer understands the project in 30 seconds.",
+      "author": {
+        "name": "lirielgozi"
+      },
+      "homepage": "https://github.com/lirielgozi/ai-engineer-toolkit",
+      "license": "MIT"
+    },
+    {
+      "name": "secure-by-design",
+      "source": "./skills/secure-by-design",
+      "description": "Best practices for new websites and projects: puts security, reliability, privacy and legal rules into the spec, each with a test, and keeps the rules current.",
+      "author": {
+        "name": "lirielgozi"
+      },
+      "homepage": "https://github.com/lirielgozi/ai-engineer-toolkit",
+      "license": "MIT"
+    },
+    {
+      "name": "ui-craft",
+      "source": "./skills/ui-craft",
+      "description": "Designs, builds and polishes the look and feel of websites and app screens so they read as the work of a skilled designer and not as AI output.",
+      "author": {
+        "name": "lirielgozi"
+      },
+      "homepage": "https://github.com/lirielgozi/ai-engineer-toolkit",
+      "license": "MIT"
+    }
+  ]
+}
