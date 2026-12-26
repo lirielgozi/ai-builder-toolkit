@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="#install"><img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-1546e0"></a>
-  <a href="#status"><img alt="Tested on Windows and Linux" src="https://img.shields.io/badge/Tested%20on-Windows%20%7C%20Linux-0b7285"></a>
+  <a href="docs/tested.md"><img alt="Tested on Windows and Linux" src="https://img.shields.io/badge/Tested%20on-Windows%20%7C%20Linux-0b7285"></a>
   <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/Licence-MIT-0f7a4d"></a>
   <a href="#add-a-skill"><img alt="Add a skill" src="https://img.shields.io/badge/Your%20idea-add%20a%20skill-ffcf2e"></a>
 </p>
@@ -294,27 +294,6 @@ Have a skill of your own that others would love? It takes six steps.
 
 The folders follow the open [Agent Skills](https://agentskills.io) format. The
 [Claude Code guide to skills](https://code.claude.com/docs/en/skills) explains how they are found and loaded.
-
-## Status
-
-The skills are ready to use. What is missing or not proven yet:
-
-- **Installers.** Tested on Windows 11 with PowerShell 5.1 and Git Bash, and `get.sh` on Fedora Linux. macOS and
-  PowerShell 7 were not tested.
-- **Other agents.** The installers cover Claude Code only, and no other agent was tested.
-- **secure-by-design.** Some rules are only partly verified, and
-  [`rules_check.py`](skills/secure-by-design/scripts/rules_check.py) lists what is open. The Hebrew law texts are
-  a public copy, not the official one. US states other than California and Illinois, and the national laws of EU
-  countries other than Germany, are not covered.
-- **ui-craft.** The demo was checked in Chromium at desktop and phone sizes. Firefox, Safari, real phones and
-  screen readers were not tested. Some effects use newer CSS, and
-  [the motion guide](skills/ui-craft/references/motion.md#browser-support) says what happens without it. The
-  audit script matches text, so it cannot judge contrast, layout or taste.
-- **infra-as-code.** The starter passes its checks and tests with OpenTofu 1.13.1 and AWS provider 6.75.0. It was
-  not applied to a real account, and not run with Terraform. The CI workflow it brings, with the security
-  scanner, has not run yet. The audit script reads text, so it does not judge values that come from variables.
-- **readme-writer.** The render check uses Mermaid 11.4.1. GitHub runs its own version, so look at the diagrams
-  there after a push. Footnotes, math and emoji shortcodes are not reproduced.
 
 ## Licence
 
