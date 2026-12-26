@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
-"""Keep .claude-plugin/marketplace.json in step with the skills and agents folders.
+"""Keep .claude-plugin/marketplace.json in step with the skills folder.
 
   python scripts/marketplace.py           check, and fail when it is out of date
   python scripts/marketplace.py --write   write it again
 
-The file lists the toolkit plugin, which is this whole folder with every skill,
-both agents and the hooks, and then one plugin for each skill. A single skill's
-source is its own folder, so it never brings the agents or the hooks. The name
-and the short description come from each skill's SKILL.md, so adding a skill
-needs one run with --write and no editing. Needs Python 3.9 or later.
+The file lists one plugin with every skill, and one plugin for each skill. The
+name and the short description come from each skill's SKILL.md, so adding a
+skill needs one run with --write and no editing. Needs Python 3.9 or later.
 """
 import json
 import re
@@ -56,16 +54,6 @@ def entry(name, source, description):
     }
 
 
-def toolkit_entry(names):
-    """The plugin in the root folder: every skill, both agents and the hooks."""
-    path = ROOT / ".claude-plugin" / "plugin.json"
-    manifest = json.loads(path.read_text(encoding="utf-8"))
-    if manifest.get("name") != "toolkit":
-        sys.exit(f"{path}: the name must be toolkit")
-    agents = ", ".join(p.stem for p in sorted(ROOT.glob("agents/*.md")))
-    return entry("toolkit", "./", f"Everything in one install. Skills: {names}. Agents: {agents}.")
-
-
 def build():
     single = []
     for path in sorted(ROOT.glob("skills/*/SKILL.md")):
@@ -79,9 +67,9 @@ def build():
     names = ", ".join(e["name"] for e in single)
     return {
         "name": "ai-engineer-toolkit",
-        "description": "Skills and agents for people who build apps and websites with Claude Code",
+        "description": "Skills for people who build apps and websites with Claude Code",
         "owner": {"name": "lirielgozi"},
-        "plugins": [toolkit_entry(names)] + single,
+        "plugins": [entry("toolkit", "./", f"Every skill in the toolkit: {names}.")] + single,
     }
 
 
