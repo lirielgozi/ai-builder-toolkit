@@ -1,0 +1,80 @@
+# Checks for every pull request. Read only, and no job needs a secret or a cloud account.
+name: checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: skill lists, demo and scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: The plugin list matches the skills folder
+        run: python scripts/marketplace.py
+      - name: The ui-craft demo page is current
+        run: python skills/ui-craft/scripts/build_demo.py --check
+      - name: Tests of check_iac.py
+        run: python skills/infra-as-code/scripts/test_check_iac.py
+      - name: The infra-as-code starter has no findings
+        run: python skills/infra-as-code/scripts/check_iac.py --strict skills/infra-as-code/templates
+      - name: Colours of the README pictures have enough contrast
+        run: python docs/images/src/contrast.py
+
+  shell:
+    name: shellcheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Already on GitHub's Ubuntu machines
+      - run: git ls-files -z '*.sh' | xargs -0 shellcheck --severity=warning
+
+  tofu:
+    name: infra-as-code starter
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: skills/infra-as-code/templates/terraform
+    env:
+      TF_IN_AUTOMATION: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: "1.13.13"
+      - run: tofu fmt -check -recursive -diff .
+      # No backend and no credentials. A lock file that does not match the code fails here
+      - name: Validate every root
+        run: |
+          for root in bootstrap shared/account stage prod; do
+            echo "== $root"
+            tofu -chdir="$root" init -backend=false -input=false -lockfile=readonly
+            tofu -chdir="$root" validate
+          done
+      # The tests use a mock provider and only plan, so nothing is created
+      - name: Test every module
+        run: |
+          for module in modules/*/; do
+            echo "== $module"
+            tofu -chdir="$module" init -backend=false -input=false
+            tofu -chdir="$module" test
+          done

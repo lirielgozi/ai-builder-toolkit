@@ -1,0 +1,82 @@
+# Checks for every pull request that touches the infrastructure.
+#
+# These jobs have no cloud credentials on purpose. They can run on any pull request, and nothing
+# here can read state or change an account. Planning and applying are described in
+# terraform/README.md.
+name: infra-checks
+
+on:
+  pull_request:
+    paths:
+      - "terraform/**"
+      - ".github/workflows/infra-checks.yml"
+
+permissions:
+  contents: read
+
+env:
+  TF_IN_AUTOMATION: "true"
+
+jobs:
+  roots:
+    name: validate ${{ matrix.root }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # Add each new root here
+        root: [bootstrap, shared/account, stage, prod]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: "1.13.13"
+      # -lockfile=readonly fails when the committed lock file does not match the code
+      - run: tofu init -backend=false -input=false -lockfile=readonly
+        working-directory: terraform/${{ matrix.root }}
+      - run: tofu validate
+        working-directory: terraform/${{ matrix.root }}
+
+  modules:
+    name: test ${{ matrix.module }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # Add each new module here
+        module: [account-baseline, app-storage]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: "1.13.13"
+      - run: tofu init -backend=false -input=false
+        working-directory: terraform/modules/${{ matrix.module }}
+      # The tests use a mock provider and only plan, so nothing is created
+      - run: tofu test
+        working-directory: terraform/modules/${{ matrix.module }}
+
+  style-and-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: "1.13.13"
+      - run: tofu fmt -check -recursive -diff terraform
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: config
+          scan-ref: terraform
+          severity: HIGH,CRITICAL
+          exit-code: "1"

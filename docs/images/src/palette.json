@@ -1,0 +1,46 @@
+{
+  "_note": "One accent per skill. ground = the picture's background, on = text on it, solid = icon tile and badge, tint = quiet fill inside a card, text = coloured text on the page or a card. Order of 'next' = who takes which colour next.",
+  "skills": {
+    "secure-by-design": {
+      "color": "green",
+      "light": {"ground":"#8fe3b4","on":"#08301f","solid":"#0f7a4d","onSolid":"#ffffff","tint":"#dcf6e7","text":"#0c6b43"},
+      "dark":  {"ground":"#0e5a3b","on":"#ffffff","solid":"#5fd49b","onSolid":"#08301f","tint":"#17382b","text":"#7fe0b0"}
+    },
+    "ui-craft": {
+      "color": "cobalt",
+      "light": {"ground":"#1f4fe0","on":"#ffffff","solid":"#1546e0","onSolid":"#ffffff","tint":"#e3eafd","text":"#1546e0"},
+      "dark":  {"ground":"#1c3fae","on":"#ffffff","solid":"#8fb0ff","onSolid":"#0a1330","tint":"#1d2a4d","text":"#8fb0ff"}
+    },
+    "readme-writer": {
+      "color": "yellow",
+      "light": {"ground":"#ffd64d","on":"#2b2100","solid":"#ffcf2e","onSolid":"#2b2100","tint":"#fff3c9","text":"#735600"},
+      "dark":  {"ground":"#e6b422","on":"#211900","solid":"#f2c230","onSolid":"#211900","tint":"#3a300f","text":"#f4cf5c"}
+    },
+    "infra-as-code": {
+      "color": "aqua",
+      "light": {"ground":"#94dfea","on":"#062f3a","solid":"#0b7285","onSolid":"#ffffff","tint":"#dcf4f8","text":"#0a6576"},
+      "dark":  {"ground":"#0b5566","on":"#ffffff","solid":"#62cfe0","onSolid":"#062f3a","tint":"#12343d","text":"#7ddbe9"}
+    }
+  },
+  "next": [
+    {
+      "color": "violet",
+      "light": {"ground":"#cfc4fb","on":"#22124f","solid":"#6442c9","onSolid":"#ffffff","tint":"#eeeafe","text":"#5a39bd"},
+      "dark":  {"ground":"#46318f","on":"#ffffff","solid":"#b7a5f8","onSolid":"#1d1042","tint":"#2a2346","text":"#bfb0fa"}
+    },
+    {
+      "color": "lime",
+      "light": {"ground":"#cde86a","on":"#232e00","solid":"#557000","onSolid":"#ffffff","tint":"#f0f8d2","text":"#4d6500"},
+      "dark":  {"ground":"#4a6100","on":"#ffffff","solid":"#bfdc55","onSolid":"#232e00","tint":"#2a3312","text":"#c9e36a"}
+    },
+    {
+      "color": "silver",
+      "light": {"ground":"#cdd6e2","on":"#11151c","solid":"#46536a","onSolid":"#ffffff","tint":"#e9edf3","text":"#46536a"},
+      "dark":  {"ground":"#3a465a","on":"#ffffff","solid":"#a9b6ca","onSolid":"#11151c","tint":"#262d3a","text":"#b7c3d6"}
+    }
+  ],
+  "shared": {
+    "light": {"card":"#ffffff","ink":"#11151c","muted":"#525b6a","line":"#d9dfe8"},
+    "dark":  {"card":"#171b22","ink":"#eef1f6","muted":"#a6b0c0","line":"#343c4a"}
+  }
+}
