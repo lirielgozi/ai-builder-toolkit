@@ -7,9 +7,8 @@ description: "Best practices for new websites and projects: puts security, relia
 
 Build the project right from the first page of the spec, instead of repairing it before launch.
 
-One lesson stands behind every rule here. A real app had a login, a second factor and a password
-reset. All of them worked, and the login could still be skipped, because nobody had tested the app
-without logging in. **A checkbox says that a feature exists. Only a test says that it protects.** So
+One lesson stands behind every rule here. An app can have a login, a second factor and a password
+reset that all work, and still let people in without logging in, if nobody tests the app that way. **A checkbox says that a feature exists. Only a test says that it protects.** So
 every rule in this skill comes with a test, and a rule without a passing test is not done.
 
 This is information to build and test by, not legal advice. Rules marked "Lawyer: Yes" need one.

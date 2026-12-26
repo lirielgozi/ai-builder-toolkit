@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="#install"><img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-1546e0"></a>
-  <a href="docs/tested.md"><img alt="Tested on Windows and Linux" src="https://img.shields.io/badge/Tested%20on-Windows%20%7C%20Linux-0b7285"></a>
+  <a href="docs/works-with.md"><img alt="Works on Windows and Linux" src="https://img.shields.io/badge/Works%20on-Windows%20%7C%20Linux-0b7285"></a>
   <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/Licence-MIT-0f7a4d"></a>
   <a href="#add-a-skill"><img alt="Add a skill" src="https://img.shields.io/badge/Your%20idea-add%20a%20skill-ffcf2e"></a>
 </p>
@@ -24,6 +24,7 @@ Say it in your own words. Here is what comes back:
 2. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-ui-craft-dark.webp"><img src="docs/images/icon-ui-craft-light.webp" alt="Cursor icon" width="22" align="absmiddle"></picture> **[ui-craft](#ui-craft)** “Build the pricing page”<br>A page with a look of its own, down to how the buttons feel.
 3. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-infra-as-code-dark.webp"><img src="docs/images/icon-infra-as-code-light.webp" alt="Folder icon" width="22" align="absmiddle"></picture> **[infra-as-code](#infra-as-code)** “Set up the bucket, the queue and a stage environment”<br>Clean code for your whole setup, with tests. Nothing is created until you say yes.
 4. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-readme-writer-dark.webp"><img src="docs/images/icon-readme-writer-light.webp" alt="Page icon" width="22" align="absmiddle"></picture> **[readme-writer](#readme-writer)** “Write a README with screenshots”<br>A front page with real pictures of your app, so people get it at a glance.
+5. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-auto-model-router-dark.webp"><img src="docs/images/icon-auto-model-router-light.webp" alt="Icon of a path that splits in two" width="22" align="absmiddle"></picture> **[auto-model-router](#auto-model-router)** “Ship it”<br>Two agents on cheaper models take the checking and the shipping, so your main conversation stays light. Optional, you install it separately.
 
 Already have a project? Start at any step.
 
@@ -316,7 +317,7 @@ that, add the marketplace as shown in [Install](#install), then type:
 
 **Not for** short sessions with tiny questions, or as a replacement for Claude Code's permissions.
 
-[Read how it works](plugins/auto-model-router/README.md) · [See what was tested](docs/tested.md)
+[Read how it works](plugins/auto-model-router/README.md) · [See what it works with](docs/works-with.md)
 
 ## Add a skill
 
