@@ -7,9 +7,9 @@ ENOUGH = 3
 STATE = "reminder.json"
 TEXT = {
     "looks": "That was %d reads or searches in a row. If more are needed, hand them over and get only the "
-             "answer back: auto-model-router:argus looks things up, auto-model-router:atlas reads and "
+             "answer back: toolkit:argus looks things up, toolkit:atlas reads and "
              "compares many files." % ENOUGH,
-    "browser": "That was %d browser calls in this turn. auto-model-router:atlas can finish the page "
+    "browser": "That was %d browser calls in this turn. toolkit:atlas can finish the page "
                "work and return only the result." % ENOUGH,
 }
 

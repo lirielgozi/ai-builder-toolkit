@@ -23,14 +23,16 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - name: The plugin list matches the skills and plugins folders
+      - name: The plugin list matches the skills and agents folders
         run: python scripts/marketplace.py
       - name: The ui-craft demo page is current
         run: python skills/ui-craft/scripts/build_demo.py --check
       - name: Tests of check_iac.py
         run: python skills/infra-as-code/scripts/test_check_iac.py
-      - name: Tests of the auto-model-router hooks
-        run: python plugins/auto-model-router/tests/test_hooks.py
+      - name: Tests of the agents and their hooks
+        run: python tests/test_hooks.py
+      - name: Tests of the install scripts
+        run: python tests/test_installers.py
       - name: The infra-as-code starter has no findings
         run: python skills/infra-as-code/scripts/check_iac.py --strict skills/infra-as-code/templates
       - name: Colours of the README pictures have enough contrast
