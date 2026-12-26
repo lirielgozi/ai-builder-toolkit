@@ -1,5 +1,5 @@
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.webp"><img src="docs/images/banner-light.webp" alt="A blue plastic model kit on a desk, with the words AI Engineer Toolkit and small tools on the frame" width="100%"></picture>
+  <img src="docs/images/banner.webp" alt="A blue plastic model kit on a desk in warm afternoon light, with the words AI Engineer Toolkit and small tools on the frame" width="100%">
 </p>
 
 <h2 align="center">Build it like you have a whole team behind you.</h2>
@@ -302,4 +302,5 @@ The folders follow the open [Agent Skills](https://agentskills.io) format. The
 
 ## Licence
 
-[MIT](LICENSE). You can use, change and share it, also at work. Keep the licence text with it.
+[MIT](LICENSE). You can use, change and share it, also at work. Keep the licence text with it. The banner picture uses a
+keyboard model by leeeck, see [the credits](docs/credits.md).
