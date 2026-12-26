@@ -8,14 +8,15 @@
 <h3 align="center">Skills for Claude Code that you install once and use in every project.</h3>
 
 <p align="center">
-  For anyone who builds apps and websites with Claude Code and wants them safe to launch, good to look at
-  and easy for the next person to understand.
+  For anyone who builds apps and websites with Claude Code and wants them safe to launch, good to look at,
+  steady to run and easy for the next person to understand.
 </p>
 
 | Skill | What it does | When to use it |
 |---|---|---|
 | [**secure-by-design**](#secure-by-design) | Adds security, reliability, privacy and legal rules to a project, each with a test | Starting a project, adding login, payments or uploads, and before a launch |
 | [**ui-craft**](#ui-craft) | Designs and polishes screens so they do not look AI made | Building a page or an app screen, or when one feels generic or cheap |
+| [**infra-as-code**](#infra-as-code) | Writes and checks AWS infrastructure in OpenTofu or Terraform, always in the same structure | Setting up a project's cloud, adding an environment, reading a plan or fixing state |
 | [**readme-writer**](#readme-writer) | Writes a README people understand, drawn from the real code | Before other people read or join the repository |
 
 You do not have to call a skill by name. Claude Code loads it when your request matches. To ask for one
@@ -64,6 +65,7 @@ folder, because the links point to it. `git pull` updates the skills.
 | **You build a risky part** | "Add file uploads" | `secure-by-design` starts from safe defaults and writes the test with the feature |
 | **You build a screen** | "Build the pricing page" | `ui-craft` settles a direction, then builds it |
 | **It works but feels cheap** | "Make this button feel better" | `ui-craft` changes that button and leaves the rest alone |
+| **It needs a place to run** | "Set up the bucket, the queue and a stage environment" | `infra-as-code` writes the modules and stops before anything is applied |
 | **You are about to launch** | "Is this safe to launch?" | `secure-by-design` audits it and ranks the real problems |
 | **Someone else will read it** | "Add screenshots and an architecture diagram to the README" | `readme-writer` runs the app, takes the pictures and draws the diagram from the code |
 
@@ -136,6 +138,36 @@ has its own design system, that system wins.
 [Read the skill](skills/ui-craft/SKILL.md) · [Browse the snippets](skills/ui-craft/references/snippets.md) ·
 [Credits for the ideas](skills/ui-craft/references/sources.md)
 
+## infra-as-code
+
+Cloud settings made by hand live in one person's memory. This skill writes them down as
+[OpenTofu](https://opentofu.org) code, in one structure that looks the same in every project. Terraform works
+too, and the skill says where the two differ.
+
+```text
+terraform/
+  bootstrap/          the S3 bucket that holds all state, once per account
+  shared/account/     budget alert, and trust between GitHub Actions and AWS
+  stage/  prod/       one folder per environment, each with its own state
+  modules/            our own modules, no code from a registry
+```
+
+- **State that survives mistakes.** One bucket per account, one state per folder, with locking, encryption
+  and old versions to go back to.
+- **No secrets in state.** The code knows a secret's name and never its value.
+- **No surprise on the bill.** Costly parts are off by default, with the price beside the switch.
+- **You decide what runs.** Claude shows what a plan would delete or replace, and applies exactly that plan
+  only after your yes.
+
+It brings [a starter to copy](skills/infra-as-code/templates/terraform/README.md) with tests that create
+nothing, and [a script](skills/infra-as-code/scripts/check_iac.py) that looks for gaps in a repository, such as
+state without a lock, an admin port open to the internet or a saved plan in git. In a repository that already
+has infrastructure code, your conventions win.
+
+**Not for** CDK, CloudFormation, Pulumi or Kubernetes files.
+
+[Read the skill](skills/infra-as-code/SKILL.md) · [See the structure and its reasons](skills/infra-as-code/references/structure.md)
+
 ## readme-writer
 
 It reads the repository before it writes a word. Commands come from the real scripts, diagrams from the
@@ -178,11 +210,12 @@ The first form is for `install.sh`, the second for `install.ps1`. Running the in
 without the force option it skips a real folder and tells you. `-ExecutionPolicy Bypass` applies to that
 one run. On Windows use `install.ps1`, because `install.sh` in Git Bash usually makes copies and not links.
 
-The skills are Markdown. Only their scripts need something more, and Claude runs those for you:
+The skills are mostly Markdown. Only their scripts and tools need something more, and Claude runs those for you:
 
-| Skill | Its scripts need |
+| Skill | It needs |
 |---|---|
 | `secure-by-design`, `ui-craft` | Python 3.9 or later |
+| `infra-as-code` | OpenTofu or Terraform 1.11 or later, and Python 3.9 or later. AWS credentials only for a real plan or apply |
 | `readme-writer` | Python 3.9 or later, Playwright with Chromium (about 150 MB), Pillow, and network access to two CDNs for the render check |
 
 <details>
@@ -223,5 +256,8 @@ The skills are ready to use. What is missing or not proven yet:
   and screen readers were not tested. Some effects use newer CSS, and
   [the motion guide](skills/ui-craft/references/motion.md#browser-support) says what happens without it.
   The audit script matches text, so it cannot judge contrast, layout or taste.
+- **infra-as-code.** The starter passes its checks and tests with OpenTofu 1.13.1 and AWS provider 6.75.0. It was
+  not applied to a real account, and not run with Terraform. Its CI workflow, with the security scanner, has not
+  run yet. The audit script reads text, so it does not judge values that come from variables.
 - **readme-writer.** The render check uses Mermaid 11.4.1. GitHub runs its own version, so look at the
   diagrams there after a push. Footnotes, math and emoji shortcodes are not reproduced.

@@ -1,0 +1,35 @@
+# Add these lines to the .gitignore at the top of your repository.
+
+# Working folder of init: provider binaries, and a copy of backend settings
+.terraform/
+
+# State and its backups. State lives in S3
+*.tfstate
+*.tfstate.*
+
+# Saved plans. They can hold values in plain text
+tfplan
+tfplan.*
+*.tfplan
+
+# Values for variables. Only example files belong in git
+*.tfvars
+*.tfvars.json
+!*.example.tfvars
+
+# Local overrides, such as the one used once by terraform/bootstrap
+override.tf
+*_override.tf
+
+# Settings per environment
+.env
+.env.*
+!.env.example
+
+# Crash logs
+crash.log
+crash.*.log
+
+# Do NOT ignore .terraform.lock.hcl. Every root commits its lock file.
+# The one exception is the lock file that `tofu test` leaves inside a module.
+terraform/modules/**/.terraform.lock.hcl
