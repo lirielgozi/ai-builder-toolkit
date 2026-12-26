@@ -14,7 +14,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 WINDOWS = os.name == "nt"
 SKILLS = sorted(p.parent.name for p in ROOT.glob("skills/*/SKILL.md"))
-MINE = "---\nname: argus\ndescription: mine\n---\nMy own agent.\n"
 
 
 def bash():
@@ -45,15 +44,13 @@ class Case(unittest.TestCase):
         self.base = Path(tempfile.mkdtemp(prefix="toolkit-")).resolve()
         self.addCleanup(remove, self.base)
         self.source = self.base / "source"
-        for name in ("skills", "agents", "hooks"):
-            shutil.copytree(ROOT / name, self.source / name, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(ROOT / "skills", self.source / "skills", ignore=shutil.ignore_patterns("__pycache__"))
         for name in ("install.sh", "install.ps1"):
             shutil.copy(ROOT / name, self.source / name)
         self.git("init", "-q", "-b", "main")
         self.commit()
         self.config = self.base / "my config"
-        self.agents = self.config / "agents"
-        self.link = self.agents / "ai-engineer-toolkit"
+        self.skills = self.config / "skills"
 
     def git(self, *words):
         subprocess.run(["git", "-C", str(self.source), "-c", "user.name=t", "-c", "user.email=t@example.com",
@@ -72,16 +69,16 @@ class Case(unittest.TestCase):
         return text
 
     def installed(self):
-        skills = self.config / "skills"
-        found = sorted(p.name for p in skills.iterdir() if (p / "SKILL.md").is_file()) if skills.is_dir() else []
-        return found + (["agents"] if (self.link / "argus.md").is_file() and (self.link / "atlas.md").is_file() else [])
+        if not self.skills.is_dir():
+            return []
+        return sorted(p.name for p in self.skills.iterdir() if (p / "SKILL.md").is_file())
 
-    def write_mine(self, name="mine.md"):
-        self.agents.mkdir(parents=True, exist_ok=True)
-        (self.agents / name).write_text(MINE, encoding="utf-8")
+    def write_mine(self, name="ui-craft"):
+        (self.skills / name).mkdir(parents=True)
+        (self.skills / name / "notes.txt").write_text("mine", encoding="utf-8")
 
-    def assert_mine(self, name="mine.md"):
-        self.assertEqual((self.agents / name).read_text(encoding="utf-8"), MINE)
+    def assert_mine(self, name="ui-craft"):
+        self.assertEqual((self.skills / name / "notes.txt").read_text(encoding="utf-8"), "mine")
 
 
 class Get(Case):
@@ -99,66 +96,48 @@ class Get(Case):
                     self.assertFalse((self.config / "ai-engineer-toolkit").exists())
                     remove(self.config)
 
-    def test_everything_then_update_then_one_part_less(self):
+    def test_everything_then_update_then_one_skill_less(self):
         def test(script):
-            self.assertIn("agents", self.run_script(script, "--dry-run"))
+            self.assertIn("ui-craft", self.run_script(script, "--dry-run"))
             self.assertFalse(self.config.exists())
             self.run_script(script)
-            self.assertEqual(self.installed(), SKILLS + ["agents"])
+            self.assertEqual(self.installed(), SKILLS)
+            self.assertEqual(sorted(p.name for p in self.config.iterdir()), ["ai-engineer-toolkit", "skills"])
             listed = [line.split() for line in self.run_script(script, "--list").splitlines()]
-            self.assertIn(["agents", "installed"], listed)
-            with open(self.source / "agents/atlas.md", "a", encoding="utf-8") as file:
+            self.assertIn(["ui-craft", "installed"], listed)
+            with open(self.source / "skills/ui-craft/SKILL.md", "a", encoding="utf-8") as file:
                 file.write("\nNew line for %s.\n" % script)
             self.commit()
             self.run_script(script, "--update")
-            self.assertIn("New line for " + script, (self.link / "atlas.md").read_text(encoding="utf-8"))
-            self.run_script(script, "--uninstall", "--skill", "agents")
-            self.assertEqual(self.installed(), SKILLS)
+            self.assertIn("New line for " + script, (self.skills / "ui-craft/SKILL.md").read_text(encoding="utf-8"))
+            less = [name for name in SKILLS if name != "ui-craft"]
+            self.run_script(script, "--uninstall", "--skill", "ui-craft")
+            self.assertEqual(self.installed(), less)
             self.run_script(script, "--update")
-            self.assertEqual(self.installed(), SKILLS)
+            self.assertEqual(self.installed(), less)
             self.run_script(script)
+            self.assertEqual(self.installed(), SKILLS)
         self.each(test)
 
-    def test_one_skill_brings_no_agents(self):
+    def test_one_skill_then_one_more(self):
         def test(script):
             self.run_script(script, "--skill", "ui-craft")
             self.assertEqual(self.installed(), ["ui-craft"])
             self.run_script(script, "--update")
             self.assertEqual(self.installed(), ["ui-craft"])
-            self.run_script(script, "--skill", "agents")
-            self.assertEqual(self.installed(), ["ui-craft", "agents"])
-        self.each(test)
-
-    def test_an_agent_of_the_user_with_the_same_name(self):
-        def test(script):
-            self.write_mine()
-            self.assertIn("nothing was installed", self.run_script(script, "--skill", "agents", ok=False))
-            self.run_script(script, "--uninstall")
-            self.assertIn("SKIPPED    agents", self.run_script(script))
-            self.assertEqual(self.installed(), SKILLS)
-            self.assertFalse(self.link.exists())
-            self.assertIn("your own agent", self.run_script(script, "--list"))
-            self.run_script(script, "--uninstall")
-            self.assert_mine()
-            self.assertEqual(self.installed(), [])
-            (self.agents / "mine.md").unlink()
-            self.run_script(script)
-            self.write_mine()
-            self.run_script(script, "--update")
-            self.assertEqual(self.installed(), SKILLS + ["agents"])
-            self.run_script(script, "--uninstall")
-            self.assert_mine()
-            self.run_script(script, "--uninstall")
+            self.run_script(script, "--skill", "readme-writer")
+            self.assertEqual(self.installed(), ["readme-writer", "ui-craft"])
         self.each(test)
 
     def test_a_folder_of_the_user_in_our_place(self):
         def test(script):
-            self.link.mkdir(parents=True)
-            (self.link / "notes.txt").write_text("mine", encoding="utf-8")
-            self.assertIn("SKIPPED    agents", self.run_script(script))
-            self.run_script(script, "--uninstall", "--skill", "agents", ok=False)
+            self.write_mine()
+            self.assertIn("no skill was installed", self.run_script(script, "--skill", "ui-craft", ok=False))
+            self.assertIn("SKIPPED    ui-craft", self.run_script(script))
+            self.assertEqual(self.installed(), [name for name in SKILLS if name != "ui-craft"])
+            self.run_script(script, "--uninstall", "--skill", "ui-craft", ok=False)
             self.run_script(script, "--uninstall")
-            self.assertEqual((self.link / "notes.txt").read_text(encoding="utf-8"), "mine")
+            self.assert_mine()
         self.each(test)
 
 
@@ -169,30 +148,24 @@ class Install(Case):
 
     def test_link_and_copy(self):
         self.run_script(self.script)
-        self.assertEqual(self.installed(), SKILLS + ["agents"])
-        self.assertTrue(os.path.samefile(self.link / "argus.md", ROOT / "agents/argus.md"))
         self.run_script(self.script)
-        self.run_script(self.script, "--skill", "agents")
-        remove_links = [self.link] + [self.config / "skills" / name for name in SKILLS]
-        for link in remove_links:
-            os.rmdir(link) if WINDOWS else os.unlink(link)
-        self.run_script(self.script, "--copy", "--skill", "agents")
-        self.assertEqual(self.installed(), ["agents"])
-        self.assertFalse(os.path.samefile(self.link / "argus.md", ROOT / "agents/argus.md"))
-        self.assertTrue((ROOT / "agents/argus.md").is_file())
+        self.assertEqual(self.installed(), SKILLS)
+        self.assertTrue(os.path.samefile(self.skills / "ui-craft/SKILL.md", ROOT / "skills/ui-craft/SKILL.md"))
+        for name in SKILLS:
+            os.rmdir(self.skills / name) if WINDOWS else os.unlink(self.skills / name)
+        self.run_script(self.script, "--copy", "--skill", "ui-craft")
+        self.assertEqual(self.installed(), ["ui-craft"])
+        self.assertFalse(os.path.samefile(self.skills / "ui-craft/SKILL.md", ROOT / "skills/ui-craft/SKILL.md"))
+        self.assertTrue((ROOT / "skills/ui-craft/SKILL.md").is_file())
 
     def test_things_of_the_user_stay(self):
         self.write_mine()
-        self.assertIn("REFUSED", self.run_script(self.script, "--force", ok=False))
-        self.assert_mine()
-        self.assertEqual(self.installed(), SKILLS)
-        (self.agents / "mine.md").unlink()
-        self.link.mkdir()
-        (self.link / "notes.txt").write_text("mine", encoding="utf-8")
         self.assertIn("REFUSED", self.run_script(self.script, ok=False))
+        self.assert_mine()
+        self.assertEqual(self.installed(), [name for name in SKILLS if name != "ui-craft"])
         self.run_script(self.script, "--force")
-        self.assertEqual(self.installed(), SKILLS + ["agents"])
-        self.assertEqual(len(list((self.config / "skills-backup").glob("agents-*/notes.txt"))), 1)
+        self.assertEqual(self.installed(), SKILLS)
+        self.assertEqual(len(list((self.config / "skills-backup").glob("ui-craft-*/notes.txt"))), 1)
 
 
 if __name__ == "__main__":

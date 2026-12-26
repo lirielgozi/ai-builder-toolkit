@@ -1,16 +1,12 @@
-# Link every skill in this repo, and the two agents, into Claude Code (Windows).
+# Link every skill in this repo into Claude Code (Windows).
 #   .\install.ps1              link into %USERPROFILE%\.claude\skills (every project)
 #   If scripts are disabled:  powershell -ExecutionPolicy Bypass -File .\install.ps1
 #   .\install.ps1 -Copy        copy instead of linking
-#   .\install.ps1 -Project     install into .\.claude of the current directory
+#   .\install.ps1 -Project     install into .\.claude\skills of the current directory
 #   .\install.ps1 -Skill ui-craft   only this skill (use commas for more)
-#   .\install.ps1 -Skill agents     only the agents argus and atlas
 #   .\install.ps1 -Force       replace a real folder with a skill's name; the old
 #                              folder is moved to skills-backup, next to the skills
 #                              folder, so Claude Code does not load it twice
-# The agents go into agents\ai-engineer-toolkit, next to the skills folder. They
-# are left out when you have an agent of your own called argus or atlas.
-# The hooks, strict mode included, come only with the plugin.
 # Only folders named like a skill in this repo are touched; everything else in
 # the target folder is left as it is. An existing link is replaced (only the
 # link is removed); a real folder is left alone unless -Force is given.
@@ -24,47 +20,21 @@ $target = if ($Project) { Join-Path $PWD ".claude\skills" }
 # With powershell -File, "a,b" arrives as one string.
 $only = @($Skill | ForEach-Object { $_ -split "," } | Where-Object { $_ })
 foreach ($name in $only) {
-  if ($name -ne "agents" -and -not (Test-Path -LiteralPath (Join-Path $repo "skills\$name\SKILL.md"))) {
+  if (-not (Test-Path -LiteralPath (Join-Path $repo "skills\$name\SKILL.md"))) {
     Write-Host "no skill called $name in $repo\skills"; exit 1
   }
 }
 New-Item -ItemType Directory -Force $target | Out-Null
-$agents = Join-Path (Split-Path -Parent $target) "agents"
 $refused = @()
 
-# Files of the user that already define an agent called argus or atlas.
-# Claude Code loads only one agent for each name.
-function Get-SameAgents {
-  if (-not (Test-Path -LiteralPath $agents)) { return }
-  Get-ChildItem -LiteralPath $agents -Filter *.md -File -Recurse |
-    Where-Object { -not $_.FullName.StartsWith("$agents\ai-engineer-toolkit\", [StringComparison]::OrdinalIgnoreCase) } |
-    Where-Object { Select-String -LiteralPath $_.FullName -Pattern "^name:\s*[`"']?(argus|atlas)[`"']?\s*$" -Quiet } |
-    ForEach-Object { $_.FullName }
-}
-
-$sources = @(Get-ChildItem (Join-Path $repo "skills") -Directory) + @(Get-Item (Join-Path $repo "agents"))
-$sources | ForEach-Object {
+Get-ChildItem (Join-Path $repo "skills") -Directory | ForEach-Object {
   # Keep the name: inside catch, $_ is the error, not this folder.
   $name = $_.Name
   if ($only.Count -and $only -notcontains $name) { return }
   $src  = $_.FullName
   $dest = Join-Path $target $name
-  $main = "SKILL.md"
-  $isAgents = $src -eq (Join-Path $repo "agents")
-  if ($isAgents) { $dest = Join-Path $agents "ai-engineer-toolkit"; $main = "argus.md" }
-  if (-not (Test-Path (Join-Path $src $main))) { Write-Host "  skip $name (no $main)"; return }
+  if (-not (Test-Path (Join-Path $src "SKILL.md"))) { Write-Host "  skip $name (no SKILL.md)"; return }
   $item = Get-Item -LiteralPath $dest -Force -ErrorAction SilentlyContinue
-  if ($isAgents) {
-    $isLink = $item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)
-    $mine = @(Get-SameAgents)
-    if ($mine.Count -and -not $isLink) {
-      Write-Host "  REFUSED   agents: you have your own agent called argus or atlas. Left as it is:"
-      Write-Host "            $($mine -join ', ')"
-      $script:refused += $name
-      return
-    }
-    New-Item -ItemType Directory -Force $agents | Out-Null
-  }
   if ($item) {
     if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
       # A junction or symlink: remove the link only. Remove-Item -Recurse on a
@@ -99,16 +69,15 @@ $sources | ForEach-Object {
       Write-Host "  junction  $name  (symlink unavailable)"
     }
   }
-  if (-not (Test-Path (Join-Path $dest $main))) {
-    Write-Error "  FAILED ${name}: $main not reachable at $dest"; exit 1
+  if (-not (Test-Path (Join-Path $dest "SKILL.md"))) {
+    Write-Error "  FAILED ${name}: SKILL.md not reachable at $dest"; exit 1
   }
 }
 
 Write-Host ""
 if ($refused.Count) {
-  Write-Host "Not installed: $($refused -join ', '). The lines above say why."
-  Write-Host "-Force moves a real folder aside (into skills-backup, next to the skills folder) and installs."
-  Write-Host "It never moves an agent of yours. Rename that agent or move its file, then run this again."
+  Write-Host "Not installed: $($refused -join ', '). A real folder with that name is in $target."
+  Write-Host "Rerun with -Force to move it aside (into skills-backup, next to that folder) and install."
   exit 1
 }
-Write-Host "Done. Restart Claude Code; skills and agents load at startup."
+Write-Host "Done. Restart Claude Code; skills load at startup."
