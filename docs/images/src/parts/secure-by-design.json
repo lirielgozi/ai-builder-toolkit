@@ -1,1 +1,4 @@
-{"headline":"One page forgot to ask for a login. The test found it.","alt":"Rule AC-03, a test walks every route without a session. Four of five pages answered as planned and /export opened to anyone. After the fix the test passes."}
+{
+  "headline": "Launch\nwithout the\nfear of\ngetting\nhacked.",
+  "alt": "Launch without the fear of getting hacked. A test of five pages without a login finds that /export opens to anyone. After the fix the test passes."
+}
