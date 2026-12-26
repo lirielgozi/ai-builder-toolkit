@@ -29,11 +29,6 @@ Already have a project? Start at any step.
 
 ## Install
 
-> [!NOTE]
-> The repository is private for now, so the terminal lines below do not work yet. The plugin commands work
-> for accounts with access. For the terminal, clone the repository and run `bash get.sh`, or on Windows
-> `powershell -ExecutionPolicy Bypass -File .\get.ps1`.
-
 **Inside [Claude Code](https://code.claude.com/docs/en/overview)**, type these two lines, one at a time:
 
 ```text
