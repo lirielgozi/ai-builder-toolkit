@@ -8,7 +8,17 @@
     {
       "name": "toolkit",
       "source": "./",
-      "description": "Every skill in the toolkit: readme-writer, secure-by-design, ui-craft.",
+      "description": "Every skill in the toolkit: infra-as-code, readme-writer, secure-by-design, ui-craft.",
+      "author": {
+        "name": "lirielgozi"
+      },
+      "homepage": "https://github.com/lirielgozi/ai-engineer-toolkit",
+      "license": "MIT"
+    },
+    {
+      "name": "infra-as-code",
+      "source": "./skills/infra-as-code",
+      "description": "Writes, structures, reviews and safely changes AWS infrastructure in OpenTofu or Terraform, with one fixed layout.",
       "author": {
         "name": "lirielgozi"
       },

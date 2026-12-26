@@ -1,0 +1,15 @@
+<style>
+.stage{left:312px;display:grid;grid-template-columns:276px 194px;grid-template-rows:236px 152px;gap:14px;padding-top:34px}
+.t{position:relative;border-radius:20px;background:var(--p-card);display:grid;place-items:center;overflow:hidden;color:var(--ink)}
+.q{background:light-dark(#dfe7f6,#232c40)}
+.two{display:grid;grid-template-rows:1fr 1fr;gap:12px}
+/* The control part of a snippet only, without its own demo buttons */
+.uc-card-flip>button,.uc-card-flip .floor{display:none!important}
+</style>
+<div class="t q"><div style="zoom:.98">{{snippet:surfaces/featured-plan}}</div></div>
+<div class="t" style="background:#ffd64d"><div style="width:230px;rotate:-8deg;translate:26px 0"><div style="zoom:1.35">{{snippet:surfaces/card-flip}}</div></div></div>
+<div class="two">
+  <div class="t"><div style="zoom:1.12;width:226px">{{snippet:controls/toggle-squash}}</div></div>
+  <div class="t q"><div style="zoom:.97;width:262px;display:grid">{{snippet:controls/tab-glide}}</div></div>
+</div>
+<div class="t" style="background:light-dark(#fff,#171b22)"><div style="zoom:.96">{{snippet:buttons/lit-button}}</div></div>

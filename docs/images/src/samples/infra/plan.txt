@@ -1,0 +1,18 @@
+# aws_iam_policy.app will be created
+# aws_iam_role.ci[0] will be created
+# aws_iam_role_policy.ci[0] will be created
+# aws_s3_bucket.this["photos"] will be created
+# aws_s3_bucket.this["releases"] will be created
+# aws_s3_bucket_lifecycle_configuration.this["photos"] will be created
+# aws_s3_bucket_lifecycle_configuration.this["releases"] will be created
+# aws_s3_bucket_ownership_controls.this["photos"] will be created
+# aws_s3_bucket_ownership_controls.this["releases"] will be created
+# aws_s3_bucket_policy.this["photos"] will be created
+# aws_s3_bucket_policy.this["releases"] will be created
+# aws_s3_bucket_public_access_block.this["photos"] will be created
+# aws_s3_bucket_public_access_block.this["releases"] will be created
+# aws_s3_bucket_server_side_encryption_configuration.this["photos"] will be created
+# aws_s3_bucket_server_side_encryption_configuration.this["releases"] will be created
+# aws_s3_bucket_versioning.this["photos"] will be created
+# aws_s3_bucket_versioning.this["releases"] will be created
+Plan: 17 to add, 0 to change, 0 to destroy.

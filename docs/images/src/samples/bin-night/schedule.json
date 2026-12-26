@@ -1,0 +1,17 @@
+{
+  "street": "Mill Lane",
+  "outBy": "19:00",
+  "bins": {
+    "food":    { "name": "Food",    "color": "#17a673", "holds": "Peelings, leftovers, tea bags" },
+    "paper":   { "name": "Paper",   "color": "#1f55e6", "holds": "Paper, card, flat boxes" },
+    "plastic": { "name": "Plastic", "color": "#ffcf2e", "holds": "Bottles, tubs, cans" },
+    "rest":    { "name": "Rest",    "color": "#56657a", "holds": "What is left over" }
+  },
+  "pickups": [
+    { "bin": "food",    "first": "2026-01-07", "everyDays": 7 },
+    { "bin": "paper",   "first": "2026-01-07", "everyDays": 14 },
+    { "bin": "plastic", "first": "2026-01-14", "everyDays": 14 },
+    { "bin": "rest",    "first": "2026-01-09", "everyDays": 14 }
+  ],
+  "moved": { "2026-04-03": "2026-04-04", "2026-12-25": "2026-12-28" }
+}

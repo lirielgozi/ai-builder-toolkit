@@ -1,0 +1,16 @@
+<style>
+.tree{left:0;top:34px;width:216px;height:402px;padding:22px 20px}
+.tree p{margin:0;display:flex;gap:11px;align-items:center;height:59px;font-size:23px}
+.tree p+p{padding-left:16px}
+.tree svg{width:30px;height:30px;flex:none;fill:var(--p-solid)}
+.tree .on{margin:0 -8px 0 8px;padding-left:8px!important;border-radius:10px;background:var(--p-tint);font-weight:600}
+.plan{left:234px;top:34px;width:236px;height:402px;padding:22px 24px}
+.plan h2{margin:0 0 10px;font-size:25px;font-weight:650;letter-spacing:-.02em}
+.plan div{display:flex;align-items:baseline;gap:12px;border-top:1.5px solid var(--p-line);height:100px;padding-top:18px}
+.plan b{font-size:56px;line-height:1;letter-spacing:-.03em;font-weight:680}
+.plan div:first-of-type{height:120px;color:var(--p-text)}.plan div:first-of-type b{font-size:82px}
+.plan span{font-size:23px}
+.plan em{display:block;margin-top:0;font-style:normal;font-size:22px;color:var(--p-muted)}
+</style>
+<div class="card tree">{{tree}}</div>
+<div class="card plan"><h2>Plan for stage</h2>{{plan}}</div>
