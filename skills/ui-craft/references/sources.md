@@ -1,6 +1,6 @@
 # Sources and credits
 
-This skill grew from a study of nine public reels in December 2026. Their ideas shaped the rules and
+This skill grew from a study of ten public reels in December 2026. Their ideas shaped the rules and
 the choice of effects. The snippets were rebuilt from scratch, by watching how each effect behaves
 and then writing new code for it. No source files, paid material or prompts from the creators were
 used, and none of them has reviewed or endorsed this skill.
@@ -16,6 +16,7 @@ used, and none of them has reviewed or endorsed this skill.
 | 7 | David Mraz, who also made reel 1 | A bento grid whose named areas change at each width, in a frame you can resize | https://www.facebook.com/reel/2391411825139165 |
 | 8 | Charles Liu, who also made reel 4 | Gradients of several colours grown from a pale base, with grain. He credits Palak and Mai (`mai_designlabo`) for inspiration | https://www.facebook.com/reel/2260751424834691 |
 | 9 | Charles Liu | Twenty principles of UX and animation, before and after. He credits Raphael Salaja, The Illusion of Life, Laws of UX by Jon Yablonski and Emil Kowalski | https://www.facebook.com/reel/2159540624770411 |
+| 10 | Calvin Moses. The poster is credited on screen to @awe0_io | 36 Ways to Change a Number: digits that roll by direction, a price that drops, and a total followed by its change | https://www.facebook.com/share/v/1PjQavcpq7/ |
 
 A few short CSS rules are close to what reels 4 and 5 showed on screen, because the technique is the
 rule itself: the radius subtraction, the carousel mask and the four shadow layers. The same goes for
@@ -42,6 +43,8 @@ from one.
 | Keep animation under 300 ms, never at a constant speed (9) | A good default for small moves. Large and rare moves take longer, and progress is linear | His own best examples run longer, and a bar that eases misreports the work |
 | 24 by 24 px shown as the bad target (9) | 24 is the WCAG 2.2 AA minimum, 44 is AAA and our recommendation | Small is allowed, large is kinder |
 | Accept whatever people type (9) | Accept it, show what was understood, and ask when it can mean two things | 03/04 is April in one country and March in another |
+| Totals that count up through every value (10) | The real value at once, and only the changed digits roll | A count up shows numbers that were never true |
+| Scramble, slot machine, blur and particles shown beside everyday numbers (10) | Only for games and posters | They hide the number while they run |
 | 300 ms highlighted as the right duration | Depends on size, distance and how often it is seen | One number does not fit a toggle and a side panel |
 
 ## References used for checking

@@ -1,0 +1,125 @@
+<!--
+title: Total that updates
+use: A key figure on a dashboard when someone asks for fresh data, so they see what changed and by how much.
+avoid: Counting up when it scrolls into view, bank balances and checkout totals, or figures that change every second.
+try: Press Refresh a few times
+source: reel 10
+-->
+<style>
+/* Where a wheel stands. A registered number, so a transition can turn it and new data can turn it again half way. */
+@property --uc-total-update-at{syntax:"<number>";inherits:true;initial-value:0}
+.uc-total-update{width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-total-update *{box-sizing:border-box}
+.uc-total-update .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.uc-total-update .top b{display:block;font-size:16px}
+.uc-total-update .top small,.uc-total-update .since{color:var(--muted);font-size:13px}
+.uc-total-update button{display:flex;align-items:center;gap:7px;height:44px;padding:0 16px 0 13px;border:0;border-radius:99px;background:var(--field);color:var(--ink);font:inherit;font-weight:650;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out)}
+.uc-total-update button:active{scale:.96;transition-duration:var(--fast)}
+.uc-total-update button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.uc-total-update svg{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.uc-total-update button svg{width:17px;height:17px;rotate:calc(var(--turn,0)*1turn);transition:rotate 600ms var(--ease-out)}
+.uc-total-update .figure{height:58px;margin:10px 0 6px;font-size:44px;font-weight:650;line-height:58px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.uc-total-update .wheels{display:flex;user-select:none;-webkit-user-select:none}
+/* Every column is as wide as a hidden 0, so no digit can push another. The sign and the comma are plain text. */
+.uc-total-update .col{position:relative;overflow:hidden;color:transparent;-webkit-mask:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(transparent,#000 18%,#000 82%,transparent);transition:--uc-total-update-at 700ms var(--ease-out)}
+.uc-total-update .col i{position:absolute;inset:0;color:var(--ink);font-style:normal;transform:translateY(calc((mod(var(--n) - var(--uc-total-update-at) + 5,10) - 5)*100%))}
+.uc-total-update .foot{display:flex;align-items:center;gap:8px;height:28px;white-space:nowrap}
+.uc-total-update .badge{display:flex;align-items:center;gap:4px;height:28px;padding:0 11px 0 8px;border-radius:99px;background:var(--field);font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;transform-origin:0 50%}
+.uc-total-update .badge[hidden]{display:none}
+.uc-total-update .badge svg{width:14px;height:14px;transition:none}
+.uc-total-update .badge[data-way=up]{background:color-mix(in oklab,var(--good) 14%,var(--surface));color:var(--good)}
+.uc-total-update .badge[data-way=down] svg{rotate:180deg}
+.uc-total-update .badge[data-way=same]{padding-left:11px}
+.uc-total-update .badge[data-way=same] svg{display:none}
+/* First the total, then what changed. The line waits until the digits are nearly still. */
+.uc-total-update .foot[data-pop] .badge{animation:uc-total-update-pop 320ms var(--spring) 480ms backwards}
+.uc-total-update .foot[data-pop] .since{animation:uc-total-update-fade var(--base) 480ms backwards}
+@keyframes uc-total-update-pop{from{opacity:0;transform:scale(.6)}}
+@keyframes uc-total-update-fade{from{opacity:0}}
+.uc-total-update .say,.uc-total-update[data-ready] .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){
+  .uc-total-update .col,.uc-total-update button,.uc-total-update button svg{transition:none}
+  .uc-total-update button:active{scale:none}
+  .uc-total-update .foot[data-pop]>*{animation:none}
+}
+</style>
+<div class="uc-total-update">
+  <div class="top">
+    <span><b>Open orders</b><small>Made up figures</small></span>
+    <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3.5V8h-4.5"/></svg>Refresh</button>
+  </div>
+  <div class="figure"><span class="plain">$48,920</span></div>
+  <div class="foot">
+    <span class="badge" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span></span></span>
+    <span class="since">Refresh to see what changed</span>
+  </div>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  const AT = '--uc-total-update-at';
+  const SAMPLE = [51385, 51045, 51045, 53210, 48920]; // invented. Two are equal, because fresh data is often the same
+  const money = n => '$' + n.toLocaleString('en-US');
+  const make = (cls, text) => Object.assign(document.createElement('span'), { className: cls, textContent: text });
+  document.querySelectorAll('.uc-total-update').forEach(root => {
+    const figure = root.querySelector('.figure'), plain = root.querySelector('.plain'), badge = root.querySelector('.badge');
+    const foot = root.querySelector('.foot'), since = root.querySelector('.since'), say = root.querySelector('[role=status]'), button = root.querySelector('button');
+    const box = make('wheels', '');
+    box.setAttribute('aria-hidden', 'true');
+    figure.append(box);
+    let now = 0, cols = [], timer = 0, next = 0;
+    // A fresh set of columns standing on the right digits. Needed at the start and when the number gets longer or shorter.
+    function build(text) {
+      cols = [];
+      box.replaceChildren(...[...text].map(c => {
+        if (c < '0' || c > '9') return make('mark', c);
+        const el = make('col', '0');
+        for (let n = 0; n < 10; n++) {
+          const i = document.createElement('i');
+          i.textContent = n; i.style.setProperty('--n', n); el.append(i);
+        }
+        el.style.setProperty(AT, c);
+        cols.push({ el, now: +c });
+        return el;
+      }));
+    }
+    function draw(n) {
+      const text = money(n), digits = text.replace(/\D/g, ''), up = n > now;
+      now = n;
+      plain.textContent = text; // the true value is there at once, the wheels only follow
+      if (digits.length !== cols.length) return build(text);
+      cols.forEach((col, k) => {
+        const to = +digits[k];
+        if (to === col.now) return; // only the digits that changed move
+        col.now = to;
+        // Start from where the wheel is at this moment. More turns up, less turns down.
+        const at = parseFloat(getComputedStyle(col.el).getPropertyValue(AT)) || 0;
+        let way = (((up ? to - at : at - to) % 10) + 10) % 10;
+        if (way > 9.5) way -= 10;
+        col.el.style.setProperty(AT, Math.round(at + (up ? way : -way)));
+      });
+    }
+    // Call this when fresh data has arrived. Never from a scroll listener.
+    function update(n) {
+      const by = n - now, words = by ? `${by > 0 ? 'Up' : 'Down'} ${money(Math.abs(by))}` : 'No change';
+      draw(n);
+      badge.lastElementChild.textContent = words;
+      badge.dataset.way = by > 0 ? 'up' : by < 0 ? 'down' : 'same';
+      badge.hidden = false;
+      since.textContent = 'since last refresh';
+      foot.removeAttribute('data-pop');
+      void foot.offsetWidth; // lets the same animation start again
+      foot.dataset.pop = '';
+      clearTimeout(timer); // one sentence at the end, not one for each step
+      timer = setTimeout(() => { say.textContent = `Open orders ${money(n)}. ${words} since last refresh`; }, 700);
+    }
+    draw(+plain.textContent.replace(/\D/g, ''));
+    root.dataset.ready = '';
+    let turns = 0;
+    button.addEventListener('click', () => {
+      button.style.setProperty('--turn', ++turns);
+      update(SAMPLE[next++ % SAMPLE.length]); // fetch here. Until the answer comes, the old figure stays as it is
+    });
+  });
+})();
+</script>

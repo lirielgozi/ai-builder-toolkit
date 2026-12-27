@@ -25,6 +25,9 @@ The files are written to run side by side in a demo. Change these parts in real 
 | `error-shake` | Its rule for a valid reference is made up. Put your own check and words there, and let the server have the last word |
 | `forgiving-date` | It reads English month and day names, and a date without a year becomes the next one. For birthdays ask for the year. Send the hidden field, which needs a `name` |
 | `card-flip` | The button and the two sides are one thing. Keep `inert` on the hidden side, above all if a side holds links |
+| `stepper-roll` | The price, the range and the words are samples. Let the server work out the total that is charged |
+| `price-drop` | The code always works here. Check it on the server, take both prices from there, and strike only a price that was really charged |
+| `total-update` | The figures are made up. Call `update` with your own number when the answer arrives, and show an error if it does not |
 | `check-pop` | It is a checkbox for one item, not a success screen |
 | `highlight-outside` | It draws the bar with `::before`. On a `tr` that adds a cell and breaks the columns, so give the row's cells a background instead |
 
@@ -48,6 +51,7 @@ The files are written to run side by side in a demo. Change these parts in real 
 | Switch between a few views | `tab-glide` | `controls/tab-glide.html` | Two to five views of one thing | Main navigation, or labels of very different lengths |
 | Search in a tight header | `search-expand` | `controls/search-expand.html` | Search that is used now and then | Pages where search is the main way in |
 | A slider with a live value | `slider-tilt` | `controls/slider-tilt.html` | One playful number, such as a budget | Technical sliders in rows, or exact entry |
+| A quantity whose digits roll | `stepper-roll` | `controls/stepper-roll.html` | Small amounts changed a step at a time: tickets, seats, items in a cart | Large numbers or exact amounts, which want a plain field |
 | A date typed any way people like | `forgiving-date` | `controls/forgiving-date.html` | Dates people know or copy: a birthday, a delivery, an invoice | Picking a free day, which wants a calendar. Passwords and amounts of money |
 | A clear focus ring | `focus-ring` | `controls/focus-ring.html` | Every control on every page | Never leave it out |
 
@@ -68,6 +72,8 @@ The files are written to run side by side in a demo. Change these parts in real 
 |---|---|---|---|---|
 | A like worth remembering. **Signature** | `liquid-heart` | `feedback/liquid-heart.html` | A rare, fond moment. It fills with red and ends in small heart fireworks | Feeds, and anything people do every day |
 | A like with a count | `like-roll` | `feedback/like-roll.html` | Lists, posts and comments | Counts that change by themselves all the time |
+| Show that a price went down | `price-drop` | `feedback/price-drop.html` | A code, a membership or a sale that really lowers the price in view | An earlier price that was not truly charged |
+| Show what fresh data changed | `total-update` | `feedback/total-update.html` | A key figure that someone refreshes now and then | Count ups on scroll, balances, checkout totals, or figures that change every second |
 | Keep something for later | `save-sparkle` | `feedback/save-sparkle.html` | Saving one recipe, place or article from its own card | Every row of a list, or saving a document |
 | Refuse a wrong value | `error-shake` | `feedback/error-shake.html` | A short form sent with a value that cannot work | While someone types, or errors that are not theirs |
 | A small "done" | `check-pop` | `feedback/check-pop.html` | A finished step or a completed task | Every row of a long checklist |
