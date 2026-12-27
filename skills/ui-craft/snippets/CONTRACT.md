@@ -2,11 +2,11 @@
 
 One effect per file: `snippets/<group>/<slug>.html`. The demo page is generated from these files, so the code a reader copies is the code that runs.
 
-Groups: `buttons`, `controls`, `surfaces`, `feedback`, `entrances`, `page`, `loops`, `craft`.
+Groups: `numbers`, `buttons`, `controls`, `surfaces`, `feedback`, `entrances`, `page`, `loops`, `craft`.
 
 ## File layout, in this order
 
-1. An HTML comment with one `key: value` per line: `title`, `use` (when to reach for it), `avoid` (when not to), `try` (what the visitor does, such as "Click it" or "Hold it down"), `source` (`reel 6`, `reels 1, 6` or `added`), optional `size: wide` or `size: full`, optional `order` number.
+1. An HTML comment with one `key: value` per line: `title`, `use` (when to reach for it), `avoid` (when not to), `try` (what the visitor does, such as "Click it" or "Hold it down"), optional `size: wide` or `size: full`, optional `order` number.
 2. One `<style>` block.
 3. The markup, with one root element that has class `uc-<slug>`.
 4. Optional single `<script>` block.
