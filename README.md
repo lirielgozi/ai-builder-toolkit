@@ -209,8 +209,7 @@ of a generated page in your code. If your project has its own design system, tha
 
 **Not for** README files, infographics, charts or slide decks.
 
-[Read the skill](skills/ui-craft/SKILL.md) · [Browse the snippets](skills/ui-craft/references/snippets.md) ·
-[Credits for the ideas](skills/ui-craft/references/sources.md)
+[Read the skill](skills/ui-craft/SKILL.md) · [Browse the snippets](skills/ui-craft/references/snippets.md)
 
 ## infra-as-code
 

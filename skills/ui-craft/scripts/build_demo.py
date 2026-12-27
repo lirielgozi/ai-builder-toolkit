@@ -22,6 +22,7 @@ OUT = ROOT / "demo" / "index.html"
 
 # slug, title, one line of introduction, layout, items per row by span on a 12 column grid
 GROUPS = [
+    ("numbers", "Numbers", "Amounts, prices and totals that show what changed. The true value is there from the first frame.", "stack", [(4, 4, 4)]),
     ("buttons", "Buttons", "The part people press most. Each one says it was pressed, then says what happened.", "stack", [(3, 3, 3, 3)]),
     ("controls", "Controls", "Switches, fields, menus and sliders that follow the hand and stay usable from a keyboard.", "beside", [(6, 6)]),
     ("surfaces", "Surfaces", "Cards, panels and dialogs that move as one object instead of blinking in and out.", "stack", [(5, 7), (7, 5)]),
@@ -31,7 +32,7 @@ GROUPS = [
     ("loops", "Loops", "Fifty six small animations in two inks. One part moves, the rest holds still.", "row", [(12,)]),
     ("craft", "Craft", "Details that hold still. Each one is a rule you can check by looking.", "stack", [(6, 6), (4, 4, 4)]),
 ]
-REQUIRED = ("title", "use", "avoid", "try", "source")
+REQUIRED = ("title", "use", "avoid", "try")
 OPTIONAL = ("size", "order", "rule")
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
@@ -165,8 +166,6 @@ def read_snippet(path, group):
         errors.append("size can only be 'wide' or 'full'")
     if not re.fullmatch(r"-?\d+", head.get("order", "0")):
         errors.append("order must be a whole number")
-    if head.get("source") and not re.fullmatch(r"added|reels? \d+(, ?\d+)*(, added)?", head["source"]):
-        errors.append(f"source must look like 'reel 6', 'reels 1, 6' or 'added', not '{head['source']}'")
     for k, v in head.items():
         if ";" in v:
             errors.append(f"semicolon in the prose of '{k}'")
@@ -360,7 +359,7 @@ def build(parts):
         "TOKENS": tokens.strip(),
         "SHELL_CSS": (SRC / "shell.css").read_text(encoding="utf-8").strip(),
         "PART_CSS": "\n".join(f"<style>{s['css']}</style>" for s in flat),
-        "LINKS": "".join(f'<a href="#{g[0]}">{g[1]}</a>' for g in used) + '<a href="#sources">Sources</a>',
+        "LINKS": "".join(f'<a href="#{g[0]}">{g[1]}</a>' for g in used),
         "COUNT": str(len(flat)),
         "BANDS": "\n".join(bands),
         "DATA": blob,
