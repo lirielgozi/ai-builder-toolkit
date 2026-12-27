@@ -1,0 +1,70 @@
+<!--
+title: Big count after an action
+use: One large total that jumps because of something the person just did, such as an import or a merge.
+avoid: Counting on scroll or when the page opens, and invented marketing totals. Use it only after an action, and not for money.
+try: Press Import, then Undo
+order: 16
+-->
+<style>
+.uc-big-count{width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-big-count *{box-sizing:border-box}
+.uc-big-count .title{display:block;font-size:16px}
+.uc-big-count .title+small{color:var(--muted);font-size:13px}
+/* The box is as wide as the longest total from the start. */
+.uc-big-count .num{display:block;min-width:6ch;margin-top:6px;font-size:70px;font-weight:750;line-height:1.15;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.uc-big-count .note{height:20px;margin:0 0 16px;color:var(--muted);font-variant-numeric:tabular-nums}
+.uc-big-count .note b{color:var(--accent)}
+.uc-big-count button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--field);color:var(--ink);font:inherit;font-weight:650;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out)}
+.uc-big-count button.main{background:var(--solid);color:var(--on-solid)}
+.uc-big-count button:active{scale:.96;transition-duration:var(--fast)}
+.uc-big-count button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.uc-big-count button{width:100%}
+.uc-big-count .say,.uc-big-count[data-ready] .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){
+  .uc-big-count button{transition:none}
+  .uc-big-count button:active{scale:none}
+}
+</style>
+<div class="uc-big-count">
+  <b class="title">Contacts</b><small>Sample address book</small>
+  <span class="plain">980</span><span class="num" aria-hidden="true">980</span>
+  <p class="note">clients.csv is ready to import</p>
+  <button type="button" class="main">Import 11,500 contacts</button>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const BEFORE = 980, ADDED = 11500, TIME = 1500;
+  const text = n => Math.round(n).toLocaleString('en-US');
+  document.querySelectorAll('.uc-big-count').forEach(root => {
+    const plain = root.querySelector('.plain'), num = root.querySelector('.num'), note = root.querySelector('.note');
+    const say = root.querySelector('.say'), button = root.querySelector('button');
+    let shown = BEFORE, added = false, frame = 0, timer = 0;
+    function count(to) {
+      cancelAnimationFrame(frame);
+      const from = shown, start = performance.now(); // from what is on screen now, so a fast press never jumps
+      const step = now => {
+        const t = calm.matches || root.closest('[data-paused]') ? 1 : Math.min(1, Math.max(0, now - start) / TIME);
+        shown = t === 1 ? to : from + (to - from) * (1 - (1 - t) ** 5); // very fast, then a long soft landing
+        num.textContent = text(shown);
+        if (t < 1) frame = requestAnimationFrame(step);
+      };
+      step(start);
+    }
+    // Call this when the work is really finished, not while it runs.
+    button.addEventListener('click', () => {
+      added = !added;
+      const total = BEFORE + (added ? ADDED : 0);
+      plain.textContent = text(total); // the true total is there at once, the picture follows
+      note.innerHTML = added ? `<b>${text(ADDED)} added</b> from clients.csv` : 'clients.csv is ready to import';
+      button.textContent = added ? 'Undo import' : `Import ${text(ADDED)} contacts`;
+      button.classList.toggle('main', !added);
+      count(total);
+      clearTimeout(timer); // one sentence when the presses stop
+      timer = setTimeout(() => { say.textContent = `${text(total)} contacts`; }, 700);
+    });
+    root.dataset.ready = '';
+  });
+})();
+</script>

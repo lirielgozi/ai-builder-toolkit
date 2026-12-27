@@ -21,7 +21,7 @@ them in that order.
 | `references/color-and-depth.md` | OKLCH, one hue neutrals, borders, shadows, dark mode, gradients, photos | When colour, depth, contrast or dark mode needs work |
 | `references/components-and-states.md` | Every state of every control, forms, touch targets, destructive actions, accessibility | Step 5, when there are forms, dialogs or data |
 | `references/motion.md` | Durations, easing, springs, interruption, numbers that change, stagger, performance, reduced motion | When writing motion that no snippet covers, or when a number changes on screen |
-| `references/snippets.md` | The catalogue of effects: need, file, when to use it and when not | Step 6, to pick a file |
+| `references/snippets.md` | The catalogue of effects: numbers, specials, buttons, controls, surfaces, feedback, entrances, page, loops and craft, each with when to use it and when not | Step 6, to pick a file |
 | `snippets/<group>/<slug>.html` | One working effect per file, with `tokens.css` holding the shared values | Open only the file you picked |
 | `demo/index.html` | Every snippet on one page | When the user wants to see and choose |
 | `scripts/audit_ui.py` | Finds common tells and gaps in the code | Step 8 |
@@ -186,7 +186,8 @@ Ask in this order and stop at the first "no".
 3. **Which snippet fits?** Look it up in `references/snippets.md`. If none fits, build from the
    duration and easing table in `references/motion.md`.
 4. **Is there already a signature moment on this screen?** Allow one at most: a confetti finish, a
-   magnetic button, a liquid heart. Two compete and both lose.
+   magnetic button, a liquid heart. Two compete and both lose. The Specials group is playful numbers for games,
+   posters and launch pages, and never for prices or live data.
 
 Always: ease out for things arriving, exits quicker than entries, transitions that can be reversed
 half way, `transform` and `opacity` before anything else, and a reduced motion version that still

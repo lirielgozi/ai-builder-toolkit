@@ -1,0 +1,97 @@
+<!--
+title: Scoreboard point
+use: A score that someone keeps by hand, or a live match where a point is rare enough to notice.
+avoid: Fast changing scores, more than two sides, and money or stock figures dressed up as a game.
+try: Give each side a point, then press one side fast
+order: 7
+-->
+<style>
+.uc-scoreboard-point{width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-scoreboard-point *{box-sizing:border-box}
+.uc-scoreboard-point .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.uc-scoreboard-point .top b{display:block;font-size:16px}
+.uc-scoreboard-point .top small{color:var(--muted);font-size:13px}
+.uc-scoreboard-point .board{display:grid;grid-template-columns:1fr 14px 1fr;align-items:center;gap:0 6px;margin-top:10px}
+.uc-scoreboard-point .side{position:relative;height:92px;padding-bottom:5px;border-radius:var(--radius);background:var(--field);overflow:hidden}
+.uc-scoreboard-point .num{position:absolute;inset:0 0 5px;font-size:64px;font-weight:700;line-height:87px;letter-spacing:-.03em;text-align:center;font-variant-numeric:tabular-nums}
+.uc-scoreboard-point .line{position:absolute;inset:auto 0 0;height:5px;background:var(--accent);transform-origin:0 50%}
+.uc-scoreboard-point .line:not([data-on]){visibility:hidden}
+.uc-scoreboard-point .dots{display:grid;gap:12px;justify-items:center}
+.uc-scoreboard-point .dots::before,.uc-scoreboard-point .dots::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.uc-scoreboard-point button{height:44px;padding:0;border:0;border-radius:99px;background:var(--solid);color:var(--on-solid);font:inherit;font-weight:650;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out)}
+.uc-scoreboard-point .add{margin-top:10px}
+.uc-scoreboard-point .add[data-side="1"]{grid-column:3}
+.uc-scoreboard-point .new{padding:0 16px;background:var(--field);color:var(--ink)}
+.uc-scoreboard-point button:active{scale:.96;transition-duration:var(--fast)}
+.uc-scoreboard-point button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.uc-scoreboard-point .say,.uc-scoreboard-point .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){
+  .uc-scoreboard-point button{transition:none}
+  .uc-scoreboard-point button:active{scale:none}
+}
+</style>
+<div class="uc-scoreboard-point">
+  <div class="top">
+    <span><b>Garden table tennis</b><small>Friendly game</small></span>
+    <button type="button" class="new">Reset</button>
+  </div>
+  <p class="plain">Harbour 2, Hilltop 1</p>
+  <div class="board">
+    <div class="side" aria-hidden="true"><span class="num">2</span><i class="line"></i></div>
+    <span class="dots" aria-hidden="true"></span>
+    <div class="side" aria-hidden="true"><span class="num">1</span><i class="line"></i></div>
+    <button type="button" class="add" data-side="0" aria-label="Harbour, add one point">Harbour +1</button>
+    <button type="button" class="add" data-side="1" aria-label="Hilltop, add one point">Hilltop +1</button>
+  </div>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  const NAMES = ['Harbour', 'Hilltop'], MAX = 99;
+  const DROP = 'cubic-bezier(.3,1.3,.5,1)'; // lands a touch low and lifts back, like a plate on a hook
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll('.uc-scoreboard-point').forEach(root => {
+    const sides = [...root.querySelectorAll('.side')], lines = root.querySelectorAll('.line');
+    const plain = root.querySelector('.plain'), say = root.querySelector('.say');
+    const score = [2, 1];
+    let timer = 0;
+    // The new plate drops in from above on every change. It shows a new state, not more or less.
+    function drop(side) {
+      const plates = sides[side].querySelectorAll('.num'), old = plates[plates.length - 1];
+      const fresh = old.cloneNode();
+      fresh.textContent = score[side];
+      const place = getComputedStyle(old).transform; // where a half way plate is at this moment
+      plates.forEach(p => { if (p !== old) p.remove(); });
+      if (still.matches) return old.replaceWith(fresh);
+      old.getAnimations().forEach(a => a.cancel());
+      old.after(fresh);
+      old.animate([{ transform: place }, { transform: 'translateY(110%)' }], { duration: 180, easing: 'ease-in', fill: 'forwards' }).onfinish = () => old.remove();
+      fresh.animate([{ transform: 'translateY(-110%)' }, { transform: 'none' }], { duration: 300, delay: 40, easing: DROP, fill: 'backwards' });
+    }
+    // The line comes second, and marks who scored last.
+    function mark(side) {
+      lines.forEach((line, k) => {
+        line.getAnimations().forEach(a => a.cancel());
+        line.toggleAttribute('data-on', k === side);
+        if (k === side && !still.matches) line.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 300, delay: 320, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+      });
+    }
+    function tell(text) {
+      const now = NAMES.map((name, k) => `${name} ${score[k]}`).join(', ');
+      plain.textContent = now; // the true score is there at once, the plates only follow
+      clearTimeout(timer); // one sentence when the presses stop
+      timer = setTimeout(() => { say.textContent = `${text} ${now}`; }, 700);
+    }
+    root.querySelectorAll('.add').forEach(b => b.addEventListener('click', () => {
+      const side = +b.dataset.side;
+      if (score[side] === MAX) return;
+      score[side]++;
+      drop(side); mark(side); tell(`Point to ${NAMES[side]}.`);
+    }));
+    root.querySelector('.new').addEventListener('click', () => {
+      [0, 1].forEach(side => { if (score[side]) { score[side] = 0; drop(side); } });
+      mark(-1); tell('New game.');
+    });
+  });
+})();
+</script>

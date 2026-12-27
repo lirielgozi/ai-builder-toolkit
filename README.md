@@ -196,7 +196,7 @@ It settles the look first, then builds with ready parts that move, react and fee
 <sub>Six parts from the library, recorded on its demo page.</sub>
 
 A page looks generated when nobody made a decision about it. Here the decisions come first, and then more than
-50 ready snippets bring them to life. They are plain HTML, CSS and script, with nothing to install, and each one
+90 ready snippets bring them to life. They are plain HTML, CSS and script, with nothing to install, and each one
 says when to use it and when not to. Come and play: clone the repository and open
 [`skills/ui-craft/demo/index.html`](skills/ui-craft/demo/index.html) in a browser.
 

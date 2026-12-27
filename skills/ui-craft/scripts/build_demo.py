@@ -23,6 +23,7 @@ OUT = ROOT / "demo" / "index.html"
 # slug, title, one line of introduction, layout, items per row by span on a 12 column grid
 GROUPS = [
     ("numbers", "Numbers", "Amounts, prices and totals that show what changed. The true value is there from the first frame.", "stack", [(4, 4, 4)]),
+    ("specials", "Specials", "Playful numbers for games, posters, launch pages and fun moments. Not for prices or live data.", "stack", [(4, 4, 4)]),
     ("buttons", "Buttons", "The part people press most. Each one says it was pressed, then says what happened.", "stack", [(3, 3, 3, 3)]),
     ("controls", "Controls", "Switches, fields, menus and sliders that follow the hand and stay usable from a keyboard.", "beside", [(6, 6)]),
     ("surfaces", "Surfaces", "Cards, panels and dialogs that move as one object instead of blinking in and out.", "stack", [(5, 7), (7, 5)]),

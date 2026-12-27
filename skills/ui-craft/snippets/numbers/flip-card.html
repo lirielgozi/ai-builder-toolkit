@@ -1,0 +1,102 @@
+<!--
+title: Flip cards
+use: A small whole number that moves one step at a time, such as a day, a round or a lesson.
+avoid: Long numbers, prices, or values that jump by a lot. A flip for every change gets tiring in a tool used all day.
+try: Press Done today, then Undo
+order: 11
+-->
+<style>
+.uc-flip-card{width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-flip-card *{box-sizing:border-box}
+.uc-flip-card{display:grid;justify-items:center;text-align:center}
+.uc-flip-card .title{font-size:16px}
+.uc-flip-card .title+small{color:var(--muted);font-size:13px}
+/* The cards are dark in both themes, like the real ones, so they always read the dark side of the tokens. */
+.uc-flip-card .cards{color-scheme:dark;display:flex;gap:8px;margin:12px 0 16px;font-size:76px;font-weight:700;line-height:100px;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
+.uc-flip-card .card{position:relative;width:76px;height:100px;border-radius:12px;color:var(--ink);box-shadow:0 10px 18px -10px var(--shadow);perspective:420px}
+.uc-flip-card .half{position:absolute;inset:0 0 50%;overflow:hidden;border-radius:12px 12px 0 0;background:var(--raised);box-shadow:inset 0 1px 0 var(--line);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.uc-flip-card .half.low{inset:50% 0 0;border-radius:0 0 12px 12px;background:color-mix(in oklab,var(--raised) 82%,var(--sunk));box-shadow:none}
+.uc-flip-card .half i{display:block;height:100px;font-style:normal}
+.uc-flip-card .half.low i{margin-top:-50px}
+/* One flap with two faces. The front is the top half of one digit, the back is the lower half of the next. */
+.uc-flip-card .flap{position:absolute;inset:0 0 50%;transform-origin:50% 100%;transform-style:preserve-3d;visibility:hidden}
+.uc-flip-card .flap .half{inset:0}
+.uc-flip-card .flap .low{transform:rotateX(180deg)}
+.uc-flip-card .card::after{content:"";position:absolute;inset:calc(50% - 1px) 0 auto;height:2px;background:var(--sunk);transform:translateZ(1px)}
+.uc-flip-card .row{display:flex;gap:8px}
+.uc-flip-card button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--field);color:var(--ink);font:inherit;font-weight:650;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out)}
+.uc-flip-card button.main{background:var(--solid);color:var(--on-solid)}
+.uc-flip-card button:active{scale:.96;transition-duration:var(--fast)}
+.uc-flip-card button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* At the end of the range the button stays in the tab order, so a keyboard user does not lose their place. */
+.uc-flip-card button[aria-disabled=true]{background:var(--sunk);color:var(--muted);scale:none;cursor:default}
+.uc-flip-card .say,.uc-flip-card[data-ready] .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){
+  .uc-flip-card button{transition:none}
+  .uc-flip-card button:active{scale:none}
+}
+</style>
+<div class="uc-flip-card">
+  <b class="title">Sketch every day</b><small>Day <span class="plain">9</span> of 30</small>
+  <div class="cards" aria-hidden="true"></div>
+  <div class="row">
+    <button type="button" data-by="-1">Undo</button>
+    <button type="button" data-by="1" class="main">Done today</button>
+  </div>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const MAX = 30, TIME = 300, LATER = 150;
+  document.querySelectorAll('.uc-flip-card').forEach(root => {
+    const plain = root.querySelector('.plain'), box = root.querySelector('.cards'), say = root.querySelector('.say'), buttons = root.querySelectorAll('button');
+    let day = +plain.textContent, timer = 0;
+    const digits = n => [...String(n).padStart(2, '0')].map(Number);
+    const cards = digits(day).map(n => {
+      const el = document.createElement('div');
+      el.className = 'card';
+      el.innerHTML = '<div class="half"><i></i></div><div class="half low"><i></i></div><div class="flap"><div class="half"><i></i></div><div class="half low"><i></i></div></div>';
+      const [top, low, front, back] = el.querySelectorAll('i');
+      top.textContent = low.textContent = n;
+      box.append(el);
+      return { top, low, front, back, flap: el.querySelector('.flap'), at: n, want: n, up: true, busy: false };
+    });
+    function flip(c, delay) {
+      if (c.busy || c.at === c.want) return;
+      const from = c.at, to = c.want, up = c.up;
+      if (calm.matches || root.closest('[data-paused]')) { c.at = c.top.textContent = c.low.textContent = to; return; }
+      c.busy = true;
+      // More folds the top half down. Less lifts the lower half back up.
+      c.top.textContent = up ? to : from; c.low.textContent = up ? from : to;
+      c.front.textContent = up ? from : to; c.back.textContent = up ? to : from;
+      c.flap.style.visibility = 'visible';
+      const turn = [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-180deg)' }];
+      const shade = { filter: ['brightness(1)', 'brightness(.62)', 'brightness(1)'] };
+      const time = { duration: TIME, delay, easing: 'cubic-bezier(.45,0,.4,1)', fill: 'backwards' };
+      for (const face of c.flap.children) face.animate(shade, time);
+      c.flap.animate(up ? turn : turn.reverse(), time).onfinish = () => {
+        c.top.textContent = c.low.textContent = c.at = to;
+        c.flap.style.visibility = '';
+        c.busy = false;
+        flip(c, 0); // after fast presses it goes straight to the latest digit, it does not play every one
+      };
+    }
+    function show(n) {
+      const up = n > day, next = digits(n), both = next.every((d, k) => d !== cards[k].want);
+      day = n;
+      plain.textContent = n; // the true day is there at once
+      cards.forEach((c, k) => { c.want = next[k]; c.up = up; flip(c, both && k ? LATER : 0); });
+      limits();
+      clearTimeout(timer); // one sentence when the presses stop
+      timer = setTimeout(() => { say.textContent = `Day ${day} of ${MAX}`; }, 600);
+    }
+    const limits = () => buttons.forEach(b => b.setAttribute('aria-disabled', +b.dataset.by < 0 ? day <= 0 : day >= MAX));
+    buttons.forEach(b => b.addEventListener('click', () => {
+      const n = Math.min(MAX, Math.max(0, day + +b.dataset.by));
+      if (n !== day) show(n);
+    }));
+    limits();
+  });
+})();
+</script>

@@ -1,0 +1,131 @@
+<!--
+title: Dice that lands
+use: A turn in a board game, or a playful way to pick one of six.
+avoid: Prices, balances, live data or real choices with a cost. Use a plain result there.
+try: Press Roll, then press it again while the dice is in the air
+order: 1
+-->
+<style>
+.uc-dice-roll{width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35;font-variant-numeric:tabular-nums}
+.uc-dice-roll *{box-sizing:border-box}
+.uc-dice-roll .name{display:block;font-size:16px}
+.uc-dice-roll small{color:var(--muted);font-size:13px}
+.uc-dice-roll button{height:44px;padding:0 20px;border:0;border-radius:99px;background:var(--field);color:var(--ink);font:inherit;font-weight:650;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out)}
+.uc-dice-roll button.main{background:var(--solid);color:var(--on-solid)}
+.uc-dice-roll button:active{scale:.96;transition-duration:var(--fast)}
+.uc-dice-roll button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.uc-dice-roll .table{display:grid;grid-template-columns:1fr 104px;align-items:center;gap:8px}
+/* Room for the hop, so nothing below it moves. */
+.uc-dice-roll .air{position:relative;height:158px;perspective:620px}
+.uc-dice-roll .shade{position:absolute;left:50%;bottom:10px;width:84px;height:16px;margin-left:-42px;border-radius:50%;background:var(--shadow);filter:blur(5px)}
+.uc-dice-roll .cube{position:absolute;left:50%;bottom:26px;width:76px;height:76px;margin-left:-38px;transform-style:preserve-3d}
+.uc-dice-roll .face,.uc-dice-roll .core{position:absolute;inset:0;border-radius:15px;backface-visibility:hidden}
+/* The side in the light and the side in the dark. In the dark theme the lit side has to be lifted, or the dice gets lost. */
+.uc-dice-roll .cube{--clear:light-dark(var(--raised),color-mix(in oklab,var(--ink) 24%,var(--raised)));--dim:light-dark(var(--solid),var(--sunk));--deep:52%}
+/* --lit comes from the script: how much each side faces the light at this moment. */
+.uc-dice-roll .face{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;padding:11px;background:color-mix(in oklab,var(--dim) calc((1 - var(--lit,1))*var(--deep)),var(--clear));box-shadow:inset 0 0 0 1px var(--line)}
+/* A square body just under the rounded faces, so no gap shows at the corners. */
+.uc-dice-roll .core{border-radius:9px;background:color-mix(in oklab,var(--dim) 26%,var(--clear))}
+.uc-dice-roll .face i{width:13px;height:13px;border-radius:50%;background:var(--ink)}
+.uc-dice-roll .face[data-one] i{width:20px;height:20px;background:var(--accent)}
+.uc-dice-roll .read{display:grid;justify-items:start}
+.uc-dice-roll .big{font-size:76px;font-weight:700;line-height:80px;letter-spacing:-.03em}
+.uc-dice-roll .big[data-wait]{opacity:.18}
+.uc-dice-roll .big[data-land]{animation:uc-dice-roll-land 300ms var(--spring)}
+@keyframes uc-dice-roll-land{from{opacity:.18;transform:scale(.8)}}
+.uc-dice-roll button{width:100%}
+.uc-dice-roll .say,.uc-dice-roll[data-ready] .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.uc-dice-roll button{transition:none}.uc-dice-roll button:active{scale:none}}
+@media (prefers-reduced-motion:reduce){.uc-dice-roll .big[data-land]{animation:none}}
+</style>
+<div class="uc-dice-roll">
+  <div class="table">
+    <div class="air" aria-hidden="true"><span class="shade"></span><span class="cube"></span></div>
+    <div class="read">
+      <b class="name">Your turn</b>
+      <span class="big" aria-hidden="true">3</span>
+      <small class="note" aria-hidden="true">Move 3 spaces</small>
+      <span class="plain">You rolled 3</span>
+    </div>
+  </div>
+  <button type="button" class="main">Roll</button>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion:reduce)'), RAD = Math.PI / 180;
+  // Which of the nine places hold a dot, then how each side sits on the cube, as turns on X and Y.
+  const DOTS = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  const SIDE = { 1: [0, 0], 6: [0, 180], 2: [0, 90], 5: [0, -90], 3: [90, 0], 4: [-90, 0] };
+  const TILT = [-16, -22]; // the rest view shows a little of the top and one side
+  const turnX = ([x, y, z], a) => [x, y * Math.cos(a) - z * Math.sin(a), y * Math.sin(a) + z * Math.cos(a)];
+  const turnY = ([x, y, z], a) => [x * Math.cos(a) + z * Math.sin(a), y, z * Math.cos(a) - x * Math.sin(a)];
+  const turnZ = ([x, y, z], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a), z];
+  document.querySelectorAll('.uc-dice-roll').forEach(root => {
+    const cube = root.querySelector('.cube'), shade = root.querySelector('.shade'), big = root.querySelector('.big');
+    const note = root.querySelector('.note'), plain = root.querySelector('.plain'), say = root.querySelector('.say');
+    const faces = Object.keys(DOTS).map(n => {
+      const [x, y] = SIDE[n], el = document.createElement('span'), core = document.createElement('span');
+      el.className = 'face'; core.className = 'core';
+      el.toggleAttribute('data-one', n === '1');
+      for (const place of DOTS[n]) {
+        const dot = document.createElement('i');
+        dot.style.gridArea = `${Math.floor(place / 3) + 1}/${place % 3 + 1}`;
+        el.append(dot);
+      }
+      el.style.transform = `rotateY(${y}deg) rotateX(${x}deg) translateZ(38px)`;
+      core.style.transform = `rotateY(${y}deg) rotateX(${x}deg) translateZ(36.5px)`;
+      cube.append(core, el);
+      return { el, normal: turnY(turnX([0, 0, 1], x * RAD), y * RAD) };
+    });
+    let at = { x: 0, y: 0, z: 0, up: 0 }, frame = 0, timer = 0;
+    function place(next) {
+      at = next;
+      const ax = at.x * RAD, ay = at.y * RAD, az = at.z * RAD;
+      cube.style.transform = `translateY(${-at.up}px) rotateX(${TILT[0]}deg) rotateY(${TILT[1]}deg) rotateZ(${at.z}deg) rotateX(${at.x}deg) rotateY(${at.y}deg)`;
+      for (const { el, normal } of faces) {
+        const [x, y, z] = turnX(turnY(turnZ(turnX(turnY(normal, ay), ax), az), TILT[1] * RAD), TILT[0] * RAD);
+        // The light is in front, above and a little to the left.
+        el.style.setProperty('--lit', Math.min(1, Math.max(0, .28 - x * .3 - y * .62 + z * .72)).toFixed(3));
+      }
+      // Close to the table the shadow is small and dark, up in the air it is wide and faint.
+      shade.style.transform = `scale(${1 + at.up / 130})`;
+      shade.style.opacity = 1 - at.up / 90;
+    }
+    // Two hops, the second one lower.
+    const hop = p => p < .62 ? 46 * Math.sin(Math.PI * p / .62) : p < .88 ? 13 * Math.sin(Math.PI * (p - .62) / .26) : 0;
+    // The turn that puts a side in front, at least one full round on from where the dice is now.
+    const onward = (from, want) => { let to = want; while (to < from + 360) to += 360; return to; };
+    const home = n => ({ x: -SIDE[n][0], y: -SIDE[n][1] });
+    function roll(n) {
+      const from = at, to = home(n), start = performance.now();
+      to.x = onward(from.x, to.x); to.y = onward(from.y, to.y);
+      plain.textContent = `You rolled ${n}`; // the true result is there at once, the dice only plays it
+      big.removeAttribute('data-land');
+      big.dataset.wait = '';
+      note.textContent = 'Rolling';
+      cancelAnimationFrame(frame);
+      const tick = time => {
+        const p = calm.matches || root.closest('[data-paused]') ? 1 : Math.min(1, Math.max(0, time - start) / 1100);
+        if (p < 1) {
+          const turn = Math.min(1, p / .88), ease = 1 - (1 - turn) ** 2, left = Math.max(0, 1 - p / .4);
+          place({ x: from.x + (to.x - from.x) * ease, y: from.y + (to.y - from.y) * ease, z: from.z * left + 16 * Math.sin(Math.PI * 2 * turn) * (1 - turn), up: Math.max(hop(p), from.up * left) });
+          frame = requestAnimationFrame(tick);
+          return;
+        }
+        place({ x: to.x % 360, y: to.y % 360, z: 0, up: 0 });
+        big.textContent = n;
+        big.removeAttribute('data-wait');
+        big.dataset.land = '';
+        note.textContent = n === 1 ? 'Move 1 space' : `Move ${n} spaces`;
+      };
+      tick(start);
+      clearTimeout(timer);
+      timer = setTimeout(() => { say.textContent = `You rolled ${n}`; }, 1200);
+    }
+    place({ ...home(3), z: 0, up: 0 });
+    root.dataset.ready = '';
+    root.querySelector('button').addEventListener('click', () => roll(1 + Math.floor(Math.random() * 6)));
+  });
+})();
+</script>

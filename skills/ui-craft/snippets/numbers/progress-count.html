@@ -1,0 +1,67 @@
+<!--
+title: Progress with a riding label
+use: Work that moves in steps someone asks for, such as a backup, an import or a setup list, where the exact percent helps.
+avoid: Work with no known length, and tiny waits under a second. Never show a percent the system does not know.
+try: Press Back up more, a few times fast
+order: 17
+-->
+<style>
+/* One registered number moves the bar and the label, and its whole number twin is printed. A new press turns both from where they are. */
+@property --uc-progress-count-at{syntax:"<number>";inherits:true;initial-value:0}
+@property --uc-progress-count-n{syntax:"<integer>";inherits:true;initial-value:0}
+.uc-progress-count{width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-progress-count *{box-sizing:border-box}
+.uc-progress-count .top b{display:block;font-size:16px}
+.uc-progress-count .top small,.uc-progress-count .files{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.uc-progress-count .meter{overflow-x:clip;--uc-progress-count-at:var(--to);--uc-progress-count-n:var(--to);margin:14px 0 16px;transition:--uc-progress-count-at 900ms var(--ease-out),--uc-progress-count-n 900ms var(--ease-out)}
+/* The ride is as wide as the bar, so one percent of it is one percent of the bar. */
+.uc-progress-count .ride{transform:translateX(calc(var(--uc-progress-count-at)*1%));pointer-events:none}
+/* The label gives way by the same share of its own width, so it never leaves the bar at either end. */
+.uc-progress-count .label{position:relative;display:block;width:66px;height:36px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-size:19px;font-weight:650;line-height:36px;text-align:center;font-variant-numeric:tabular-nums;transform:translateX(calc(var(--uc-progress-count-at)*-1%))}
+.uc-progress-count .label::before{counter-reset:uc-progress-count var(--uc-progress-count-n);content:counter(uc-progress-count) "%"}
+.uc-progress-count .label::after{content:"";position:absolute;top:100%;left:clamp(14px,var(--uc-progress-count-at)*1%,52px);width:12px;height:7px;margin:-.5px 0 0 -6px;background:var(--accent);clip-path:polygon(0 0,100% 0,50% 100%)}
+.uc-progress-count .track{height:12px;margin-top:11px;border-radius:99px;background:var(--field);overflow:hidden}
+.uc-progress-count .track i{display:block;height:100%;border-radius:99px;background:var(--accent);transform:translateX(calc(var(--uc-progress-count-at)*1% - 100%))}
+.uc-progress-count .foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.uc-progress-count button{flex:none;width:134px;height:44px;padding:0;border:0;border-radius:99px;background:var(--solid);color:var(--on-solid);font:inherit;font-weight:650;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out)}
+.uc-progress-count button:active{scale:.96;transition-duration:var(--fast)}
+.uc-progress-count button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.uc-progress-count .say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){
+  .uc-progress-count .meter,.uc-progress-count button{transition:none}
+  .uc-progress-count button:active{scale:none}
+}
+</style>
+<div class="uc-progress-count">
+  <div class="top"><b>Holiday photos</b><small>Sample backup</small></div>
+  <div class="meter" role="progressbar" aria-label="Backup of holiday photos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="24" style="--to:24">
+    <div class="ride" aria-hidden="true"><span class="label"></span></div>
+    <div class="track" aria-hidden="true"><i></i></div>
+  </div>
+  <div class="foot">
+    <span class="files">60 of 250 saved</span>
+    <button type="button">Back up more</button>
+  </div>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  const FILES = 250, SAVED = [60, 130, 195, 250]; // invented steps
+  document.querySelectorAll('.uc-progress-count').forEach(root => {
+    const meter = root.querySelector('.meter'), files = root.querySelector('.files');
+    const button = root.querySelector('button'), say = root.querySelector('.say');
+    let step = 0, timer = 0;
+    // Call this when the work reports how far it is. The percent always comes from the real count.
+    function show(saved) {
+      const percent = Math.floor(saved / FILES * 100);
+      meter.setAttribute('aria-valuenow', percent); // the true value is there at once, the bar only follows
+      meter.style.setProperty('--to', percent);
+      files.textContent = `${saved} of ${FILES} saved`;
+      button.textContent = saved === FILES ? 'Start over' : 'Back up more';
+      clearTimeout(timer); // one sentence when the presses stop
+      timer = setTimeout(() => { say.textContent = `${percent} percent, ${saved} of ${FILES} photos saved`; }, 900);
+    }
+    button.addEventListener('click', () => show(SAVED[step = (step + 1) % SAVED.length]));
+  });
+})();
+</script>

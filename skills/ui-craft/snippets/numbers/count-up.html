@@ -1,0 +1,77 @@
+<!--
+title: Count to the new number
+use: A result count that changes right after someone presses a filter, so they see it shrink or grow and by how much.
+avoid: Counting on scroll or when the page opens, and invented marketing totals. Use it only after an action. Prices and balances should just change.
+try: Press a filter, then press it again
+order: 15
+-->
+<style>
+.uc-count-up{width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-count-up *{box-sizing:border-box}
+.uc-count-up .title{display:block;font-size:16px}
+.uc-count-up .title+small{color:var(--muted);font-size:13px}
+.uc-count-up .figure{display:flex;align-items:baseline;gap:10px;margin-top:4px}
+/* Two digits of room, so the words beside the number stay where they are. */
+.uc-count-up .num{min-width:1.2em;font-size:72px;font-weight:700;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.uc-count-up .figure small{color:var(--muted);font-size:15px}
+.uc-count-up .bar{height:6px;margin:4px 0 16px;border-radius:99px;background:var(--field);overflow:hidden}
+.uc-count-up .bar i{display:block;height:100%;border-radius:99px;background:var(--accent);transform-origin:0 50%}
+.uc-count-up .filters{display:flex;gap:8px}
+.uc-count-up button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--field);color:var(--ink);font:inherit;font-weight:650;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out)}
+.uc-count-up button.main{background:var(--solid);color:var(--on-solid)}
+.uc-count-up button:active{scale:.96;transition-duration:var(--fast)}
+.uc-count-up button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.uc-count-up button{flex:1;padding:0 10px;transition:scale var(--base) var(--ease-out),background-color var(--base),color var(--base)}
+.uc-count-up button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.uc-count-up .say,.uc-count-up[data-ready] .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){
+  .uc-count-up button{transition:none}
+  .uc-count-up button:active{scale:none}
+}
+</style>
+<div class="uc-count-up">
+  <b class="title">Cabins by the lake</b><small>Sample listing, 36 in all</small>
+  <div class="figure"><span class="plain">36</span><span class="num" aria-hidden="true">36</span><small>cabins match</small></div>
+  <div class="bar" aria-hidden="true"><i></i></div>
+  <div class="filters" role="group" aria-label="Filters">
+    <button type="button" aria-pressed="false">Pets welcome</button>
+    <button type="button" aria-pressed="false">With sauna</button>
+  </div>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const ALL = 36, MATCH = [ALL, 18, 11, 6]; // none, pets, sauna, both. Your own search gives the real count
+  const TIME = 900;
+  document.querySelectorAll('.uc-count-up').forEach(root => {
+    const plain = root.querySelector('.plain'), num = root.querySelector('.num'), line = root.querySelector('.bar i');
+    const say = root.querySelector('.say'), buttons = [...root.querySelectorAll('button')];
+    let shown = ALL, frame = 0, timer = 0;
+    const draw = v => {
+      shown = v;
+      num.textContent = Math.round(v);
+      line.style.transform = `scaleX(${v / ALL})`;
+    };
+    function count(to) {
+      cancelAnimationFrame(frame);
+      const from = shown, start = performance.now(); // from what is on screen now, so a fast press never jumps
+      const step = now => {
+        const t = calm.matches || root.closest('[data-paused]') ? 1 : Math.min(1, Math.max(0, now - start) / TIME);
+        draw(t === 1 ? to : from + (to - from) * (1 - (1 - t) ** 3));
+        if (t < 1) frame = requestAnimationFrame(step);
+      };
+      step(start);
+    }
+    buttons.forEach(b => b.addEventListener('click', () => {
+      b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+      const n = MATCH[buttons.reduce((sum, x, k) => sum + (x.getAttribute('aria-pressed') === 'true') * 2 ** k, 0)];
+      plain.textContent = n; // the true count is there at once, the picture follows
+      count(n);
+      clearTimeout(timer); // one sentence when the presses stop
+      timer = setTimeout(() => { say.textContent = `${n} cabins match`; }, 700);
+    }));
+    root.dataset.ready = '';
+  });
+})();
+</script>

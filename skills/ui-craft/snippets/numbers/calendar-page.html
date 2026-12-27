@@ -1,0 +1,113 @@
+<!--
+title: Calendar page that tears off
+use: Moving one day at a time, where the day itself is the subject, such as a daily note, a menu or a countdown to an event.
+avoid: Picking a date that is weeks away. Use a real date field or a month grid for that.
+try: Press the arrows, slowly and then fast
+order: 2
+-->
+<style>
+/* How far the falling sheet is bent. A registered number, so every strip of the sheet can follow it. */
+@property --uc-calendar-page-bend{syntax:"<number>";inherits:true;initial-value:0}
+.uc-calendar-page{position:relative;width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35;text-align:center}
+.uc-calendar-page *{box-sizing:border-box}
+.uc-calendar-page .row{display:flex;align-items:center;justify-content:space-between}
+.uc-calendar-page button{position:relative;display:grid;flex:none;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--field);color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out)}
+.uc-calendar-page button:active{scale:.94;transition-duration:var(--fast)}
+.uc-calendar-page button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.uc-calendar-page button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.uc-calendar-page .pad{position:relative;z-index:1;width:140px;padding-top:18px;pointer-events:none}
+/* The edges of the sheets below. */
+.uc-calendar-page .pad::before{content:"";position:absolute;inset:30px 5px -7px;border-radius:0 0 12px 12px;background:var(--surface);box-shadow:0 0 0 1px var(--line),0 12px 22px -10px var(--shadow)}
+.uc-calendar-page .pad::after{content:"";position:absolute;inset:0 0 auto;z-index:2;height:20px;border-radius:9px 9px 2px 2px;background:radial-gradient(circle at 34px 10px,var(--bg) 3.5px,transparent 4px),radial-gradient(circle at 106px 10px,var(--bg) 3.5px,transparent 4px),var(--accent)}
+.uc-calendar-page .stack{position:relative;height:138px}
+.uc-calendar-page .sheet{display:grid;grid-template-rows:26px 72px 1fr;width:140px;height:138px;padding-top:9px;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;background:var(--raised);line-height:1.2;user-select:none;-webkit-user-select:none}
+.uc-calendar-page .month{color:var(--accent);font-size:15px;font-weight:650;line-height:26px}
+.uc-calendar-page .day{font-size:68px;font-weight:700;line-height:72px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.uc-calendar-page .week{color:var(--muted);font-size:14px;font-weight:600}
+.uc-calendar-page .fly{position:absolute;inset:0;perspective:420px;perspective-origin:50% 20%;animation:uc-calendar-page-fall 460ms both}
+.uc-calendar-page .fly[data-back]{animation-direction:reverse;animation-duration:380ms}
+/* The sheet is cut into strips. Each one hangs from the strip above it and turns a little more, and that is the bend. */
+.uc-calendar-page .strip{position:absolute;top:23px;left:0;width:140px;height:23px;transform-style:preserve-3d;transform-origin:50% 0;transform:rotateX(calc(var(--uc-calendar-page-bend)*1deg))}
+.uc-calendar-page .fly>.strip{top:0}
+.uc-calendar-page .cut{position:absolute;inset:0 0 -.6px;overflow:hidden}
+.uc-calendar-page .cut .sheet{position:absolute;top:calc(var(--i)*-23px);left:0}
+/* One shadow runs over the whole sheet, and each strip shows its own part of it. */
+.uc-calendar-page .cut::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent,var(--ink)) 0 calc(var(--i)*-23px)/100% 138px;opacity:calc(var(--uc-calendar-page-bend)*.013)}
+@keyframes uc-calendar-page-fall{
+  0%{--uc-calendar-page-bend:0;transform:none;opacity:1;animation-timing-function:ease-out}
+  35%{--uc-calendar-page-bend:14;transform:translate(-3%,1%) rotate(3deg);opacity:1;animation-timing-function:ease-in}
+  70%{opacity:1}
+  100%{--uc-calendar-page-bend:9;transform:translate(-42%,62%) rotate(26deg);opacity:0}
+}
+.uc-calendar-page .left{margin:18px 0 0;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.uc-calendar-page .say,.uc-calendar-page .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){
+  .uc-calendar-page button{transition:none}
+  .uc-calendar-page button:active{scale:none}
+}
+</style>
+<div class="uc-calendar-page" data-start="2026-05-14" data-event="2026-05-23">
+  <p class="plain">Thursday 14 May 2026</p>
+  <div class="row">
+    <button type="button" data-by="-1" aria-label="Previous day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
+    <div class="pad" aria-hidden="true"><div class="stack"><div class="sheet"><span class="month">May</span><span class="day">14</span><span class="week">Thursday</span></div></div></div>
+    <button type="button" data-by="1" aria-label="Next day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button>
+  </div>
+  <p class="left">9 days to the pottery class</p>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  const DAY = 864e5, STRIPS = 6, FLYING = 3;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const part = (time, options) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...options }).format(time);
+  const make = cls => Object.assign(document.createElement('div'), { className: cls });
+  document.querySelectorAll('.uc-calendar-page').forEach(root => {
+    const stack = root.querySelector('.stack'), base = root.querySelector('.sheet');
+    const plain = root.querySelector('.plain'), left = root.querySelector('.left'), say = root.querySelector('.say');
+    const event = Date.parse(root.dataset.event);
+    let now = Date.parse(root.dataset.start), timer = 0;
+    function print(sheet, time) {
+      const text = [part(time, { month: 'long' }), part(time, { day: 'numeric' }), part(time, { weekday: 'long' })];
+      [...sheet.children].forEach((el, k) => { el.textContent = text[k]; });
+      return sheet;
+    }
+    // A sheet in the air, made of strips that hang from each other.
+    function fly(time, back) {
+      const sheet = print(base.cloneNode(true), time), box = make('fly');
+      let host = box;
+      for (let i = 0; i < STRIPS; i++) {
+        const strip = make('strip'), cut = make('cut');
+        cut.style.setProperty('--i', i);
+        cut.append(sheet.cloneNode(true));
+        strip.append(cut);
+        host.append(strip);
+        host = strip;
+      }
+      if (back) box.dataset.back = '';
+      box.addEventListener('animationend', () => {
+        if (back) print(base, time); // it has landed, so the sheet below can show the same day
+        box.remove();
+      });
+      stack.append(box);
+    }
+    function go(by) {
+      const old = now;
+      now += by * DAY;
+      const days = Math.round((event - now) / DAY), n = Math.abs(days);
+      plain.textContent = `${part(now, { weekday: 'long' })} ${part(now, { day: 'numeric', month: 'long', year: 'numeric' })}`; // true at once
+      left.textContent = days ? `${n} day${n > 1 ? 's' : ''} ${days > 0 ? 'to' : 'since'} the pottery class` : 'The pottery class is today';
+      // A sheet still on its way back lands at once, so the pad is never behind by more than one press.
+      stack.querySelectorAll('.fly[data-back]').forEach(el => el.remove());
+      if (still.matches) print(base, now);
+      else if (by > 0) { print(base, now); fly(old, false); }
+      else { print(base, old); fly(now, true); }
+      const air = stack.querySelectorAll('.fly');
+      if (air.length > FLYING) air[0].remove();
+      clearTimeout(timer); // one sentence when the presses stop
+      timer = setTimeout(() => { say.textContent = `${plain.textContent}. ${left.textContent}`; }, 700);
+    }
+    root.querySelectorAll('button').forEach(b => b.addEventListener('click', () => go(+b.dataset.by)));
+  });
+})();
+</script>

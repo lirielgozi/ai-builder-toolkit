@@ -1,0 +1,78 @@
+<!--
+title: Digits one after another
+use: Games, posters and fun moments, such as a raffle ticket or a room code for a party game.
+avoid: Prices, balances or live data. Every digit leaves, so it hides which ones really changed.
+try: Draw a few tickets
+order: 14
+-->
+<style>
+.uc-stagger-digits{width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-stagger-digits *{box-sizing:border-box}
+/* The two round bites are cut with a mask, so any ground shows through. */
+.uc-stagger-digits .ticket{display:grid;grid-template-columns:44px 1fr;height:132px;border-radius:16px;background:var(--accent);color:var(--on-accent);-webkit-mask:radial-gradient(circle 9px at 44px 0,#0000 95%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 9px at 44px 100%,#0000 95%,#000) 0 100%/100% 51% no-repeat;mask:radial-gradient(circle 9px at 44px 0,#0000 95%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 9px at 44px 100%,#0000 95%,#000) 0 100%/100% 51% no-repeat}
+.uc-stagger-digits .stub{display:grid;place-items:center;margin:14px 0;border-right:2px dashed color-mix(in oklab,currentColor 45%,transparent);font-size:13px;font-weight:650}
+.uc-stagger-digits .stub span{writing-mode:vertical-rl;rotate:180deg}
+.uc-stagger-digits .body{display:grid;align-content:center;justify-items:center;font-size:13px;font-weight:600}
+.uc-stagger-digits .digits{display:flex;font-size:70px;font-weight:750;line-height:78px;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
+/* Each cell is as wide as a hidden 0 and clips its own digit, with a soft edge at the top and bottom. */
+.uc-stagger-digits .cell{position:relative;overflow:hidden;padding:0 1px;-webkit-mask:linear-gradient(transparent,#000 16%,#000 88%,transparent);mask:linear-gradient(transparent,#000 16%,#000 88%,transparent)}
+.uc-stagger-digits .cell::before{content:"0";visibility:hidden}
+.uc-stagger-digits .cell i{position:absolute;inset:0;font-style:normal;text-align:center}
+.uc-stagger-digits .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.uc-stagger-digits .row small{color:var(--muted);font-size:13px}
+.uc-stagger-digits button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--field);color:var(--ink);font:inherit;font-weight:650;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out)}
+.uc-stagger-digits button.main{background:var(--solid);color:var(--on-solid)}
+.uc-stagger-digits button:active{scale:.96;transition-duration:var(--fast)}
+.uc-stagger-digits button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.uc-stagger-digits .say,.uc-stagger-digits[data-ready] .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){
+  .uc-stagger-digits button{transition:none}
+  .uc-stagger-digits button:active{scale:none}
+}
+</style>
+<div class="uc-stagger-digits">
+  <div class="ticket">
+    <div class="stub"><span>Admit one</span></div>
+    <div class="body"><span>Raffle number <span class="plain">4827</span></span><div class="digits" aria-hidden="true"></div></div>
+  </div>
+  <div class="row"><small>Summer fair, sample</small><button type="button" class="main">Draw a ticket</button></div>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const TICKETS = ['1350', '6094', '2718', '9463', '4827']; // invented. Neighbours share no digit in the same place
+  const APART = 70, OUT = 220, IN = 380;
+  document.querySelectorAll('.uc-stagger-digits').forEach(root => {
+    const plain = root.querySelector('.plain'), box = root.querySelector('.digits'), say = root.querySelector('.say'), button = root.querySelector('button');
+    let next = 0, timer = 0;
+    const face = n => Object.assign(document.createElement('i'), { textContent: n });
+    const cells = [...plain.textContent].map(n => {
+      const cell = document.createElement('span');
+      cell.className = 'cell';
+      cell.append(face(n));
+      box.append(cell);
+      return cell;
+    });
+    function change(cell, n, delay) {
+      const old = cell.lastChild, el = face(n);
+      if (calm.matches || root.closest('[data-paused]')) return cell.replaceChildren(el);
+      // The old digit leaves from where it is at this moment, even if it was still arriving.
+      const from = getComputedStyle(old).transform;
+      old.getAnimations().forEach(a => a.cancel());
+      while (cell.children.length > 1) cell.firstChild.remove(); // only one digit may leave at a time
+      cell.append(el);
+      old.animate([{ transform: from === 'none' ? 'translateY(0)' : from }, { transform: 'translateY(-105%)' }], { duration: OUT, delay, easing: 'cubic-bezier(.5,0,.9,.4)', fill: 'both' }).onfinish = () => old.remove();
+      el.animate([{ transform: 'translateY(105%)' }, { transform: 'translateY(0)' }], { duration: IN, delay: delay + 110, easing: 'cubic-bezier(.3,1.35,.5,1)', fill: 'backwards' });
+    }
+    button.addEventListener('click', () => {
+      const ticket = TICKETS[next++ % TICKETS.length];
+      plain.textContent = ticket; // the true number is there at once
+      cells.forEach((cell, k) => change(cell, ticket[k], k * APART));
+      clearTimeout(timer); // one sentence when the presses stop
+      timer = setTimeout(() => { say.textContent = `Raffle number ${[...ticket].join(' ')}`; }, 700);
+    });
+    root.dataset.ready = '';
+  });
+})();
+</script>

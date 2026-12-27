@@ -121,9 +121,20 @@ broken.
 ## Numbers that change
 
 A number may move when the movement says something the new digits alone do not: that it changed, which
-way, and by how much. See `stepper-roll`, `price-drop`, `total-update` and `like-roll`.
+way, and by how much. The pieces are in two groups:
+
+- **Numbers** is for real products. Steps: `stepper-roll`, `flip-card`, `calendar-page`, `number-pop`, `like-roll`.
+  Totals and prices: `price-drop`, `total-update`, `count-up`, `big-count`. A value with a picture: `ring-count`,
+  `gauge-spring`, `progress-count`, `bar-labels`, `sparkline-update`, `star-rating`. Events: `bell-badge`,
+  `scoreboard-point`, `countdown-ring`.
+- **Specials** is for games, posters, launch pages and fun moments, such as `dice-roll`, `slot-machine` and
+  `particle-number`. They may break the rules below, so they never carry a price, a balance or live data.
+
+The rules for real products:
 
 - **Direction carries meaning.** Digits travel up for more and down for less, everywhere in the product.
+  `scoreboard-point` is a deliberate exception: its digits always drop in from above, like cards on a real
+  scoreboard, because a point is an event and not a direction.
 - **Move only the digits that changed.** The currency sign, commas, unit and label stay still.
 - **Hold the width.** Use `font-variant-numeric: tabular-nums` and reserve room for the longest value, so
   nothing beside the number shifts.
@@ -143,10 +154,11 @@ way, and by how much. See `stepper-roll`, `price-drop`, `total-update` and `like
 
 Refuse these, and say why:
 
-- **Count ups on marketing totals when they scroll into view.** It is a well known generated look, and it
-  shows a row of numbers that were never true.
-- **Scramble, slot machine, blur or particles on real data.** They hide the number while they run. Keep
-  them for games and posters.
+- **Count ups on scroll or on page load,** above all on marketing totals. It is a well known generated look, and
+  it shows a row of numbers that were never true. A count is fine right after an action that really changed the
+  number, as in `count-up` and `big-count`, and never on money.
+- **Scramble, slot machine, blur or particles on real data.** They hide the number while they run. They
+  live in Specials, where they are fine for games and posters.
 - **A balance or a checkout total that lags the truth.** People act on those. If the real value is not
   readable at once, do not animate it.
 - **A struck price that was never charged.**

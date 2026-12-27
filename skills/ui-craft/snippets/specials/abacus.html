@@ -1,0 +1,91 @@
+<!--
+title: Abacus beads
+use: Counting games and early maths, where seeing tens and ones is the point.
+avoid: Prices, balances or live data, and numbers over 99. Beads are slow to read.
+try: Press Add 8 a few times and watch a ten carry over
+order: 5
+-->
+<style>
+.uc-abacus{width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35;font-variant-numeric:tabular-nums}
+.uc-abacus *{box-sizing:border-box}
+.uc-abacus .name{display:block;font-size:16px}
+.uc-abacus small{color:var(--muted);font-size:13px}
+.uc-abacus button{height:44px;padding:0 20px;border:0;border-radius:99px;background:var(--field);color:var(--ink);font:inherit;font-weight:650;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out)}
+.uc-abacus button.main{background:var(--solid);color:var(--on-solid)}
+.uc-abacus button:active{scale:.96;transition-duration:var(--fast)}
+.uc-abacus button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* At the end of the range the button stays in the tab order, so a keyboard user does not lose their place. */
+.uc-abacus button[aria-disabled=true]{background:var(--sunk);color:var(--muted);scale:none;cursor:default}
+.uc-abacus .top{display:flex;align-items:center;justify-content:space-between}
+.uc-abacus .big{min-width:2ch;font-size:56px;font-weight:700;line-height:60px;letter-spacing:-.03em;text-align:right}
+.uc-abacus .frame{display:grid;gap:10px;margin:8px 0 12px;padding:11px 9px;border:6px solid var(--field);border-radius:18px;background:var(--surface);box-shadow:0 0 0 1px var(--line),inset 0 0 0 1px var(--line)}
+/* The rod is a size container, so the beads can slide by a share of its width at any size. */
+.uc-abacus .rod{position:relative;height:29px;container-type:inline-size}
+.uc-abacus .rod::before{content:"";position:absolute;inset:12.5px -9px auto;height:4px;background:color-mix(in oklab,var(--muted) 55%,var(--surface))}
+.uc-abacus .rod i{position:absolute;left:calc(var(--k)*8.2cqw);width:7.6cqw;height:29px;border-radius:7px/11px;background:linear-gradient(rgb(255 255 255/.34),transparent 42%,rgb(0 0 0/.16)) color-mix(in oklab,var(--muted) 62%,var(--field));transform:translateX(26.6cqw);transition:transform 420ms var(--ease-out),background-color var(--base);transition-delay:calc(var(--wait,0)*34ms)}
+.uc-abacus .rod i[data-on]{background-color:var(--accent);transform:none}
+.uc-abacus .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.uc-abacus .say,.uc-abacus[data-ready] .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.uc-abacus button{transition:none}.uc-abacus button:active{scale:none}}
+@media (prefers-reduced-motion:reduce){.uc-abacus .rod i{transition:none}}
+</style>
+<div class="uc-abacus">
+  <div class="top"><span><b class="name">Count the beads</b><small aria-hidden="true" class="note">3 tens and 6 ones</small></span><span class="big" aria-hidden="true">36</span></div>
+  <span class="plain">36</span>
+  <div class="frame" aria-hidden="true"><span class="rod"></span><span class="rod"></span></div>
+  <div class="pair"><button type="button" data-by="-8">Take 8</button><button type="button" data-by="8" class="main">Add 8</button></div>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  const MAX = 99, calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const many = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
+  document.querySelectorAll('.uc-abacus').forEach(root => {
+    const big = root.querySelector('.big'), plain = root.querySelector('.plain'), note = root.querySelector('.note'), say = root.querySelector('.say');
+    const buttons = root.querySelectorAll('button');
+    const rods = [...root.querySelectorAll('.rod')].map(rod => {
+      const beads = Array.from({ length: 9 }, (_, k) => {
+        const bead = document.createElement('i');
+        bead.style.setProperty('--k', k);
+        return bead;
+      });
+      rod.append(...beads);
+      return { beads, on: 0 };
+    });
+    let now = +plain.textContent, shown = now, frame = 0, timer = 0;
+    function slide(rod, to) {
+      rod.beads.forEach((bead, k) => {
+        // The bead next to the gap goes first, the others follow it.
+        bead.style.setProperty('--wait', to > rod.on ? Math.max(0, k - rod.on) : Math.max(0, rod.on - 1 - k));
+        bead.toggleAttribute('data-on', k < to);
+      });
+      rod.on = to;
+    }
+    function go(n) {
+      const from = shown, start = performance.now();
+      now = n;
+      plain.textContent = n; // the true count is there at once, the big number follows the beads
+      note.textContent = `${many(Math.floor(n / 10), 'ten')} and ${many(n % 10, 'one')}`;
+      slide(rods[0], Math.floor(n / 10)); slide(rods[1], n % 10);
+      buttons.forEach(b => b.setAttribute('aria-disabled', now + +b.dataset.by < 0 || now + +b.dataset.by > MAX));
+      cancelAnimationFrame(frame);
+      const tick = time => {
+        const p = calm.matches || root.closest('[data-paused]') ? 1 : Math.min(1, Math.max(0, time - start) / 600);
+        shown = Math.round(from + (n - from) * (1 - (1 - p) ** 2));
+        big.textContent = shown;
+        if (p < 1) frame = requestAnimationFrame(tick);
+      };
+      tick(start);
+    }
+    go(now);
+    root.dataset.ready = '';
+    buttons.forEach(b => b.addEventListener('click', () => {
+      const n = now + +b.dataset.by;
+      if (n < 0 || n > MAX) return;
+      go(n);
+      clearTimeout(timer); // one sentence when the presses stop
+      timer = setTimeout(() => { say.textContent = `${n}, ${note.textContent}`; }, 800);
+    }));
+  });
+})();
+</script>

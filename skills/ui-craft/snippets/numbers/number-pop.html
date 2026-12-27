@@ -1,0 +1,104 @@
+<!--
+title: Number that pops
+use: A small count someone just raised on purpose, such as a stamp, a point or an item added.
+avoid: Numbers that change often or by themselves, and long numbers. The digit is gone for a moment, so never on a price.
+try: Add a stamp until the card is full
+order: 10
+-->
+<style>
+.uc-number-pop{width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-number-pop *{box-sizing:border-box}
+.uc-number-pop{display:grid;justify-items:center}
+.uc-number-pop .dial{position:relative;display:grid;place-items:center;width:132px;height:132px}
+.uc-number-pop .dial>*{grid-area:1/1}
+.uc-number-pop .ticks{width:100%;height:100%;fill:none;stroke:var(--field);stroke-width:7;stroke-linecap:round}
+.uc-number-pop .ticks path{transition:stroke var(--base)}
+.uc-number-pop .ticks [data-on]{stroke:var(--accent)}
+.uc-number-pop .ring{width:84px;height:84px;border:2px solid var(--accent);border-radius:50%;opacity:0}
+.uc-number-pop .num{font-size:60px;font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.uc-number-pop .note{margin:8px 0 14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.uc-number-pop .note b{color:var(--ink)}
+.uc-number-pop .row{display:flex;gap:8px;width:100%;justify-content:center}
+.uc-number-pop button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--field);color:var(--ink);font:inherit;font-weight:650;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out)}
+.uc-number-pop button.main{background:var(--solid);color:var(--on-solid)}
+.uc-number-pop button:active{scale:.96;transition-duration:var(--fast)}
+.uc-number-pop button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.uc-number-pop button.main{width:160px} /* the label changes, the button does not */
+.uc-number-pop button.back{width:44px;padding:0}
+.uc-number-pop button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+/* At the end of the range the button stays in the tab order, so a keyboard user does not lose their place. */
+.uc-number-pop button[aria-disabled=true]{background:var(--sunk);color:var(--muted);scale:none;cursor:default}
+.uc-number-pop .say,.uc-number-pop[data-ready] .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){
+  .uc-number-pop button{transition:none}
+  .uc-number-pop button:active{scale:none}
+}
+</style>
+<div class="uc-number-pop">
+  <div class="dial" aria-hidden="true">
+    <svg class="ticks" viewBox="0 0 132 132"></svg>
+    <span class="ring"></span>
+    <span class="num">6</span>
+  </div>
+  <p class="note"><b>Coffee card</b> <span class="plain">6 of 10 stamps, </span><span class="left">4 to a free cup</span></p>
+  <div class="row">
+    <button type="button" class="back" aria-label="Take one stamp back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+    <button type="button" class="main">Add a stamp</button>
+  </div>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const FULL = 10;
+  document.querySelectorAll('.uc-number-pop').forEach(root => {
+    const num = root.querySelector('.num'), ring = root.querySelector('.ring'), ticks = root.querySelector('.ticks');
+    const plain = root.querySelector('.plain'), left = root.querySelector('.left'), say = root.querySelector('.say');
+    const back = root.querySelector('.back'), main = root.querySelector('.main');
+    let now = +num.textContent, pop = null, shrinking = false, timer = 0;
+    // Ten arcs around the number, one for each stamp.
+    const point = a => `${(66 + 60 * Math.sin(a)).toFixed(2)} ${(66 - 60 * Math.cos(a)).toFixed(2)}`;
+    for (let k = 0; k < FULL; k++) {
+      const arc = document.createElementNS('http://www.w3.org/2000/svg', 'path'), a = k * Math.PI / 5;
+      arc.setAttribute('d', `M${point(a + .11)}A60 60 0 0 1 ${point(a + Math.PI / 5 - .11)}`);
+      ticks.append(arc);
+    }
+    function words() {
+      plain.textContent = `${now} of ${FULL} stamps, `;
+      left.textContent = now === FULL ? 'the next cup is free' : `${FULL - now} to a free cup`;
+      main.textContent = now === FULL ? 'Get the free cup' : 'Add a stamp';
+      back.setAttribute('aria-disabled', now === 0);
+      [...ticks.children].forEach((t, k) => t.toggleAttribute('data-on', k < now));
+    }
+    function grow() {
+      shrinking = false;
+      num.textContent = now; // swapped while it is smallest, always to the latest value
+      pop = num.animate([
+        { transform: 'scale(.25)', easing: 'cubic-bezier(.3,.6,.4,1)' },
+        { transform: 'scale(1.2)', offset: .5, easing: 'ease-in-out' },
+        { transform: 'scale(.96)', offset: .78, easing: 'ease-in-out' },
+        { transform: 'none' }
+      ], 360);
+      ring.animate([{ opacity: .9, transform: 'scale(.55)' }, { opacity: 0, transform: 'scale(1.9)' }], { duration: 520, easing: 'cubic-bezier(.22,1,.36,1)' });
+    }
+    function show(n) {
+      now = n;
+      words();
+      clearTimeout(timer); // one sentence when the presses stop
+      timer = setTimeout(() => { say.textContent = `${plain.textContent}${left.textContent}`; }, 600);
+      if (calm.matches || root.closest('[data-paused]')) { pop?.cancel(); shrinking = false; num.textContent = now; return; }
+      if (shrinking) return; // already on its way down, it will pick up the latest value
+      const from = getComputedStyle(num).transform;
+      pop?.cancel();
+      shrinking = true;
+      pop = num.animate([{ transform: from === 'none' ? 'scale(1)' : from }, { transform: 'scale(.25)' }], { duration: 100, easing: 'ease-in', fill: 'forwards' });
+      const mine = pop;
+      mine.onfinish = () => { mine.cancel(); grow(); };
+    }
+    main.addEventListener('click', () => show(now === FULL ? 0 : now + 1));
+    back.addEventListener('click', () => { if (now) show(now - 1); });
+    words();
+    root.dataset.ready = '';
+  });
+})();
+</script>
