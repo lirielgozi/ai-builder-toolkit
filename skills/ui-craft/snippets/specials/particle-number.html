@@ -1,0 +1,105 @@
+<!--
+title: Number made of dots
+use: A level, a sector or a big number on a poster, once in a while.
+avoid: Prices, balances or live data. While the dots fly there is no number to read.
+try: Press Jump, then press it again while the dots fly
+order: 3
+-->
+<style>
+.uc-particle-number{width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35;font-variant-numeric:tabular-nums}
+.uc-particle-number *{box-sizing:border-box}
+.uc-particle-number .name{display:block;font-size:16px}
+.uc-particle-number small{color:var(--muted);font-size:13px}
+.uc-particle-number button{height:44px;padding:0 20px;border:0;border-radius:99px;background:var(--field);color:var(--ink);font:inherit;font-weight:650;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out)}
+.uc-particle-number button.main{background:var(--solid);color:var(--on-solid)}
+.uc-particle-number button:active{scale:.96;transition-duration:var(--fast)}
+.uc-particle-number button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.uc-particle-number .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* The script reads both dot colours from here. The tiny transition tells it when the theme has changed. */
+.uc-particle-number canvas{display:block;width:100%;height:auto;aspect-ratio:264/168;margin-top:8px;color:var(--ink);outline:0 solid var(--accent);transition:color 1ms}
+.uc-particle-number .say,.uc-particle-number[data-ready] .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.uc-particle-number button{transition:none}.uc-particle-number button:active{scale:none}}
+</style>
+<div class="uc-particle-number">
+  <div class="top"><span><b class="name">Star map</b><small>You are in this sector</small></span><button type="button" class="main">Jump</button></div>
+  <span class="plain">Sector 12</span>
+  <canvas aria-hidden="true"></canvas>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  const SECTORS = [36, 58, 74, 12], WIDE = 264, HIGH = 168, GAP = 5.5, DOT = 2.1, TIME = 1100;
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  document.querySelectorAll('.uc-particle-number').forEach(root => {
+    const canvas = root.querySelector('canvas'), pen = canvas.getContext('2d'), plain = root.querySelector('.plain'), say = root.querySelector('.say');
+    let next = 0, frame = 0, timer = 0, dots = [], heat = 0;
+    // The places of the dots for one number: draw it once out of sight, then look at it through a grid.
+    function places(text) {
+      const page = document.createElement('canvas');
+      page.width = WIDE; page.height = HIGH;
+      const ink = page.getContext('2d', { willReadFrequently: true });
+      ink.font = `800 172px ${getComputedStyle(root).fontFamily}`;
+      ink.textAlign = 'center';
+      const box = ink.measureText(text);
+      ink.fillText(text, WIDE / 2, (HIGH + box.actualBoundingBoxAscent - box.actualBoundingBoxDescent) / 2, WIDE - 16);
+      const { data } = ink.getImageData(0, 0, WIDE, HIGH), found = [];
+      for (let y = GAP / 2; y < HIGH; y += GAP) for (let x = GAP / 2; x < WIDE; x += GAP) {
+        if (data[(Math.floor(y) * WIDE + Math.floor(x)) * 4 + 3] > 128) found.push([x, y]);
+      }
+      for (let k = found.length - 1; k > 0; k--) { // mix them, so near dots fly apart
+        const j = Math.floor(Math.random() * (k + 1));
+        [found[k], found[j]] = [found[j], found[k]];
+      }
+      return found;
+    }
+    function draw() {
+      // As many real pixels as the screen has, so the dots stay sharp.
+      const dense = Math.min(4, (canvas.clientWidth || WIDE) / WIDE * (window.devicePixelRatio || 1));
+      const wide = Math.round(WIDE * dense), high = Math.round(HIGH * dense);
+      if (canvas.width !== wide || canvas.height !== high) { canvas.width = wide; canvas.height = high; }
+      const look = getComputedStyle(canvas);
+      pen.setTransform(dense, 0, 0, dense, 0, 0);
+      pen.clearRect(0, 0, WIDE, HIGH);
+      const shape = new Path2D();
+      for (const d of dots) { shape.moveTo(d.x + DOT, d.y); shape.arc(d.x, d.y, DOT, 0, 7); }
+      pen.globalAlpha = 1 - heat; pen.fillStyle = look.color; pen.fill(shape);
+      pen.globalAlpha = heat; pen.fillStyle = look.outlineColor; pen.fill(shape);
+    }
+    function go(n) {
+      plain.textContent = `Sector ${n}`; // the true number is there at once, the dots only play
+      const spots = places(String(n)), hot = heat, start = performance.now();
+      while (dots.length < spots.length) dots.push({ ...(dots[Math.floor(Math.random() * dots.length)] || { x: WIDE / 2, y: HIGH / 2 }) });
+      dots.forEach((d, k) => {
+        const angle = Math.random() * 6.3, far = 40 + Math.random() * 90;
+        d.fx = d.x; d.fy = d.y; // from where it is now, also half way
+        [d.tx, d.ty] = spots[k % spots.length];
+        d.mx = Math.min(WIDE, Math.max(0, (d.fx + d.tx) / 2 + Math.cos(angle) * far * 1.5));
+        d.my = Math.min(HIGH, Math.max(0, (d.fy + d.ty) / 2 + Math.sin(angle) * far));
+        d.wait = Math.random() * .18;
+      });
+      cancelAnimationFrame(frame);
+      const tick = time => {
+        const p = calm.matches || root.closest('[data-paused]') ? 1 : Math.min(1, Math.max(0, time - start) / TIME);
+        for (const d of dots) {
+          const own = Math.min(1, Math.max(0, (p - d.wait) / .82)), e = own * own * (3 - 2 * own), a = (1 - e) ** 2, b = 2 * e * (1 - e), c = e * e;
+          d.x = a * d.fx + b * d.mx + c * d.tx;
+          d.y = a * d.fy + b * d.my + c * d.ty;
+        }
+        heat = p < .2 ? hot + (1 - hot) * p / .2 : p > .8 ? (1 - p) / .2 : 1;
+        if (p === 1) dots.length = spots.length; // the spare ones lie on top of others by now
+        draw();
+        if (p < 1) frame = requestAnimationFrame(tick); // no frames are asked for once it is done
+      };
+      tick(start);
+      clearTimeout(timer);
+      timer = setTimeout(() => { say.textContent = `Sector ${n}`; }, 1200);
+    }
+    dots = places('12').map(([x, y]) => ({ x, y }));
+    root.dataset.ready = '';
+    draw();
+    canvas.addEventListener('transitionend', draw);
+    new ResizeObserver(draw).observe(canvas);
+    root.querySelector('button').addEventListener('click', () => go(SECTORS[next++ % SECTORS.length]));
+  });
+})();
+</script>

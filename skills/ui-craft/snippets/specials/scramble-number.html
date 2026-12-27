@@ -1,0 +1,68 @@
+<!--
+title: Scramble and lock
+use: A secret code or mission number in a game, or a big number on an event poster page.
+avoid: Prices, balances, order numbers or live data. For a second the digits on show are not true.
+try: Press New mission, then press it again half way
+order: 7
+-->
+<style>
+.uc-scramble-number{width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35;font-variant-numeric:tabular-nums}
+.uc-scramble-number *{box-sizing:border-box}
+.uc-scramble-number .name{display:block;font-size:16px}
+.uc-scramble-number small{color:var(--muted);font-size:13px}
+.uc-scramble-number button{height:44px;padding:0 20px;border:0;border-radius:99px;background:var(--field);color:var(--ink);font:inherit;font-weight:650;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out)}
+.uc-scramble-number button.main{background:var(--solid);color:var(--on-solid)}
+.uc-scramble-number button:active{scale:.96;transition-duration:var(--fast)}
+.uc-scramble-number button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.uc-scramble-number .slots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0 18px;font-size:42px;font-weight:700;line-height:62px;text-align:center}
+.uc-scramble-number .slots i{position:relative;height:68px;overflow:hidden;border-radius:12px;background:var(--field);color:var(--ink);font-style:normal}
+/* The bar under a digit fills when that digit is final. */
+.uc-scramble-number .slots i::after{content:"";position:absolute;inset:auto 12px 7px;height:3px;border-radius:3px;background:var(--ink);transition:transform var(--base) var(--ease-out)}
+.uc-scramble-number .slots i[data-loose]{background:color-mix(in oklab,var(--accent) 20%,var(--surface));color:var(--accent)}
+.uc-scramble-number .slots i[data-loose]::after{transform:scaleX(0);transition-duration:0s}
+.uc-scramble-number button{width:100%}
+.uc-scramble-number .say,.uc-scramble-number[data-ready] .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.uc-scramble-number button{transition:none}.uc-scramble-number button:active{scale:none}}
+@media (prefers-reduced-motion:reduce){.uc-scramble-number .slots i::after{transition:none}}
+</style>
+<div class="uc-scramble-number">
+  <b class="name">Mission number</b>
+  <small>Spy game, sample codes</small>
+  <span class="plain">40317</span>
+  <div class="slots" aria-hidden="true"></div>
+  <button type="button" class="main">New mission</button>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  const CODES = ['92584', '17036', '65891', '40317']; // sample codes
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  document.querySelectorAll('.uc-scramble-number').forEach(root => {
+    const plain = root.querySelector('.plain'), say = root.querySelector('.say');
+    const slots = [...plain.textContent].map(c => Object.assign(document.createElement('i'), { textContent: c }));
+    root.querySelector('.slots').append(...slots);
+    let next = 0, clock = 0, timer = 0;
+    function show(code) {
+      plain.textContent = code; // the true number is there at once, the slots only play
+      clearInterval(clock);
+      const start = performance.now();
+      const step = () => {
+        const past = calm.matches || root.closest('[data-paused]') ? 1e9 : performance.now() - start;
+        slots.forEach((el, k) => {
+          const loose = past < 280 + k * 190; // they lock from the left
+          el.toggleAttribute('data-loose', loose);
+          // Any digit but the one on show, so every step is seen.
+          el.textContent = loose ? (+el.textContent + 1 + Math.floor(Math.random() * 9)) % 10 : code[k];
+        });
+        if (past >= 280 + (slots.length - 1) * 190) clearInterval(clock);
+      };
+      clock = setInterval(step, 80);
+      step();
+      clearTimeout(timer); // one sentence at the end
+      timer = setTimeout(() => { say.textContent = `Mission number ${[...code].join(' ')}`; }, 1200);
+    }
+    root.dataset.ready = '';
+    root.querySelector('button').addEventListener('click', () => show(CODES[next++ % CODES.length]));
+  });
+})();
+</script>

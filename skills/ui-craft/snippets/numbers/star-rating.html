@@ -1,0 +1,73 @@
+<!--
+title: Rating that fills
+use: An average rating that changes because someone chose another period, version or place.
+avoid: Filling the stars when they scroll into view, ratings you made up, and an average shown without how many people voted.
+try: Switch between the periods
+order: 13
+-->
+<style>
+.uc-star-rating{width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-star-rating *{box-sizing:border-box}
+.uc-star-rating>b{display:block;font-size:16px}
+.uc-star-rating .pic{display:flex;align-items:center;gap:16px;margin:8px 0 4px}
+.uc-star-rating .num{flex:none;width:80px;font-size:50px;font-weight:650;line-height:60px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.uc-star-rating .stars{display:flex;gap:4px}
+.uc-star-rating .star{display:grid;width:29px;height:29px}
+.uc-star-rating .star svg{grid-area:1/1;width:100%;height:100%;fill:var(--field);stroke:var(--field);stroke-width:2.4;stroke-linejoin:round}
+/* Each star shows its own share: 3.2 is three full stars and a fifth of the next one. */
+.uc-star-rating .star .full{fill:var(--accent);stroke:var(--accent);clip-path:inset(0 calc(100% - clamp(0,var(--at) - var(--i),1)*100%) 0 0)}
+.uc-star-rating .votes{margin:0 0 14px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.uc-star-rating .modes{display:flex;padding:3px;border-radius:99px;background:var(--field)}
+.uc-star-rating button{flex:1;height:44px;padding:0;border:0;border-radius:99px;background:none;color:var(--muted);font:inherit;font-weight:650;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color var(--base),color var(--base)}
+.uc-star-rating button[aria-pressed=true]{background:var(--solid);color:var(--on-solid)}
+.uc-star-rating button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.uc-star-rating .say,.uc-star-rating .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style>
+<div class="uc-star-rating">
+  <b>Harbour walk audio guide</b>
+  <span class="plain">3.2 out of 5 stars</span>
+  <div class="pic" aria-hidden="true" style="--at:3.2">
+    <span class="num">3.2</span>
+    <span class="stars"></span>
+  </div>
+  <p class="votes">From 212 sample ratings</p>
+  <div class="modes" role="group" aria-label="Ratings from">
+    <button type="button" data-to="3.2" data-votes="212" aria-pressed="true">All time</button>
+    <button type="button" data-to="4.1" data-votes="88" aria-pressed="false">This year</button>
+    <button type="button" data-to="4.8" data-votes="17" aria-pressed="false">May</button>
+  </div>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  const TIME = 900, STAR = 'M12 2.8l2.8 5.9 6.4.9-4.7 4.5 1.2 6.4-5.7-3.1-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z';
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll('.uc-star-rating').forEach(root => {
+    const find = s => root.querySelector(s), buttons = root.querySelectorAll('button');
+    const pic = find('.pic'), num = find('.num'), plain = find('.plain'), votes = find('.votes'), say = find('.say');
+    const svg = cls => `<svg class="${cls}" viewBox="0 0 24 24"><path d="${STAR}"/></svg>`;
+    find('.stars').innerHTML = [0, 1, 2, 3, 4].map(i => `<span class="star" style="--i:${i}">${svg('empty')}${svg('full')}</span>`).join('');
+    let at = 3.2, from = at, to = at, start = 0, frame = 0, timer = 0;
+    function draw() {
+      pic.style.setProperty('--at', at.toFixed(3));
+      num.textContent = at.toFixed(1);
+    }
+    function tick(time) {
+      const t = Math.min(1, Math.max(0, time - start) / TIME), done = t === 1 || still.matches || root.closest('[data-paused]');
+      at = done ? to : from + (to - from) * (1 - (1 - t) ** 3);
+      frame = done ? 0 : requestAnimationFrame(tick);
+      draw();
+    }
+    buttons.forEach(b => b.addEventListener('click', () => {
+      from = at; to = +b.dataset.to; start = performance.now(); // fill on from where the stars are at this moment
+      buttons.forEach(x => x.setAttribute('aria-pressed', x === b));
+      plain.textContent = `${b.dataset.to} out of 5 stars`; // the true value is there at once, the stars only follow
+      votes.textContent = `From ${b.dataset.votes} sample ratings`;
+      cancelAnimationFrame(frame);
+      if (still.matches) { at = to; draw(); } else frame = requestAnimationFrame(tick);
+      clearTimeout(timer); // one sentence when the presses stop
+      timer = setTimeout(() => { say.textContent = `${b.textContent}, ${b.dataset.to} out of 5 stars from ${b.dataset.votes} ratings`; }, 900);
+    }));
+  });
+})();
+</script>

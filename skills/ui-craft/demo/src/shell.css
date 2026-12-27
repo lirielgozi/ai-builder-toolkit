@@ -83,6 +83,7 @@ html{scroll-behavior:smooth;scroll-padding-top:calc(var(--sh-bar,64px) + 24px);-
 .sh-band--numbers{--ground:var(--sh-ground-2);--plate:var(--surface)}
 /* The first group sits right under the bar, so its link needs no gap above it */
 .sh-main>.sh-band:first-of-type{scroll-margin-top:-24px}
+.sh-band--specials{--ground:var(--sh-ground-3);--plate:var(--surface);--soft:var(--muted)}
 .sh-band--buttons{--plate:var(--field)}
 .sh-band--controls{--ground:var(--sh-ground-3);--plate:var(--surface);--soft:var(--muted)}
 .sh-band--surfaces{--plate:var(--sunk)}
@@ -129,6 +130,8 @@ html{scroll-behavior:smooth;scroll-padding-top:calc(var(--sh-bar,64px) + 24px);-
 .sh-band--surfaces .sh-stage{min-height:340px}
 /* The open menu and its shadow need room below */
 .sh-part[data-part="origin-menu"] .sh-stage{padding-bottom:56px}
+/* One height for all of them, so titles in a row share a line. :is() keeps it above the smaller screens' rule */
+:is(.sh-body .sh-band--numbers,.sh-body .sh-band--specials) .sh-stage{min-height:280px}
 .sh-band--feedback .sh-stage{min-height:260px}
 .sh-band--entrances .sh-stage{min-height:320px}
 [data-layout=beside] .sh-part{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);border-radius:var(--sh-r);background:var(--plate)}

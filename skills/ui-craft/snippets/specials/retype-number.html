@@ -1,0 +1,85 @@
+<!--
+title: Number that is retyped
+use: Games, posters and fun moments, such as a quiz that corrects a guess.
+avoid: Prices, balances or live data. Half typed numbers look like real ones.
+try: Press Show the answer
+order: 16
+-->
+<style>
+.uc-retype-number{width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-retype-number *{box-sizing:border-box}
+.uc-retype-number .ask{display:grid;align-content:end;min-height:44px;margin:0;font-size:16px;font-weight:650;text-wrap:balance}
+.uc-retype-number .paper{margin:12px 0 16px;padding:10px 18px 12px;border-radius:var(--radius);background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.uc-retype-number .label{color:var(--muted);font-size:13px}
+.uc-retype-number .line{display:flex;align-items:center;height:66px;font-size:54px;font-weight:700;letter-spacing:-.03em;line-height:66px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.uc-retype-number .num{transition:color var(--base)}
+.uc-retype-number[data-solved] .num{color:var(--accent)}
+.uc-retype-number .caret{width:4px;height:50px;margin-left:5px;border-radius:2px;background:var(--accent);opacity:0}
+.uc-retype-number .caret[data-on=typing]{opacity:1}
+/* Two blinks after the last key, then it goes. */
+.uc-retype-number .caret[data-on=done]{animation:uc-retype-number-blink 420ms steps(1) 2}
+@keyframes uc-retype-number-blink{0%{opacity:1}55%{opacity:0}}
+.uc-retype-number button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--field);color:var(--ink);font:inherit;font-weight:650;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out)}
+.uc-retype-number button.main{background:var(--solid);color:var(--on-solid)}
+.uc-retype-number button:active{scale:.96;transition-duration:var(--fast)}
+.uc-retype-number button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.uc-retype-number button{width:100%}
+.uc-retype-number .say,.uc-retype-number[data-ready] .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){
+  .uc-retype-number button{transition:none}
+  .uc-retype-number button:active{scale:none}
+  .uc-retype-number .caret{display:none}
+}
+</style>
+<div class="uc-retype-number">
+  <p class="ask">How many minutes are in a week?</p>
+  <div class="paper">
+    <span class="label">Your guess</span> <span class="plain">8,400</span>
+    <div class="line" aria-hidden="true"><span class="num">8,400</span><span class="caret"></span></div>
+  </div>
+  <button type="button" class="main">Show the answer</button>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const QUIZ = [
+    ['How many minutes are in a week?', '8,400', '10,080'],
+    ['How many seconds are in a day?', '72,000', '86,400'],
+    ['How many keys are on a full piano?', '72', '88'],
+    ['How many feet are in a mile?', '5,000', '5,280']
+  ];
+  const BACK = 60, TYPE = 105, THINK = 170;
+  document.querySelectorAll('.uc-retype-number').forEach(root => {
+    const ask = root.querySelector('.ask'), label = root.querySelector('.label'), plain = root.querySelector('.plain');
+    const num = root.querySelector('.num'), caret = root.querySelector('.caret'), say = root.querySelector('.say'), button = root.querySelector('button');
+    let at = 0, solved = false, want = plain.textContent, key = 0, timer = 0;
+    // One key at a time: take away what does not fit the wanted text, then add what is missing.
+    // It always looks at the latest text, so a new press just changes where it is heading.
+    function press() {
+      const has = num.textContent;
+      if (calm.matches || root.closest('[data-paused]')) num.textContent = want;
+      if (num.textContent === want) { key = 0; caret.dataset.on = 'done'; return; }
+      const fits = want.startsWith(has);
+      num.textContent = fits ? want.slice(0, has.length + 1) : has.slice(0, -1);
+      key = setTimeout(press, fits ? TYPE : want.startsWith(num.textContent) ? THINK : BACK);
+    }
+    button.addEventListener('click', () => {
+      if (solved) at = (at + 1) % QUIZ.length;
+      solved = !solved;
+      const [question, guess, answer] = QUIZ[at];
+      want = solved ? answer : guess;
+      ask.textContent = question;
+      label.textContent = solved ? 'The answer' : 'Your guess';
+      plain.textContent = want; // the true text is there at once
+      root.toggleAttribute('data-solved', solved);
+      button.textContent = solved ? 'Next question' : 'Show the answer';
+      caret.dataset.on = 'typing';
+      if (!key) press();
+      clearTimeout(timer); // one sentence when the presses stop
+      timer = setTimeout(() => { say.textContent = solved ? `The answer is ${want}` : `${question} Your guess is ${want}`; }, 700);
+    });
+    root.dataset.ready = '';
+  });
+})();
+</script>

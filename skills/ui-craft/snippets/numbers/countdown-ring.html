@@ -1,0 +1,102 @@
+<!--
+title: Countdown ring
+use: A short wait the person starts themselves, such as an exercise, a photo timer or a cooking step.
+avoid: Fake pressure to buy, a session limit without a way to ask for more time, and waits longer than a few minutes.
+try: Start it, pause it, then reset
+order: 9
+-->
+<style>
+.uc-countdown-ring{width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35;text-align:center}
+.uc-countdown-ring *{box-sizing:border-box}
+.uc-countdown-ring b{display:block;font-size:16px}
+.uc-countdown-ring .dial{position:relative;width:138px;height:138px;margin:10px auto 14px}
+.uc-countdown-ring svg{display:block;width:100%;height:100%;rotate:-90deg;fill:none;stroke-width:9}
+.uc-countdown-ring .rail{stroke:var(--field)}
+.uc-countdown-ring .arc{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:100 200;transition:opacity var(--base)}
+.uc-countdown-ring[data-state=done] .arc{opacity:0}
+.uc-countdown-ring .mid{position:absolute;inset:0;display:grid;align-content:center}
+.uc-countdown-ring .num{font-size:54px;font-weight:650;line-height:58px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.uc-countdown-ring .mid small{color:var(--muted);font-size:13px;line-height:18px}
+.uc-countdown-ring .row{display:flex;justify-content:center;gap:8px}
+.uc-countdown-ring button{width:112px;height:44px;padding:0;border:0;border-radius:99px;background:var(--field);color:var(--ink);font:inherit;font-weight:650;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out),color var(--base)}
+.uc-countdown-ring .main{background:var(--solid);color:var(--on-solid)}
+.uc-countdown-ring button:active{scale:.96;transition-duration:var(--fast)}
+/* It stays in the tab order, so a keyboard user does not lose their place. */
+.uc-countdown-ring button[aria-disabled=true]{background:var(--sunk);color:var(--muted);scale:none;cursor:default}
+.uc-countdown-ring button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.uc-countdown-ring .say,.uc-countdown-ring .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){
+  .uc-countdown-ring button,.uc-countdown-ring .arc{transition:none}
+  .uc-countdown-ring button:active{scale:none}
+}
+</style>
+<div class="uc-countdown-ring" data-seconds="10" data-state="ready">
+  <b>Hold the stretch</b>
+  <span class="plain" role="timer">10 seconds left</span>
+  <div class="dial" aria-hidden="true">
+    <svg viewBox="0 0 120 120"><circle class="rail" cx="60" cy="60" r="54"/><circle class="arc" cx="60" cy="60" r="54" pathLength="100"/></svg>
+    <span class="mid"><span class="num">10</span><small>seconds</small></span>
+  </div>
+  <div class="row">
+    <button type="button" class="main">Start</button>
+    <button type="button" class="reset" aria-disabled="true">Reset</button>
+  </div>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  const LABEL = { ready: 'Start', running: 'Pause', paused: 'Resume', done: 'Start again' };
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll('.uc-countdown-ring').forEach(root => {
+    const find = s => root.querySelector(s), total = +root.dataset.seconds;
+    const num = find('.num'), unit = find('.mid small'), plain = find('.plain'), say = find('.say'), main = find('.main'), reset = find('.reset');
+    let next = 0, timer = 0, shown = total;
+    // The ring is the clock: one steady animation that can be paused. The number is read from it, so the two always agree.
+    // It keeps the right time while the page is scrolled away. With reduced motion the ring moves once a second.
+    const clock = find('.arc').animate([{ strokeDashoffset: 0 }, { strokeDashoffset: 100 }],
+      { duration: total * 1000, fill: 'both', easing: still.matches ? `steps(${total})` : 'linear' });
+    clock.pause();
+    const spent = () => Math.min(total * 1000, clock.currentTime || 0);
+    function draw() {
+      const n = Math.ceil((total * 1000 - spent()) / 1000 - .001);
+      if (n === shown) return;
+      const down = n === shown - 1;
+      shown = n;
+      num.textContent = n;
+      unit.textContent = n === 1 ? 'second' : 'seconds';
+      plain.textContent = `${n} ${unit.textContent} left`;
+      // A short step down on each second. The number itself is readable the whole time.
+      num.getAnimations().forEach(a => a.cancel());
+      if (down && !still.matches) num.animate([{ transform: 'translateY(-9px)', opacity: .35 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.22,1,.36,1)' });
+    }
+    // Wakes up once a second, just after the number should change.
+    function tick() {
+      clearTimeout(next);
+      draw();
+      if (root.dataset.state === 'running') next = setTimeout(tick, 1000 - spent() % 1000 + 4);
+    }
+    function set(state, text) {
+      root.dataset.state = state;
+      main.textContent = LABEL[state];
+      reset.setAttribute('aria-disabled', state === 'ready');
+      tick();
+      clearTimeout(timer); // said on start, pause and end, never on each second
+      timer = setTimeout(() => { say.textContent = text(); }, state === 'done' ? 0 : 500);
+    }
+    const left = () => plain.textContent;
+    clock.onfinish = () => set('done', () => 'Time is up');
+    main.addEventListener('click', () => {
+      if (root.dataset.state === 'running') { clock.pause(); return set('paused', () => `Paused, ${left()}`); }
+      if (root.dataset.state === 'done') clock.currentTime = 0;
+      clock.play();
+      set('running', () => `Started, ${left()}`);
+    });
+    reset.addEventListener('click', () => {
+      if (root.dataset.state === 'ready') return;
+      clock.pause();
+      clock.currentTime = 0;
+      set('ready', () => `Reset, ${left()}`);
+    });
+  });
+})();
+</script>

@@ -1,0 +1,97 @@
+<!--
+title: Reels that spin
+use: A toy number or a puzzle code in a game or party app, where the short wait is part of the fun.
+avoid: Prices, balances, live data or anything people must read at once. The digits are hidden while the reels turn.
+try: Press Spin, then press it again before the reels stop
+order: 2
+-->
+<style>
+.uc-slot-machine{width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35;font-variant-numeric:tabular-nums}
+.uc-slot-machine *{box-sizing:border-box}
+.uc-slot-machine .name{display:block;font-size:16px}
+.uc-slot-machine small{color:var(--muted);font-size:13px}
+.uc-slot-machine button{height:44px;padding:0 20px;border:0;border-radius:99px;background:var(--field);color:var(--ink);font:inherit;font-weight:650;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out)}
+.uc-slot-machine button.main{background:var(--solid);color:var(--on-solid)}
+.uc-slot-machine button:active{scale:.96;transition-duration:var(--fast)}
+.uc-slot-machine button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.uc-slot-machine .case{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0;padding:8px;border-radius:20px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line)}
+/* Two small pointers mark the row that counts. */
+.uc-slot-machine .case::before,.uc-slot-machine .case::after{content:"";position:absolute;z-index:1;top:50%;left:3px;width:9px;height:14px;margin-top:-7px;background:var(--ink);clip-path:polygon(0 0,100% 50%,0 100%)}
+.uc-slot-machine .case::after{left:auto;right:3px;scale:-1 1}
+.uc-slot-machine .reel{position:relative;height:104px;overflow:hidden;border-radius:12px;background:linear-gradient(var(--field),var(--surface) 34% 66%,var(--field));box-shadow:inset 0 0 0 1px var(--line);font-size:60px;font-weight:700;line-height:66px;letter-spacing:-.03em;text-align:center}
+.uc-slot-machine .reel::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--field),transparent 26% 74%,var(--field))}
+.uc-slot-machine .strip{position:absolute;inset:15px 0 auto;height:66px}
+.uc-slot-machine .strip i{position:absolute;inset:0;font-style:normal;transform:translateY(calc((mod(var(--n) - var(--at,0) + 5,10) - 5)*100%));transition:color var(--base)}
+.uc-slot-machine[data-match] .strip i{color:var(--accent)}
+.uc-slot-machine[data-match] .case::before,.uc-slot-machine[data-match] .case::after{background:var(--accent)}
+.uc-slot-machine .foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.uc-slot-machine .lens{position:absolute;width:0;height:0}
+.uc-slot-machine .say,.uc-slot-machine[data-ready] .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.uc-slot-machine button{transition:none}.uc-slot-machine button:active{scale:none}}
+</style>
+<div class="uc-slot-machine">
+  <b class="name">Puzzle code</b>
+  <span class="plain">382</span>
+  <div class="case" aria-hidden="true"><span class="reel"></span><span class="reel"></span><span class="reel"></span></div>
+  <div class="foot"><small class="note">Opens the next room</small><button type="button" class="main">Spin</button></div>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  const CODES = ['555', '209', '746', '888', '134', '382']; // sample codes
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  let made = 0;
+  document.querySelectorAll('.uc-slot-machine').forEach(root => {
+    const plain = root.querySelector('.plain'), note = root.querySelector('.note'), say = root.querySelector('.say');
+    let next = 0, frame = 0, timer = 0;
+    const reels = [...root.querySelectorAll('.reel')].map((el, k) => {
+      // Each reel has its own blur, up and down only, as strong as the reel is fast.
+      const id = `uc-slot-machine-blur-${made++}`, at = +plain.textContent[k];
+      el.innerHTML = `<svg class="lens"><filter id="${id}" x="0" y="-1" width="1" height="3"><feGaussianBlur stdDeviation="0 0"/></filter></svg><span class="strip">${Array.from({ length: 10 }, (_, n) => `<i style="--n:${n}">${n}</i>`).join('')}</span>`;
+      const strip = el.querySelector('.strip');
+      strip.style.setProperty('--at', at);
+      return { strip, id, blur: el.querySelector('feGaussianBlur'), at, from: at, to: at };
+    });
+    function place(reel, at) {
+      const speed = Math.abs(at - reel.at);
+      reel.at = at;
+      reel.strip.style.setProperty('--at', at);
+      const soft = Math.min(9, speed * 14);
+      reel.blur.setAttribute('stdDeviation', `0 ${soft.toFixed(1)}`);
+      reel.strip.style.filter = soft > .4 ? `url(#${reel.id})` : '';
+    }
+    function spin(code) {
+      const same = new Set(code).size === 1;
+      plain.textContent = code; // the true code is there at once, the reels only follow
+      root.removeAttribute('data-match');
+      note.textContent = 'Opens the next room';
+      cancelAnimationFrame(frame);
+      // Always from where the reel is now, downwards, and each reel goes further than the one before it.
+      reels.forEach((reel, k) => {
+        reel.from = reel.at;
+        reel.to = Math.floor(reel.at) - 14 - k * 9;
+        while (((reel.to % 10) + 10) % 10 !== +code[k]) reel.to--;
+      });
+      const start = performance.now();
+      const tick = time => {
+        const past = calm.matches || root.closest('[data-paused]') ? 1e9 : Math.max(0, time - start);
+        let busy = false;
+        reels.forEach((reel, k) => {
+          const p = Math.min(1, past / (760 + k * 270));
+          place(reel, p < 1 ? reel.from + (reel.to - reel.from) * (1 - (1 - p) ** 2.4) : reel.to);
+          if (p < 1) busy = true;
+          else place(reel, reel.to);
+        });
+        if (busy) { frame = requestAnimationFrame(tick); return; }
+        root.toggleAttribute('data-match', same);
+        if (same) note.textContent = 'All three match';
+      };
+      tick(start);
+      clearTimeout(timer);
+      timer = setTimeout(() => { say.textContent = `Puzzle code ${[...code].join(' ')}${same ? '. All three match' : ''}`; }, 1400);
+    }
+    root.dataset.ready = '';
+    root.querySelector('button').addEventListener('click', () => spin(CODES[next++ % CODES.length]));
+  });
+})();
+</script>

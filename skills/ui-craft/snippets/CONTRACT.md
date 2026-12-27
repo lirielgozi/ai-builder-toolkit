@@ -2,7 +2,7 @@
 
 One effect per file: `snippets/<group>/<slug>.html`. The demo page is generated from these files, so the code a reader copies is the code that runs.
 
-Groups: `numbers`, `buttons`, `controls`, `surfaces`, `feedback`, `entrances`, `page`, `loops`, `craft`.
+Groups: `numbers`, `specials`, `buttons`, `controls`, `surfaces`, `feedback`, `entrances`, `page`, `loops`, `craft`.
 
 ## File layout, in this order
 

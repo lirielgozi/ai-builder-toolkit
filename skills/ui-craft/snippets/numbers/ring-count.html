@@ -1,0 +1,65 @@
+<!--
+title: Ring that counts
+use: One share of a known whole, such as storage, a quota or a goal, when an action has just changed it.
+avoid: Counting up when it scrolls into view, comparing several values side by side, and shares that can pass 100 percent.
+try: Press Clean up, then Undo
+order: 14
+-->
+<style>
+/* One registered number draws the arc, and its whole number twin is printed. A new press turns both from where they are. */
+@property --uc-ring-count-at{syntax:"<number>";inherits:true;initial-value:0}
+@property --uc-ring-count-n{syntax:"<integer>";inherits:true;initial-value:0}
+.uc-ring-count{display:flex;align-items:center;gap:16px;width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-ring-count *{box-sizing:border-box}
+.uc-ring-count .dial{--uc-ring-count-at:var(--to);--uc-ring-count-n:var(--to);position:relative;flex:none;width:132px;height:132px;transition:--uc-ring-count-at 1s var(--ease-out),--uc-ring-count-n 1s var(--ease-out)}
+.uc-ring-count svg{display:block;width:100%;height:100%;rotate:-90deg;fill:none;stroke-width:11}
+.uc-ring-count .rail{stroke:var(--field)}
+/* The path counts as 100 long, so the value is the length of the arc. */
+.uc-ring-count .arc{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:100 200;stroke-dashoffset:calc(100 - var(--uc-ring-count-at))}
+.uc-ring-count .mid{position:absolute;inset:0;display:grid;place-content:center;justify-items:center}
+.uc-ring-count .num{font-size:36px;font-weight:650;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.uc-ring-count .num::before{counter-reset:uc-ring-count var(--uc-ring-count-n);content:counter(uc-ring-count) "%"}
+.uc-ring-count small{color:var(--muted);font-size:13px}
+.uc-ring-count .side{flex:1;min-width:0}
+.uc-ring-count .side b{display:block;font-size:16px}
+.uc-ring-count .side p{margin:2px 0 14px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.uc-ring-count button{width:100%;height:44px;padding:0;border:0;border-radius:99px;background:var(--solid);color:var(--on-solid);font:inherit;font-weight:650;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out)}
+.uc-ring-count button:active{scale:.96;transition-duration:var(--fast)}
+.uc-ring-count button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.uc-ring-count .say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){
+  .uc-ring-count .dial,.uc-ring-count button{transition:none}
+  .uc-ring-count button:active{scale:none}
+}
+</style>
+<div class="uc-ring-count">
+  <div class="dial" aria-hidden="true" style="--to:72">
+    <svg viewBox="0 0 120 120"><circle class="rail" cx="60" cy="60" r="53"/><circle class="arc" cx="60" cy="60" r="53" pathLength="100"/></svg>
+    <span class="mid"><span class="num"></span><small>used</small></span>
+  </div>
+  <div class="side">
+    <b>Team drive</b>
+    <p>Sample data<br><span class="used">36 of 50 GB</span></p>
+    <button type="button">Clean up</button>
+  </div>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  const SIZE = 50, FULL = 36, CLEAN = 9; // invented, in GB
+  document.querySelectorAll('.uc-ring-count').forEach(root => {
+    const dial = root.querySelector('.dial'), used = root.querySelector('.used');
+    const button = root.querySelector('button'), say = root.querySelector('.say');
+    let now = FULL, timer = 0;
+    button.addEventListener('click', () => {
+      now = now === FULL ? CLEAN : FULL;
+      const percent = Math.round(now / SIZE * 100);
+      used.textContent = `${now} of ${SIZE} GB`; // the true value is there at once, the ring only follows
+      dial.style.setProperty('--to', percent);
+      button.textContent = now === FULL ? 'Clean up' : 'Undo';
+      clearTimeout(timer); // one sentence when the presses stop
+      timer = setTimeout(() => { say.textContent = `${percent} percent used, ${now} of ${SIZE} gigabytes`; }, 900);
+    });
+  });
+})();
+</script>

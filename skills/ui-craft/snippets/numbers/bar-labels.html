@@ -1,0 +1,71 @@
+<!--
+title: Bars with riding labels
+use: The same few groups seen in two or three ways, such as weekday and weekend, when someone switches between them.
+avoid: More than about six bars, values below zero, and growing the bars from nothing when they scroll into view.
+try: Switch between Weekday and Weekend
+order: 5
+-->
+<style>
+/* One registered number moves a bar and its label, and its whole number twin is printed. A new press turns both from where they are. */
+@property --uc-bar-labels-at{syntax:"<number>";inherits:true;initial-value:0}
+@property --uc-bar-labels-n{syntax:"<integer>";inherits:true;initial-value:0}
+.uc-bar-labels{width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-bar-labels *{box-sizing:border-box}
+.uc-bar-labels .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.uc-bar-labels .top b{font-size:16px}
+.uc-bar-labels .top small{color:var(--muted);font-size:13px}
+.uc-bar-labels .chart{display:flex;gap:12px;margin:8px 0 12px}
+.uc-bar-labels .col{--uc-bar-labels-at:var(--to);--uc-bar-labels-n:var(--to);flex:1;text-align:center;transition:--uc-bar-labels-at 700ms var(--ease-out),--uc-bar-labels-n 700ms var(--ease-out);transition-delay:calc(var(--i)*70ms)}
+.uc-bar-labels .plot{position:relative;height:118px;border-bottom:1.5px solid var(--line)}
+/* The bar is always full height and slides up behind this window, so its round corners are never squashed. 50 is the top of the scale. */
+.uc-bar-labels .window{position:absolute;inset:auto 0 0;height:92px;overflow:hidden}
+.uc-bar-labels .window i{position:absolute;inset:0;border-radius:8px 8px 0 0;background:color-mix(in oklab,var(--muted) 38%,var(--surface));transform:translateY(calc(100% - var(--uc-bar-labels-at)*2%));transition:background-color var(--slow)}
+.uc-bar-labels .val{position:absolute;inset:auto 0 3px;font-size:17px;font-weight:650;line-height:22px;font-variant-numeric:tabular-nums;transform:translateY(calc(var(--uc-bar-labels-at)*-1.84px))}
+.uc-bar-labels .val::before{counter-reset:uc-bar-labels var(--uc-bar-labels-n);content:counter(uc-bar-labels)}
+.uc-bar-labels .col[data-most] i{background:var(--accent)}
+.uc-bar-labels .col small{display:block;margin-top:5px;color:var(--muted);font-size:13px;white-space:nowrap}
+.uc-bar-labels .modes{display:flex;padding:3px;border-radius:99px;background:var(--field)}
+.uc-bar-labels button{flex:1;height:44px;padding:0;border:0;border-radius:99px;background:none;color:var(--muted);font:inherit;font-weight:650;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color var(--base),color var(--base)}
+.uc-bar-labels button[aria-pressed=true]{background:var(--solid);color:var(--on-solid)}
+.uc-bar-labels button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.uc-bar-labels .say,.uc-bar-labels .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){
+  .uc-bar-labels .col{transition:none}
+}
+</style>
+<div class="uc-bar-labels">
+  <div class="top"><b>Cups sold</b><small>Sample cafe</small></div>
+  <p class="plain">8 am 18, 11 am 42, 2 pm 27, 5 pm 12</p>
+  <div class="chart" aria-hidden="true">
+    <div class="col" style="--i:0;--to:18"><div class="plot"><div class="window"><i></i></div><span class="val"></span></div><small>8 am</small></div>
+    <div class="col" style="--i:1;--to:42" data-most><div class="plot"><div class="window"><i></i></div><span class="val"></span></div><small>11 am</small></div>
+    <div class="col" style="--i:2;--to:27"><div class="plot"><div class="window"><i></i></div><span class="val"></span></div><small>2 pm</small></div>
+    <div class="col" style="--i:3;--to:12"><div class="plot"><div class="window"><i></i></div><span class="val"></span></div><small>5 pm</small></div>
+  </div>
+  <div class="modes" role="group" aria-label="Days shown">
+    <button type="button" data-values="18 42 27 12" aria-pressed="true">Weekday</button>
+    <button type="button" data-values="9 31 46 24" aria-pressed="false">Weekend</button>
+  </div>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  document.querySelectorAll('.uc-bar-labels').forEach(root => {
+    const cols = [...root.querySelectorAll('.col')], buttons = root.querySelectorAll('button');
+    const plain = root.querySelector('.plain'), say = root.querySelector('.say');
+    const names = cols.map(col => col.querySelector('small').textContent);
+    let timer = 0;
+    buttons.forEach(b => b.addEventListener('click', () => {
+      const values = b.dataset.values.split(' ').map(Number), most = values.indexOf(Math.max(...values));
+      buttons.forEach(x => x.setAttribute('aria-pressed', x === b));
+      plain.textContent = values.map((v, k) => `${names[k]} ${v}`).join(', '); // the true values are there at once
+      cols.forEach((col, k) => {
+        col.style.setProperty('--to', values[k]);
+        col.toggleAttribute('data-most', k === most);
+      });
+      clearTimeout(timer); // one sentence when the presses stop
+      timer = setTimeout(() => { say.textContent = `${b.textContent}, busiest at ${names[most]} with ${values[most]} cups`; }, 800);
+    }));
+  });
+})();
+</script>

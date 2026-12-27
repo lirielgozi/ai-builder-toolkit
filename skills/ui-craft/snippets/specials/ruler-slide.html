@@ -1,0 +1,78 @@
+<!--
+title: Sliding ruler
+use: Playful size comparisons, such as a museum page, a kids app or a poster.
+avoid: Prices, balances or live data, and exact input. Use a field or a slider there.
+try: Pick an animal, then another one on the way
+order: 15
+-->
+<style>
+.uc-ruler-slide{width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35;font-variant-numeric:tabular-nums}
+.uc-ruler-slide *{box-sizing:border-box}
+.uc-ruler-slide .name{display:block;font-size:16px}
+.uc-ruler-slide small{color:var(--muted);font-size:13px}
+.uc-ruler-slide button{height:44px;padding:0 20px;border:0;border-radius:99px;background:var(--field);color:var(--ink);font:inherit;font-weight:650;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out)}
+.uc-ruler-slide button:active{scale:.96;transition-duration:var(--fast)}
+.uc-ruler-slide button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.uc-ruler-slide .big{display:flex;align-items:baseline;justify-content:center;gap:6px;height:62px;margin-top:2px;font-size:58px;font-weight:700;line-height:62px;letter-spacing:-.03em}
+.uc-ruler-slide .big span{min-width:3ch;text-align:right}
+.uc-ruler-slide .big small{letter-spacing:0;font-size:17px;font-weight:600;min-width:3ch}
+.uc-ruler-slide .rule{position:relative;height:62px;margin:4px 0 12px;overflow:hidden;border-radius:12px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line)}
+.uc-ruler-slide .fade{position:absolute;inset:0;-webkit-mask:linear-gradient(90deg,transparent,#000 22% 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22% 78%,transparent)}
+/* 7px is one centimetre. The scale starts at the middle, under the marker. */
+.uc-ruler-slide .scale{position:absolute;inset:0 auto 0 50%;width:1401px;transform:translateX(calc(var(--at,0)*-7px - .5px));will-change:transform}
+.uc-ruler-slide .scale::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--ink) 0 1.5px,transparent 1.5px 70px) 0 0/100% 26px no-repeat,repeating-linear-gradient(90deg,var(--muted) 0 1px,transparent 1px 35px) 0 0/100% 19px no-repeat,repeating-linear-gradient(90deg,var(--muted) 0 1px,transparent 1px 7px) 0 0/100% 11px no-repeat}
+.uc-ruler-slide .scale i{position:absolute;top:33px;left:calc(var(--n)*70px);width:60px;margin-left:-30px;color:var(--ink);font-size:14px;font-weight:600;font-style:normal;text-align:center}
+.uc-ruler-slide .rule::after{content:"";position:absolute;top:0;left:50%;width:3px;height:34px;margin-left:-1.5px;border-radius:0 0 3px 3px;background:var(--accent)}
+.uc-ruler-slide .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.uc-ruler-slide button{padding:0 4px}
+.uc-ruler-slide button[aria-pressed=true]{background:var(--solid);color:var(--on-solid)}
+.uc-ruler-slide .say,.uc-ruler-slide[data-ready] .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.uc-ruler-slide button{transition:none}.uc-ruler-slide button:active{scale:none}}
+</style>
+<div class="uc-ruler-slide">
+  <b class="name">How tall is it?</b>
+  <small>Typical heights, rounded</small>
+  <span class="plain">Cat, about 25 centimetres</span>
+  <div class="big" aria-hidden="true"><span>25</span><small>cm</small></div>
+  <div class="rule" aria-hidden="true"><div class="fade"><div class="scale"></div></div></div>
+  <div class="three" role="group" aria-label="Animal"><button type="button" data-cm="25">Cat</button><button type="button" data-cm="110">Penguin</button><button type="button" data-cm="160">Horse</button></div>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  document.querySelectorAll('.uc-ruler-slide').forEach(root => {
+    const scale = root.querySelector('.scale'), big = root.querySelector('.big span'), plain = root.querySelector('.plain'), say = root.querySelector('.say');
+    const buttons = root.querySelectorAll('button');
+    for (let n = 0; n <= 20; n++) {
+      const i = document.createElement('i');
+      i.textContent = n * 10; i.style.setProperty('--n', n); scale.append(i);
+    }
+    let now = 25, at = 0, frame = 0, timer = 0;
+    function place(n) {
+      at = n;
+      scale.style.setProperty('--at', n);
+      big.textContent = Math.round(n); // the number is always what the marker points at
+    }
+    const press = () => buttons.forEach(b => b.setAttribute('aria-pressed', +b.dataset.cm === now));
+    function go(n, name) {
+      now = n;
+      press();
+      plain.textContent = `${name}, about ${n} centimetres`; // the true value is there at once
+      const from = at, start = performance.now();
+      cancelAnimationFrame(frame);
+      const tick = time => {
+        const p = calm.matches || root.closest('[data-paused]') ? 1 : Math.min(1, Math.max(0, time - start) / 1000);
+        place(p < 1 ? from + (n - from) * (1 - (1 - p) ** 4) : n);
+        if (p < 1) frame = requestAnimationFrame(tick);
+      };
+      tick(start);
+      clearTimeout(timer);
+      timer = setTimeout(() => { say.textContent = plain.textContent; }, 1100);
+    }
+    place(now); press();
+    root.dataset.ready = '';
+    buttons.forEach(b => b.addEventListener('click', () => { if (+b.dataset.cm !== now) go(+b.dataset.cm, b.textContent); }));
+  });
+})();
+</script>

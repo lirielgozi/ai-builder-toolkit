@@ -1,0 +1,91 @@
+<!--
+title: Dial that turns
+use: A safe or a lock in a puzzle game, or any playful pick from ten digits.
+avoid: Prices, balances or live data, and as a way to enter a number. Typing is quicker.
+try: Press Turn, and press it again before the dial stops
+order: 11
+-->
+<style>
+.uc-dial-turn{width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35;font-variant-numeric:tabular-nums}
+.uc-dial-turn *{box-sizing:border-box}
+.uc-dial-turn .name{display:block;font-size:16px}
+.uc-dial-turn small{color:var(--muted);font-size:13px}
+.uc-dial-turn button{height:44px;padding:0 20px;border:0;border-radius:99px;background:var(--field);color:var(--ink);font:inherit;font-weight:650;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out)}
+.uc-dial-turn button.main{background:var(--solid);color:var(--on-solid)}
+.uc-dial-turn button:active{scale:.96;transition-duration:var(--fast)}
+.uc-dial-turn button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.uc-dial-turn{display:grid;grid-template-columns:minmax(0,1fr) 88px;align-items:center;gap:12px}
+.uc-dial-turn .safe{position:relative;aspect-ratio:1}
+.uc-dial-turn .safe>svg{display:block;width:100%;height:100%;overflow:visible}
+/* The turn adds up in degrees, so a new press starts from where the dial is now. */
+.uc-dial-turn .disc{transform-origin:100px 100px;transform:rotate(var(--turn,0deg));transition:transform 720ms cubic-bezier(.3,1.14,.5,1)}
+.uc-dial-turn .rim{fill:var(--field);stroke:var(--line)}
+.uc-dial-turn .plate{fill:var(--surface);stroke:var(--line)}
+.uc-dial-turn .knob{fill:var(--field);stroke:var(--line)}
+.uc-dial-turn .grip{fill:none;stroke:var(--muted);stroke-width:21;stroke-dasharray:1.6 5.26;opacity:.5}
+.uc-dial-turn .ticks{fill:none;stroke:var(--muted);stroke-width:5}
+.uc-dial-turn text{fill:var(--muted);font-size:25px;font-weight:650;text-anchor:middle;transition:fill var(--fast)}
+.uc-dial-turn text[data-on]{fill:var(--accent);transition:fill var(--base) 380ms}
+.uc-dial-turn .marker{fill:var(--accent)}
+.uc-dial-turn .code{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:10px 0 12px;font-size:24px;font-weight:700;line-height:44px;text-align:center}
+.uc-dial-turn .code i{height:44px;border-radius:9px;background:var(--field);font-style:normal}
+.uc-dial-turn .code i[data-now]{box-shadow:inset 0 0 0 2px var(--accent)}
+.uc-dial-turn button{width:100%}
+.uc-dial-turn .say,.uc-dial-turn[data-ready] .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.uc-dial-turn button{transition:none}.uc-dial-turn button:active{scale:none}}
+@media (prefers-reduced-motion:reduce){.uc-dial-turn .disc,.uc-dial-turn text{transition:none}}
+</style>
+<div class="uc-dial-turn">
+  <div class="safe" aria-hidden="true"><svg viewBox="0 0 200 200">
+    <circle class="rim" cx="100" cy="100" r="99"/>
+    <g class="disc"><circle class="plate" cx="100" cy="100" r="90"/><circle class="ticks" cx="100" cy="100" r="86.5" pathLength="500" stroke-dasharray="1.6 8.4" stroke-dashoffset=".8"/><circle class="knob" cx="100" cy="100" r="42"/><circle class="grip" cx="100" cy="100" r="29"/><circle class="plate" cx="100" cy="100" r="22"/></g>
+    <path class="marker" d="M91 -1h18l-9 17z"/>
+  </svg></div>
+  <div>
+    <b class="name">Safe code</b>
+    <small class="note" aria-hidden="true">Digit 1 of 3</small>
+    <div class="code" aria-hidden="true"><i></i><i></i><i></i></div>
+    <span class="plain">Digit 1 of 3 is 3</span>
+    <button type="button" class="main">Turn</button>
+  </div>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  const CODES = ['381', '750', '926', '418']; // sample codes
+  const NS = 'http://www.w3.org/2000/svg';
+  document.querySelectorAll('.uc-dial-turn').forEach(root => {
+    const disc = root.querySelector('.disc'), code = root.querySelectorAll('.code i'), note = root.querySelector('.note');
+    const plain = root.querySelector('.plain'), say = root.querySelector('.say');
+    const digits = Array.from({ length: 10 }, (_, n) => {
+      const text = document.createElementNS(NS, 'text');
+      text.textContent = n;
+      text.setAttribute('x', 100); text.setAttribute('y', 47);
+      text.setAttribute('transform', `rotate(${n * 36} 100 100)`);
+      return text;
+    });
+    disc.append(...digits);
+    let step = 0, turn = 0, timer = 0;
+    function show() {
+      const word = CODES[Math.floor(step / 3) % CODES.length], k = step % 3, digit = +word[k];
+      // Right, then left, then right again, as on a real safe.
+      const want = -36 * digit, way = step % 2 ? -1 : 1;
+      if (step) turn += way * ((((way * (want - turn)) % 360) + 360) % 360 || 360);
+      else turn = want;
+      disc.style.setProperty('--turn', `${turn}deg`);
+      digits.forEach((el, n) => el.toggleAttribute('data-on', n === digit));
+      code.forEach((el, n) => { el.textContent = n <= k ? word[n] : ''; el.toggleAttribute('data-now', n === k); });
+      note.textContent = `Digit ${k + 1} of 3`;
+      plain.textContent = `Digit ${k + 1} of 3 is ${digit}`; // true at once, the dial only follows
+    }
+    show();
+    root.dataset.ready = '';
+    root.querySelector('button').addEventListener('click', () => {
+      step++;
+      show();
+      clearTimeout(timer); // one sentence when the presses stop
+      timer = setTimeout(() => { say.textContent = plain.textContent; }, 900);
+    });
+  });
+})();
+</script>
