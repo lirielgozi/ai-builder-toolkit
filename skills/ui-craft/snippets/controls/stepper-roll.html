@@ -1,0 +1,149 @@
+<!--
+title: Stepper that rolls
+use: A small quantity with a line total, such as tickets, seats or items in a cart.
+avoid: Large numbers or exact amounts. A plain field is quicker there.
+try: Press plus and minus fast, then type a number
+source: reel 10
+-->
+<style>
+/* Where a wheel stands. A registered number, so a transition can turn it and a new press can turn it again half way. */
+@property --uc-stepper-roll-at{syntax:"<number>";inherits:true;initial-value:0}
+.uc-stepper-roll{width:264px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-stepper-roll *{box-sizing:border-box}
+.uc-stepper-roll .item b{display:block;font-size:16px}
+.uc-stepper-roll .item span,.uc-stepper-roll .note,.uc-stepper-roll .sum small{color:var(--muted);font-size:13px}
+.uc-stepper-roll .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.uc-stepper-roll .pill{display:flex;flex:none;height:48px;padding:2px;border-radius:99px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line)}
+.uc-stepper-roll button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color var(--base),scale var(--base) var(--ease-out)}
+.uc-stepper-roll button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+@media (hover:hover){.uc-stepper-roll button:hover{background:var(--sunk)}}
+.uc-stepper-roll button:active{background:var(--field);scale:.94;transition-duration:0s,var(--fast)}
+/* At the end of the range the button stays in the tab order, so a keyboard user does not lose their place. */
+.uc-stepper-roll button[aria-disabled=true]{background:none;color:color-mix(in oklab,var(--muted) 55%,transparent);scale:none;cursor:default}
+.uc-stepper-roll button:focus-visible,.uc-stepper-roll input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.uc-stepper-roll .value{position:relative;display:grid;width:48px;font-size:19px;font-weight:650}
+.uc-stepper-roll input{grid-area:1/1;width:100%;height:44px;margin:0;padding:0;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:center;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+.uc-stepper-roll input::-webkit-inner-spin-button,.uc-stepper-roll input::-webkit-outer-spin-button{margin:0;-webkit-appearance:none}
+/* The wheels are a picture of the field. While someone types, the field shows its own text and caret. */
+.uc-stepper-roll .value .wheels{grid-area:1/1;place-self:center;pointer-events:none;transform:translateX(var(--shift,0%));transition:transform 240ms var(--ease-out)}
+.uc-stepper-roll[data-ready]:not([data-typing]) input{color:transparent}
+.uc-stepper-roll[data-typing] .value .wheels{visibility:hidden}
+.uc-stepper-roll .sum{display:grid;justify-items:end}
+.uc-stepper-roll .sum .plain,.uc-stepper-roll .sum .wheels{font-size:22px;font-weight:650;line-height:1.3;font-variant-numeric:tabular-nums}
+.uc-stepper-roll .wheels{display:flex;line-height:1.3;font-variant-numeric:tabular-nums;white-space:pre;user-select:none;-webkit-user-select:none}
+/* Every column is as wide as a hidden 0, so no digit can push another. */
+.uc-stepper-roll .col{position:relative;overflow:hidden;color:transparent;-webkit-mask:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(transparent,#000 18%,#000 82%,transparent);transition:--uc-stepper-roll-at 240ms var(--ease-out),opacity 160ms}
+.uc-stepper-roll .col i{position:absolute;inset:0;color:var(--ink);font-style:normal;text-align:center;transform:translateY(calc((mod(var(--n) - var(--uc-stepper-roll-at) + 5,10) - 5)*100%))}
+.uc-stepper-roll .col[data-off]{opacity:0}
+/* The sign slides over the empty columns. Its box is one digit wide, so 100% is one column. */
+.uc-stepper-roll .sign{position:relative;color:transparent;transform:translateX(calc(var(--off,0)*100%));transition:transform 240ms var(--ease-out)}
+.uc-stepper-roll .sign::after{content:"$";position:absolute;right:0;color:var(--ink)}
+.uc-stepper-roll .note{margin:10px 0 0;transition:color var(--base)}
+.uc-stepper-roll .note[data-hit]{color:var(--ink);font-weight:600}
+.uc-stepper-roll .say,.uc-stepper-roll[data-ready] .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){
+  .uc-stepper-roll .col,.uc-stepper-roll .sign,.uc-stepper-roll .value .wheels{transition:none}
+  .uc-stepper-roll button{transition:background-color var(--base)}
+  .uc-stepper-roll button:active{scale:none}
+}
+</style>
+<div class="uc-stepper-roll" data-price="14.5">
+  <div class="item"><b>Beeswax candle</b><span>$14.50 each</span></div>
+  <div class="row">
+    <div class="pill" role="group" aria-label="Quantity of Beeswax candle">
+      <button type="button" data-by="-1" aria-label="One fewer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <span class="value"><input type="number" inputmode="numeric" min="1" max="20" step="1" value="2" aria-label="Quantity"></span>
+      <button type="button" data-by="1" aria-label="One more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+    </div>
+    <div class="sum"><small>Total</small><span class="plain">$29.00</span></div>
+  </div>
+  <p class="note">Up to 20 per order</p>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  const AT = '--uc-stepper-roll-at';
+  const make = (cls, text) => Object.assign(document.createElement('span'), { className: cls, textContent: text });
+  // Builds one wheel per digit of the longest text, and returns a function that turns them.
+  function wheels(host, longest) {
+    const box = make('wheels', ''), cols = [];
+    box.setAttribute('aria-hidden', 'true');
+    for (const c of longest) {
+      const digit = c >= '0' && c <= '9', el = make(digit ? 'col' : c === '$' ? 'sign' : 'mark', digit || c === '$' ? '0' : c);
+      if (digit) {
+        for (let n = 0; n < 10; n++) {
+          const i = document.createElement('i');
+          i.textContent = n; i.style.setProperty('--n', n); el.append(i);
+        }
+        cols.push({ el, now: 0 });
+      }
+      box.append(el);
+    }
+    host.append(box);
+    return (text, up) => {
+      const digits = text.replace(/\D/g, ''), off = cols.length - digits.length;
+      cols.forEach((col, k) => {
+        const to = k < off ? 0 : +digits[k - off];
+        col.el.toggleAttribute('data-off', k < off);
+        if (to === col.now) return; // only the digits that changed move
+        col.now = to;
+        // Start from where the wheel is at this moment, so a fast press never jumps. More turns up, less turns down.
+        const at = parseFloat(getComputedStyle(col.el).getPropertyValue(AT)) || 0;
+        let way = (((up ? to - at : at - to) % 10) + 10) % 10;
+        if (way > 9.5) way -= 10;
+        col.el.style.setProperty(AT, Math.round(at + (up ? way : -way)));
+      });
+      box.style.setProperty('--off', off);
+      box.style.setProperty('--shift', -50 * off / cols.length + '%'); // keeps a short number in the middle
+    };
+  }
+  document.querySelectorAll('.uc-stepper-roll').forEach(root => {
+    const input = root.querySelector('input'), plain = root.querySelector('.plain');
+    const note = root.querySelector('.note'), say = root.querySelector('.say'), buttons = root.querySelectorAll('button');
+    const min = +input.min, max = +input.max, price = +root.dataset.price;
+    const money = n => '$' + (n * price).toFixed(2);
+    const turnValue = wheels(root.querySelector('.value'), String(max)), turnSum = wheels(root.querySelector('.sum'), money(max));
+    let now = 0, timer = 0;
+    function show(n) {
+      const up = n > now;
+      now = n;
+      plain.textContent = money(n); // the true total is there at once, the wheels only follow
+      turnValue(String(n), up); turnSum(money(n), up);
+      buttons.forEach(b => b.setAttribute('aria-disabled', +b.dataset.by < 0 ? n <= min : n >= max));
+    }
+    // One sentence once the presses stop, not one for each step.
+    const tell = extra => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { say.textContent = `${extra || ''}Quantity ${now}, total ${money(now)}`; }, 600);
+    };
+    const limit = hit => note.toggleAttribute('data-hit', hit);
+    buttons.forEach(b => b.addEventListener('click', () => {
+      root.removeAttribute('data-typing');
+      const want = now + +b.dataset.by, n = Math.min(max, Math.max(min, want));
+      limit(want > max);
+      if (n === now) return;
+      input.value = n;
+      show(n); tell();
+    }));
+    input.addEventListener('focus', () => { root.dataset.typing = ''; input.select(); });
+    input.addEventListener('input', () => {
+      root.dataset.typing = '';
+      const n = input.valueAsNumber;
+      if (Number.isInteger(n) && n >= min && n <= max && n !== now) { limit(false); show(n); tell(); }
+    });
+    // Leaving the field or pressing Enter settles what was typed: whole, inside the range, never empty.
+    const settle = () => {
+      const typed = input.valueAsNumber, n = Number.isNaN(typed) ? now : Math.min(max, Math.max(min, Math.round(typed)));
+      limit(typed > max);
+      input.value = n;
+      if (n !== now) show(n);
+      if (n !== typed) tell(typed > max ? `Up to ${max} per order. ` : typed < min ? `At least ${min}. ` : '');
+    };
+    input.addEventListener('change', settle);
+    input.addEventListener('blur', () => { settle(); root.removeAttribute('data-typing'); });
+    show(Math.min(max, Math.max(min, input.valueAsNumber || min)));
+    input.value = now;
+    root.dataset.ready = '';
+  });
+})();
+</script>

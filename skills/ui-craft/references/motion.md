@@ -4,8 +4,8 @@ Read this before writing any animation. For ready made effects see `snippets.md`
 
 Contents: [Should it move](#should-it-move) · [Durations and easing](#durations-and-easing) ·
 [Springs](#springs) · [Principles](#principles) · [Interruption](#interruption) ·
-[Loops and loading](#loops-and-loading) · [Performance](#performance) ·
-[Reduced motion](#reduced-motion) · [Browser support](#browser-support)
+[Numbers that change](#numbers-that-change) · [Loops and loading](#loops-and-loading) ·
+[Performance](#performance) · [Reduced motion](#reduced-motion) · [Browser support](#browser-support)
 
 ## Should it move
 
@@ -117,6 +117,39 @@ broken.
   confirm, where the completed hold is the event. Even there, use a timer or check that the fill
   really finished, because `transitionend` does not fire when a transition is cancelled, has no
   duration, or was turned off for reduced motion.
+
+## Numbers that change
+
+A number may move when the movement says something the new digits alone do not: that it changed, which
+way, and by how much. See `stepper-roll`, `price-drop`, `total-update` and `like-roll`.
+
+- **Direction carries meaning.** Digits travel up for more and down for less, everywhere in the product.
+- **Move only the digits that changed.** The currency sign, commas, unit and label stay still.
+- **Hold the width.** Use `font-variant-numeric: tabular-nums` and reserve room for the longest value, so
+  nothing beside the number shifts.
+- **The real value is set at once.** The text, the field and the data are right from the first frame. The
+  moving digits are a picture on top, and nothing waits for them.
+- **Say it once.** Hide the moving digits with `aria-hidden`, keep the true value as normal text, and send
+  one sentence to a live region when the changes stop. An `output` element is a live region already, so do
+  not put one around digits that roll.
+- **Rapid presses interrupt cleanly.** Each press turns the digits on from where they are at that moment.
+- **With reduced motion, swap at once.**
+- **One thing after another.** First the total, then the badge that says what changed. First the old price
+  is struck, then the new one lands.
+- **Match the time to the moment.** About 200 to 250 ms for a stepper, about 550 ms for a price that drops,
+  700 ms to 1 s for a total that is refreshed now and then.
+- **Say it in words too.** "Was" and "now" beside a struck price, "Up" or "Down" beside an arrow. A line
+  or a colour alone is lost on some people.
+
+Refuse these, and say why:
+
+- **Count ups on marketing totals when they scroll into view.** It is a well known generated look, and it
+  shows a row of numbers that were never true.
+- **Scramble, slot machine, blur or particles on real data.** They hide the number while they run. Keep
+  them for games and posters.
+- **A balance or a checkout total that lags the truth.** People act on those. If the real value is not
+  readable at once, do not animate it.
+- **A struck price that was never charged.**
 
 ## Loops and loading
 

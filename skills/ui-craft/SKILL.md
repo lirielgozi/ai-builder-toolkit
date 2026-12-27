@@ -20,7 +20,7 @@ them in that order.
 | `references/layout-and-type.md` | Alignment, spacing, radius, type details, phone layouts, viewport units | When a layout feels untidy or breaks on a phone |
 | `references/color-and-depth.md` | OKLCH, one hue neutrals, borders, shadows, dark mode, gradients, photos | When colour, depth, contrast or dark mode needs work |
 | `references/components-and-states.md` | Every state of every control, forms, touch targets, destructive actions, accessibility | Step 5, when there are forms, dialogs or data |
-| `references/motion.md` | Durations, easing, springs, interruption, stagger, performance, reduced motion | When writing motion that no snippet covers |
+| `references/motion.md` | Durations, easing, springs, interruption, numbers that change, stagger, performance, reduced motion | When writing motion that no snippet covers, or when a number changes on screen |
 | `references/snippets.md` | The catalogue of effects: need, file, when to use it and when not | Step 6, to pick a file |
 | `references/sources.md` | Credits | When someone asks where a technique came from |
 | `snippets/<group>/<slug>.html` | One working effect per file, with `tokens.css` holding the shared values | Open only the file you picked |

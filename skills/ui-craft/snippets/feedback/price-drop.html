@@ -1,0 +1,61 @@
+<!--
+title: Price drop
+use: The moment a code, a membership or a sale really lowers the price someone was looking at.
+avoid: Any earlier price that was not truly charged. In many places that is also against the law.
+try: Apply the code, then remove it
+source: reel 10
+-->
+<style>
+/* Only for true earlier prices. The struck number must be what this item really cost just before. */
+.uc-price-drop{width:240px;max-width:100%;color:var(--ink);font-size:14px;line-height:1.35}
+.uc-price-drop *{box-sizing:border-box}
+.uc-price-drop .name{margin:0;font-size:16px;font-weight:650}
+.uc-price-drop .prices{display:flex;align-items:baseline;gap:10px;height:64px;margin:4px 0 12px;line-height:64px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+/* The old price is laid out at its small size and drawn at double size, so the place of the new one never moves. */
+.uc-price-drop .old{position:relative;font-size:22px;transform:scale(2);transform-origin:0 62%;transition:transform 240ms var(--ease-out) 60ms,color var(--base)}
+.uc-price-drop .old::after{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:2px;border-radius:1px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform var(--fast) var(--ease-in)}
+.uc-price-drop .new{font-size:44px;color:var(--accent);opacity:0;visibility:hidden;transform:scale(.4);transform-origin:30% 60%;transition:opacity var(--fast),transform var(--fast) var(--ease-in),visibility 0s var(--fast)}
+/* One thing after another: it shrinks, it is struck, and only then the new price lands. 550 ms in all. */
+.uc-price-drop[data-dropped] .old{color:var(--muted);transform:none;transition:transform 220ms var(--ease-out),color var(--base)}
+.uc-price-drop[data-dropped] .old::after{transform:none;transition:transform 100ms var(--ease-out) 170ms}
+.uc-price-drop[data-dropped] .new{opacity:1;visibility:visible;transform:none;transition:opacity 80ms 270ms,transform 280ms var(--spring) 270ms,visibility 0s 270ms}
+.uc-price-drop button{width:100%;height:48px;padding:0 16px;border:0;border-radius:14px;background:var(--solid);color:var(--on-solid);font:inherit;font-size:15px;font-weight:650;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale var(--base) var(--ease-out)}
+/* The colours swap at once. A fade from dark to pale would pass through grey words on a grey button. */
+.uc-price-drop[data-dropped] button{background:var(--field);color:var(--ink)}
+.uc-price-drop button:active{scale:.97;transition-duration:var(--fast)}
+.uc-price-drop button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.uc-price-drop .say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){
+  .uc-price-drop .old,.uc-price-drop .old::after,.uc-price-drop[data-dropped] .old,.uc-price-drop[data-dropped] .old::after{transition:none}
+  .uc-price-drop .new{transform:none;transition:none}
+  .uc-price-drop[data-dropped] .new{transition:opacity var(--base)}
+  .uc-price-drop button{transition:none}
+  .uc-price-drop button:active{scale:none}
+}
+</style>
+<div class="uc-price-drop">
+  <p class="name">Canvas tote</p>
+  <!-- The words are for people who cannot see the line through the number. -->
+  <div class="prices">
+    <span class="old"><span class="say was" hidden>Was </span>$29</span>
+    <span class="new"><span class="say">Now </span>$19</span>
+  </div>
+  <button type="button">Apply code TENOFF</button>
+  <span class="say" role="status"></span>
+</div>
+<script>
+(() => {
+  document.querySelectorAll('.uc-price-drop').forEach(root => {
+    const button = root.querySelector('button'), was = root.querySelector('.was'), say = root.querySelector('[role=status]');
+    let timer = 0;
+    button.addEventListener('click', () => {
+      // In real use the server checks the code first and sends both prices. Never work them out here.
+      const on = root.toggleAttribute('data-dropped');
+      was.hidden = !on;
+      button.textContent = on ? 'Remove code' : 'Apply code TENOFF';
+      clearTimeout(timer); // fast presses are announced once, with the price that stayed
+      timer = setTimeout(() => { say.textContent = on ? 'Code applied. Was $29, now $19' : 'Code removed. The price is $29'; }, 500);
+    });
+  });
+})();
+</script>
