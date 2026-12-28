@@ -8,7 +8,7 @@ comment with its own advice, one style block, the markup and sometimes a script.
 motion decision guide in `SKILL.md`. **Signature** marks the ones that count as the single big moment
 of a screen.
 
-Contents: [Before you ship a copy](#before-you-ship-a-copy) · [Numbers](#numbers) · [Specials](#specials) · [Buttons](#buttons) · [Controls](#controls) · [Surfaces](#surfaces) · [Feedback](#feedback) ·
+Contents: [Before you ship a copy](#before-you-ship-a-copy) · [Numbers](#numbers) · [Specials](#specials) · [Buttons](#buttons) · [Controls](#controls) · [Surfaces](#surfaces) · [App screens](#app-screens) · [Feedback](#feedback) ·
 [Entrances](#entrances) · [Page](#page) · [Loops](#loops) · [Craft](#craft)
 
 ## Before you ship a copy
@@ -32,6 +32,7 @@ The files are written to run side by side in a demo. Change these parts in real 
 | `countdown-ring`, `stopwatch` | They are for people, not for proof. If a limit matters, keep the time on the server |
 | `scoreboard-point`, `bell-badge`, `calendar-page` | The names, counts and dates are samples. Save each change, and put the old value back if saving fails |
 | `dice-roll`, `slot-machine`, `scramble-number`, `stagger-digits` | The result is a toy. If anything is won or lost, let the server choose it before the movement starts |
+| `app-sidebar` | The pages and counts are samples, and the script stops each link so the demo stays put. Take out that part, let the server or router set `aria-current`, and save the open groups and the rail so the next page starts the same |
 | `check-pop` | It is a checkbox for one item, not a success screen |
 | `highlight-outside` | It draws the bar with `::before`. On a `tr` that adds a cell and breaks the columns, so give the row's cells a background instead |
 
@@ -117,6 +118,14 @@ run, so **never use them for prices, balances or live data.** One on a screen is
 | Recommend one option | `featured-plan` | `surfaces/featured-plan.html` | Three or four options where one suits most people | Options that are equal, or hiding the cheap one |
 | Show the back of a thing | `card-flip` | `surfaces/card-flip.html` | A ticket, a membership card, a flash card | Feature tiles that turn on hover, or details people compare |
 | Resistance at the end of a drag | `rubber-band` | `surfaces/rubber-band.html` | Sheets, drawers and canvases you drag yourself | Normal scrolling, which phones already handle |
+
+## App screens
+
+The rules behind this one are under app screens and dashboards in `layout-and-type.md`.
+
+| Need | Slug | Path | When to use | When not |
+|---|---|---|---|---|
+| The main menu of an app, with groups and an icon rail | `app-sidebar` | `screens/app-sidebar.html` | Five pages or more that people move between all day | A small site, which wants links at the top, or a phone, where `side-panel` leaves the page its full width |
 
 ## Feedback
 

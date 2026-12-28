@@ -17,17 +17,18 @@ them in that order.
 | File | What it holds | Its moment |
 |---|---|---|
 | `references/direction.md` | Choosing a look from the subject, type pairing, palette, layout, pictures, copy, six worked examples | Step 2, for a new page or an "it looks generic" request |
-| `references/layout-and-type.md` | Alignment, spacing, radius, type details, phone layouts, viewport units | When a layout feels untidy or breaks on a phone |
+| `references/layout-and-type.md` | Alignment, spacing, radius, type details, app screens and dashboards, phone layouts, viewport units | When building a dashboard or an app screen, or when a layout feels untidy or breaks on a phone |
 | `references/color-and-depth.md` | OKLCH, one hue neutrals, borders, shadows, dark mode, gradients, photos | When colour, depth, contrast or dark mode needs work |
 | `references/components-and-states.md` | Every state of every control, forms, touch targets, destructive actions, accessibility | Step 5, when there are forms, dialogs or data |
 | `references/motion.md` | Durations, easing, springs, interruption, numbers that change, stagger, performance, reduced motion | When writing motion that no snippet covers, or when a number changes on screen |
-| `references/snippets.md` | The catalogue of effects: numbers, specials, buttons, controls, surfaces, feedback, entrances, page, loops and craft, each with when to use it and when not | Step 6, to pick a file |
+| `references/snippets.md` | The catalogue of effects: numbers, specials, buttons, controls, surfaces, app screens, feedback, entrances, page, loops and craft, each with when to use it and when not | Step 6, to pick a file |
 | `snippets/<group>/<slug>.html` | One working effect per file, with `tokens.css` holding the shared values | Open only the file you picked |
 | `demo/index.html` | Every snippet on one page | When the user wants to see and choose |
 | `scripts/audit_ui.py` | Finds common tells and gaps in the code | Step 8 |
 
 **Do not read it all.** A new page usually needs `direction.md`, plus `components-and-states.md` if it
-has a form or other controls. A polish job usually needs only the one file about what looks wrong.
+has a form or other controls. A dashboard or app screen also needs "App screens and dashboards" in
+`layout-and-type.md`. A polish job usually needs only the one file about what looks wrong.
 Open `snippets.md` once you know what should move, and the others when a question comes up.
 
 ## The rules that matter most
@@ -163,6 +164,7 @@ One of these alone proves nothing. Several together read as generated.
 | One hover scale on everything | Hover that fits the thing: a link underlines, a row tints, a button lights |
 | Missing states | Focus, loading, empty and error, designed and not default |
 | The font every template uses, at default sizes | A typeface chosen for this subject, with a real difference between large and small |
+| Pills on everything and spaced capital labels everywhere | Plain numbers and words on a shared edge, and labels in sentence case. A pill only for a state someone must notice |
 | Same section rhythm down the whole page | Change density and width where the content changes |
 
 Avoiding a tell by reaching for the next fashionable look only makes a newer tell. Cream paper

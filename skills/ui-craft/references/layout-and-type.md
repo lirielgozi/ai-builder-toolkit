@@ -3,6 +3,7 @@
 Read this when building the structure, or when a page feels untidy and it is hard to say why.
 
 Contents: [Alignment](#alignment) · [Spacing](#spacing) · [Hierarchy and choice](#hierarchy-and-choice) ·
+[App screens and dashboards](#app-screens-and-dashboards) ·
 [Reflowing by areas](#reflowing-by-areas) · [Corners](#corners) · [Type details](#type-details) · [Icons](#icons) · [Phones](#phones) ·
 [Full height sections](#full-height-sections)
 
@@ -61,6 +62,22 @@ round shapes and capitals until they look centred.
 - **Let one item differ.** The odd one out is remembered (the Von Restorff effect), so highlight one plan
   and not two. Use more than colour, and only recommend what really suits most people. See
   `featured-plan`.
+
+## App screens and dashboards
+
+People read these every day, so calm beats impressive.
+
+- **One leading figure in each card.** Make it large and let the rest support it. If two figures matter
+  equally, they want two cards. Move what you take out to the detail view, and do not just delete it.
+- **A change names its period.** "8 percent up" says little. "8 percent up vs last month" can be used.
+- **No pill around every small fact.** A count in a menu is a plain number, on one right edge with the
+  others. Keep pills for the rare state that someone must notice.
+- **Names before numbers.** Show the customer, the category or the product. The internal id goes in the
+  detail view, where support can still find it.
+- **One pale tray behind each column of cards.** It shows what belongs together without more borders.
+- **Labels in sentence case.** Spaced capitals on every section are slow to read and all shout alike.
+
+For the menu beside the page, with folding groups and an icon rail, see `app-sidebar`.
 
 ## Reflowing by areas
 
