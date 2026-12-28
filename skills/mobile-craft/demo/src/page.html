@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phone patterns to tap, for iPhone and Android | mobile-craft</title>
+<meta name="description" content="Seventeen phone patterns in drawn phones you can use with a finger, a mouse or a keyboard, each with its name on iPhone and Android and when to use it.">
+<meta name="theme-color" content="#f3f7f5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='7' y='2' width='18' height='28' rx='5' fill='%230b6b45'/%3E%3Cpath d='M12 26h8' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<!-- ui-craft-ignore-file: missing-og-image. This page is opened from disk and has no public address. -->
+<style>
+/*{styles}*/
+</style>
+</head>
+<body data-os="ios" data-theme="light">
+<a class="skip" href="#main">Skip to the phones</a>
+<header class="top" id="top">
+  <a class="brand" href="#main" aria-label="mobile-craft, to the start">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="1.5" width="14" height="21" rx="4"/><path d="M9.5 19.5h5"/></svg><span>mobile-craft</span></a>
+  <button class="pbtn" id="menuBtn" aria-expanded="false" aria-controls="menu">Patterns<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+  <button class="pbtn pbtn-set" id="setBtn" aria-expanded="false" aria-controls="settings">Phone settings</button>
+  <div class="settings" id="settings" role="group" aria-label="Phone settings">
+    <div class="set"><span class="set-n" id="l-os">System</span><div class="pseg" role="radiogroup" aria-labelledby="l-os" data-set="os"><button role="radio" data-v="ios" aria-checked="true">iPhone</button><button role="radio" data-v="android" aria-checked="false">Android</button></div></div>
+    <div class="set"><span class="set-n" id="l-theme">Theme</span><div class="pseg" role="radiogroup" aria-labelledby="l-theme" data-set="theme"><button role="radio" data-v="light" aria-checked="true">Light</button><button role="radio" data-v="dark" aria-checked="false">Dark</button></div></div>
+    <div class="set"><span class="set-n" id="l-ts">Text size</span><div class="pstep" role="group" aria-labelledby="l-ts"><button data-ts="-1" aria-label="Smaller text">A</button><output id="tsv">100%</output><button data-ts="1" aria-label="Larger text">A</button></div></div>
+    <div class="set"><span class="set-n" id="l-lang">Language</span><div class="pseg" role="radiogroup" aria-labelledby="l-lang" data-set="lang"><button role="radio" data-v="en" aria-checked="true">English</button><button role="radio" data-v="he" aria-checked="false" lang="he">עברית</button></div></div>
+    <div class="set set-t"><button class="ptog" data-tog="areas" aria-pressed="false"><i></i>Touch areas</button><button class="ptog" data-tog="safe" aria-pressed="false"><i></i>Safe areas</button></div>
+  </div>
+  <nav class="menu-p" id="menu" aria-label="Patterns" hidden></nav>
+</header>
+<main id="main" tabindex="-1">
+  <section class="hero" id="garden">
+    <div class="hero-t">
+      <h1>Seventeen phone patterns you can press, swipe and hold</h1>
+      <p class="hero-p">Each one works the iPhone way and the Android way. The large phone runs a small garden app that uses many of them together.</p>
+      <h2 class="try-h">Try this in the garden app</h2>
+      <ol class="try" id="try"></ol>
+      <div class="hero-b"><button class="pmain" id="heroPlay">Show me</button><button class="pquiet" id="heroReset">Reset</button></div>
+    </div>
+    <div class="hero-s"><div class="field-bg" aria-hidden="true"></div><div class="slot slot-l" id="heroPhone"></div></div>
+  </section>
+  <section class="band" id="feedback" aria-labelledby="h-feedback">
+    <header class="band-h"><h2 id="h-feedback">Feedback</h2><p>How a phone answers a press, a wait or a mistake. Match the size of the answer to the size of the event.</p></header>
+    <div class="grid3" id="g-feedback"></div>
+  </section>
+  <section class="band band-2" id="core" aria-labelledby="h-core">
+    <header class="band-h"><h2 id="h-core">Core</h2><p>The parts nearly every app needs. These are used all day, so they stay quick and quiet.</p></header>
+    <div class="grid2" id="g-core"></div>
+  </section>
+</main>
+<footer class="end"><p>These phones imitate native parts with web code. The names and the behaviour carry over to a real app, the code does not. The garden, its plants and its messages are invented.</p><p id="vib"></p></footer>
+<div class="sr" id="say" aria-live="polite"></div>
+<script>
+/*{scripts}*/
+</script>
+</body>
+</html>
