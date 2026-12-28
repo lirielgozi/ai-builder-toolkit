@@ -87,6 +87,7 @@ html{scroll-behavior:smooth;scroll-padding-top:calc(var(--sh-bar,64px) + 24px);-
 .sh-band--buttons{--plate:var(--field)}
 .sh-band--controls{--ground:var(--sh-ground-3);--plate:var(--surface);--soft:var(--muted)}
 .sh-band--surfaces{--plate:var(--sunk)}
+.sh-band--screens{--ground:var(--sh-ground-3);--plate:var(--surface);--soft:var(--muted)}
 .sh-band--feedback{--ground:var(--sh-ground-2);--plate:var(--surface)}
 .sh-band--entrances{--plate:var(--field)}
 .sh-band--page{--ground:var(--sh-ground-3);--plate:var(--surface)}

@@ -1,0 +1,235 @@
+<!--
+title: App sidebar
+use: The main menu of an app or a dashboard, from about five pages up, when people move between them all day.
+avoid: A site with a few pages, which wants links at the top. On a phone, or where the rail takes room the page needs, use side-panel.
+try: Fold Loans, then press Collapse menu and move over the icons
+size: full
+-->
+<style>
+/* How the rail works. Closing the sidebar takes the words away and leaves one icon for each top row.
+   Child pages leave with the words, and open groups are remembered. A group that hides the current page takes its fill.
+   Pressing a group in the rail opens the sidebar again with that group unfolded. */
+.uc-app-sidebar{--open:233px;--rail:57px;container-type:inline-size;position:relative;display:flex;width:100%;max-width:1040px;min-height:520px;border-radius:16px;overflow:hidden;background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 14px 30px -18px var(--shadow);font-size:15px;line-height:1.35;text-align:start}
+.uc-app-sidebar *{box-sizing:border-box}
+.uc-app-sidebar ul{margin:0;padding:0;list-style:none}
+.uc-app-sidebar svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.uc-app-sidebar aside{flex:none;display:flex;flex-direction:column;width:var(--open);padding:10px 0;overflow:hidden;background:var(--sunk);border-inline-end:1px solid var(--line)}
+.uc-app-sidebar[data-rail] aside{width:var(--rail)}
+.uc-app-sidebar nav{flex:1;min-height:0;overflow:hidden auto;scrollbar-width:thin}
+.uc-app-sidebar .brand{display:flex;align-items:center;gap:10px;height:44px;margin-bottom:10px;padding-inline-start:14px;font-weight:650;letter-spacing:-.01em;white-space:nowrap}
+.uc-app-sidebar .brand svg{width:28px;height:28px;border-radius:8px;background:var(--accent);color:var(--on-accent)}
+
+/* Rows. Each is 44px to press. The fill is 3px smaller all round, which leaves a clean track for the focus ring. */
+.uc-app-sidebar .row{position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;width:calc(100% - 12px);height:44px;margin:0 6px;padding:0 12px;border:0;border-radius:11px;background:none;color:inherit;font:inherit;font-weight:550;text-align:start;text-decoration:none;white-space:nowrap;overflow:hidden;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.uc-app-sidebar .row::before{content:"";position:absolute;inset:3px;z-index:-1;border:1px solid transparent;border-radius:9px}
+.uc-app-sidebar .row svg{color:var(--muted)}
+.uc-app-sidebar .label{flex:1;min-width:0;overflow:hidden}
+.uc-app-sidebar .count{flex:none;color:var(--muted);font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
+.uc-app-sidebar .row .chevron{width:16px;height:16px;margin-inline-end:-3px;transform:rotate(-90deg)} /* the drawn line, not its box, ends where the counts end */
+.uc-app-sidebar [aria-expanded=true] .chevron{transform:none}
+@media (hover:hover){.uc-app-sidebar .row:hover::before{background:color-mix(in oklab,var(--ink) 8%,transparent)}}
+.uc-app-sidebar .row[aria-current]{color:var(--on-solid);font-weight:600}
+.uc-app-sidebar .row[aria-current]::before{background:var(--solid)}
+.uc-app-sidebar .row[aria-current] :is(svg,.count){color:inherit}
+.uc-app-sidebar .row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+/* Child pages hang on a thin line that starts under the parent's icon */
+.uc-app-sidebar .kids{display:grid;grid-template-rows:0fr;opacity:0}
+.uc-app-sidebar [aria-expanded=true]+.kids{grid-template-rows:1fr;opacity:1}
+.uc-app-sidebar .kids ul{min-height:0;overflow:hidden}
+.uc-app-sidebar .kids li{position:relative}
+.uc-app-sidebar .kids li::before{content:"";position:absolute;inset:0 auto auto 27px;width:17px;height:22px;border:solid color-mix(in oklab,var(--muted) 50%,var(--sunk));border-width:0 0 1.5px 1.5px;border-end-start-radius:8px}
+.uc-app-sidebar .kids li:not(:last-child)::after{content:"";position:absolute;inset:0 auto 0 27px;border-inline-start:1.5px solid color-mix(in oklab,var(--muted) 50%,var(--sunk))}
+.uc-app-sidebar .kids .row{width:calc(100% - 53px);margin-inline-start:47px}
+
+.uc-app-sidebar[data-rail] :is(.label,.count,.chevron,.brand span){opacity:0}
+.uc-app-sidebar[data-rail] .turn .arrow{transform:scaleX(-1)}
+.uc-app-sidebar .turn .arrow{transform-origin:12.4px 10px}
+
+/* The name of a row, beside the rail */
+.uc-app-sidebar .tip{position:absolute;inset:0 auto auto calc(var(--rail) + 6px);z-index:3;display:flex;gap:8px;padding:8px 12px;border-radius:9px;background:var(--solid);color:var(--on-solid);font-size:14px;font-weight:600;white-space:nowrap;transform:translateY(-50%);box-shadow:0 6px 16px -8px var(--shadow)}
+.uc-app-sidebar .tip[hidden]{display:none}
+.uc-app-sidebar .tip::before{content:"";position:absolute;inset:0 100% 0 -12px} /* a bridge, so the pointer can cross onto the label */
+.uc-app-sidebar .tip small{font-size:14px;font-weight:450;font-variant-numeric:tabular-nums}
+
+/* Sample page */
+.uc-app-sidebar .page{flex:1;min-width:0;padding:26px 28px 28px}
+.uc-app-sidebar h4{margin:0;font-size:24px;font-weight:650;line-height:1.2;letter-spacing:-.02em}
+.uc-app-sidebar .lead{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;margin:14px 0 26px}
+.uc-app-sidebar .lead b{margin-inline-start:-.04em;font-size:52px;font-weight:650;line-height:1.1;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.uc-app-sidebar .lead span{font-size:17px}
+.uc-app-sidebar .lead small{flex-basis:100%;word-spacing:.08em;color:var(--muted);font-size:14px}
+.uc-app-sidebar .trays{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.uc-app-sidebar .tray{display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--sunk)}
+.uc-app-sidebar .tray p{margin:0;padding:0 4px 2px;font-weight:600}
+.uc-app-sidebar .tray li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;border-radius:9px;background:var(--raised);box-shadow:0 0 0 1px var(--line);white-space:nowrap}
+.uc-app-sidebar .tray li+li{margin-top:8px}
+.uc-app-sidebar .tray b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.uc-app-sidebar .tray span{font-variant-numeric:tabular-nums}
+.uc-app-sidebar .tray small{grid-column:1/-1;color:var(--muted);font-size:14px;overflow:hidden;text-overflow:ellipsis}
+
+/* In a narrow space the rail stays, and the open sidebar lies over the page instead of squeezing it. The script reads this position. */
+@container (width < 640px){
+  .uc-app-sidebar aside{position:absolute;inset:0 auto 0 0;z-index:2}
+  .uc-app-sidebar:not([data-rail]) aside{box-shadow:12px 0 28px -10px var(--shadow)}
+  .uc-app-sidebar:not([data-rail]) .page{opacity:.35}
+  .uc-app-sidebar .page{margin-inline-start:var(--rail);padding:22px 16px}
+  .uc-app-sidebar .trays{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Motion, only after a press. Words go first, then the width, and the rows close up last, so no icon moves while the width does.
+   Width is a layout property, animated on purpose because the page beside has to follow. */
+.uc-app-sidebar[data-live] aside{transition:width var(--base) var(--ease-in-out)}
+.uc-app-sidebar[data-live] .page{transition:opacity var(--base)}
+.uc-app-sidebar[data-live] :is(.label,.count,.brand span){transition:opacity var(--base) 100ms}
+.uc-app-sidebar[data-live] :is(.chevron,.arrow){transition:transform var(--base) var(--ease-out),opacity var(--base) 100ms}
+.uc-app-sidebar[data-live][data-rail] :is(.label,.count,.chevron,.brand span){transition:opacity 90ms}
+.uc-app-sidebar[data-live] .row::before{transition:background-color var(--fast)}
+/* The parent takes the fill once the sidebar is nearly narrow, so no wide empty bar flashes past */
+.uc-app-sidebar[data-live][data-turn][data-rail] [aria-current=true]::before{transition-delay:130ms}
+.uc-app-sidebar[data-live][data-turn][data-rail] [aria-current=true] svg:first-child{transition:color var(--fast) 130ms}
+/* Row height is layout too. A plain fold runs at once, a collapse waits for the width. */
+.uc-app-sidebar[data-live] .kids{transition:grid-template-rows var(--base) var(--ease-out),opacity var(--fast)}
+.uc-app-sidebar[data-live][data-turn] .kids{transition-delay:var(--base)}
+.uc-app-sidebar[data-live][data-turn][data-rail] .kids{transition-delay:var(--base),0s}
+@media (prefers-reduced-motion:reduce){
+  .uc-app-sidebar[data-live] :is(aside,.kids,.chevron,.arrow){transition:none}
+  .uc-app-sidebar[data-live][data-turn] .row,.uc-app-sidebar[data-live][data-turn] .row::before,.uc-app-sidebar[data-live][data-turn] .row svg{transition-delay:0s!important}
+}
+</style>
+<div class="uc-app-sidebar">
+  <aside>
+    <div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path transform="rotate(40 14 14)" d="M9 6.3h7c2.2 0 3.6 1.1 4.2 3.2H16V11H9zM11 11v11h3V11"/></svg><span>Elm Street Tools</span></div>
+    <nav aria-label="Main">
+      <ul>
+        <li><a class="row" href="#home" data-page="28|tools out on loan|4 more than last week"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 8.8 10 3.5l6.5 5.3v7.7h-4.3v-4.7H7.8v4.7H3.5z"/></svg><span class="label">Home</span></a></li>
+        <li>
+          <button class="row" type="button" aria-expanded="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6.5h13M13.6 3.6l2.9 2.9-2.9 2.9M16.5 13.5h-13M6.4 10.6l-2.9 2.9 2.9 2.9"/></svg><span class="label">Loans</span><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.2 8 10l4-3.8"/></svg></button>
+          <div class="kids"><ul>
+            <li><a class="row" href="#out-now" data-page="28|tools out on loan|4 more than last week"><span class="label">Out now</span><span class="count">28</span></a></li>
+            <li><a class="row" href="#due-today" aria-current="page" data-page="3|tools due back by 6 pm|1 fewer than yesterday"><span class="label">Due today</span><span class="count">3</span></a></li>
+            <li><a class="row" href="#overdue" data-page="2|tools not back yet|3 fewer than last week"><span class="label">Overdue</span><span class="count">2</span></a></li>
+          </ul></div>
+        </li>
+        <li>
+          <button class="row" type="button" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.8 7.2h10.4a1.3 1.3 0 0 1 1.3 1.3v6.2a1.3 1.3 0 0 1-1.3 1.3H4.8a1.3 1.3 0 0 1-1.3-1.3V8.5a1.3 1.3 0 0 1 1.3-1.3zM7.3 7.2V5.3A1.3 1.3 0 0 1 8.6 4h2.8a1.3 1.3 0 0 1 1.3 1.3v1.9M3.5 11.3h13M10 10.1v2.4"/></svg><span class="label">Tools</span><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.2 8 10l4-3.8"/></svg></button>
+          <div class="kids" inert><ul>
+            <li><a class="row" href="#hand-tools" data-page="64|hand tools to lend|3 more than last month"><span class="label">Hand tools</span><span class="count">64</span></a></li>
+            <li><a class="row" href="#power-tools" data-page="31|power tools to lend|1 more than last month"><span class="label">Power tools</span><span class="count">31</span></a></li>
+            <li><a class="row" href="#garden" data-page="27|garden tools to lend|Same as last month"><span class="label">Garden</span><span class="count">27</span></a></li>
+          </ul></div>
+        </li>
+        <li><a class="row" href="#members" data-page="142|people can borrow|6 more than last month"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.6" r="3.1"/><path d="M3.8 16.5c.4-3 2.9-4.7 6.2-4.7s5.8 1.7 6.2 4.7"/></svg><span class="label">Members</span><span class="count">142</span></a></li>
+        <li><a class="row" href="#repairs" data-page="5|tools being fixed|2 fewer than last month"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.9 3.6a4 4 0 0 0-4.6 5.5l-4.7 4.7a1.8 1.8 0 0 0 2.6 2.6l4.7-4.7a4 4 0 0 0 5.5-4.6l-2.5 2.4-2.5-.8-.8-2.5z"/></svg><span class="label">Repairs</span><span class="count">5</span></a></li>
+      </ul>
+    </nav>
+    <button class="row turn" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2.4"/><path d="M7.8 4v12"/><path class="arrow" d="m13.4 8-2 2 2 2"/></svg><span class="label">Collapse menu</span></button>
+  </aside>
+  <div class="page">
+    <h4 aria-live="polite">Due today</h4>
+    <p class="lead"><b>3</b><span>tools due back by 6 pm</span><small>1 fewer than yesterday</small></p>
+    <div class="trays">
+      <div class="tray"><p>Coming back today</p><ul>
+        <li><b>Tile cutter</b><span>11:00</span><small>Power tools, Noor</small></li>
+        <li><b>Long ladder</b><span>14:30</span><small>Hand tools, Peter</small></li>
+        <li><b>Hedge trimmer</b><span>17:15</span><small>Garden, Ines</small></li>
+      </ul></div>
+      <div class="tray"><p>Going out today</p><ul>
+        <li><b>Orbital sander</b><span>12:00</span><small>Power tools, Tom</small></li>
+        <li><b>Socket set</b><span>16:45</span><small>Hand tools, Hana</small></li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="tip" aria-hidden="true" hidden></div>
+</div>
+<script>
+(() => {
+  document.querySelectorAll('.uc-app-sidebar').forEach(root => {
+    const $ = s => root.querySelector(s), aside = $('aside'), page = $('.page'), turn = $('.turn'), tip = $('.tip');
+    const groups = [...root.querySelectorAll('.kids')].map(kids => {
+      const button = kids.previousElementSibling;
+      return { kids, button, open: button.ariaExpanded === 'true' };
+    });
+    const words = row => row.querySelector('.label').textContent;
+    let rail = false, wide = false, over = false; // wide remembers the choice made where there is room
+
+    function draw() {
+      root.toggleAttribute('data-rail', rail);
+      groups.forEach(g => {
+        const show = g.open && !rail, here = g.kids.querySelector('[aria-current]');
+        g.button.setAttribute('aria-expanded', show);
+        g.kids.inert = !show; // nothing hidden can take focus
+        if (here && !show) g.button.setAttribute('aria-current', 'true'); // the parent stands in for a hidden page
+        else g.button.removeAttribute('aria-current');
+      });
+      if (rail) turn.setAttribute('aria-label', 'Open menu');
+      else turn.removeAttribute('aria-label');
+      page.inert = over && !rail;
+      tip.hidden = true;
+    }
+    function set(next) {
+      rail = next;
+      if (!over) wide = next;
+      root.setAttribute('data-live', '');
+      root.setAttribute('data-turn', '');
+      draw();
+    }
+    function fit() {
+      const now = getComputedStyle(aside).position === 'absolute';
+      if (now === over) return;
+      over = now;
+      rail = over || wide;
+      root.removeAttribute('data-live'); // a resize is not a press, so it does not animate
+      draw();
+    }
+    function name(row) {
+      if (!rail || !row) { tip.hidden = true; return; }
+      const here = row.nextElementSibling?.querySelector('[aria-current]'), more = here ? words(here) : row.querySelector('.count')?.textContent;
+      tip.textContent = row.ariaLabel || words(row);
+      if (more) { const small = document.createElement('small'); small.textContent = more; tip.append(small); }
+      const a = row.getBoundingClientRect(), b = root.getBoundingClientRect();
+      tip.style.top = a.top + a.height / 2 - b.top + 'px';
+      tip.hidden = false;
+    }
+
+    root.addEventListener('click', e => {
+      const row = e.target.closest('.row');
+      if (!row) { if (over && !rail && !aside.contains(e.target)) set(true); return; }
+      if (row === turn) return set(!rail);
+      const group = groups.find(g => g.button === row);
+      if (group) {
+        if (rail) { group.open = true; return set(false); }
+        group.open = !group.open;
+        root.setAttribute('data-live', '');
+        root.removeAttribute('data-turn');
+        return draw();
+      }
+      e.preventDefault(); // sample only. In an app the link opens its page and the server or router sets aria-current
+      root.querySelector('[aria-current=page]')?.removeAttribute('aria-current');
+      row.setAttribute('aria-current', 'page');
+      const [figure, unit, change] = row.dataset.page.split('|');
+      $('h4').textContent = words(row);
+      $('.lead b').textContent = figure;
+      $('.lead span').textContent = unit;
+      $('.lead small').textContent = change;
+      if (over && !rail) {
+        set(true);
+        (groups.find(g => g.kids.contains(row))?.button || row).focus({ preventScroll: true }); // a child leaves, so its parent takes the focus
+      } else draw();
+    });
+    root.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (!tip.hidden) tip.hidden = true;
+      else if (over && !rail) { set(true); turn.focus({ preventScroll: true }); }
+    });
+    aside.addEventListener('pointerover', e => { if (e.pointerType !== 'touch') name(e.target.closest('.row')); });
+    aside.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) name(e.target); });
+    aside.addEventListener('focusout', () => { tip.hidden = true; });
+    aside.addEventListener('pointerleave', e => { if (!tip.contains(e.relatedTarget)) tip.hidden = true; });
+    tip.addEventListener('pointerleave', () => { tip.hidden = true; });
+    $('nav').addEventListener('scroll', () => { tip.hidden = true; });
+    fit();
+    new ResizeObserver(fit).observe(root);
+  });
+})();
+</script>

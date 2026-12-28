@@ -27,6 +27,7 @@ GROUPS = [
     ("buttons", "Buttons", "The part people press most. Each one says it was pressed, then says what happened.", "stack", [(3, 3, 3, 3)]),
     ("controls", "Controls", "Switches, fields, menus and sliders that follow the hand and stay usable from a keyboard.", "beside", [(6, 6)]),
     ("surfaces", "Surfaces", "Cards, panels and dialogs that move as one object instead of blinking in and out.", "stack", [(5, 7), (7, 5)]),
+    ("screens", "App screens", "The frame around an app or a dashboard. People see it all day, so it stays calm and out of the way.", "row", [(12,)]),
     ("feedback", "Feedback", "Small answers to an action: saved, copied, failed, still working.", "stack", [(4, 4, 4)]),
     ("entrances", "Entrances", "How something arrives. Short, once, and never in the way of reading.", "stack", [(7, 5), (4, 4, 4), (5, 7)]),
     ("page", "Page", "Effects that belong to the whole page, such as scrolling, changing theme and changing view.", "row", [(12,)]),
