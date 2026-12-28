@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jiggle mode</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* jiggle-mode: hold a tile, or press Edit, to rearrange and remove. Moving uses buttons, so nobody has to
+     drag. If you add dragging, keep the buttons. */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1.5rem; padding-top: .5rem; }
+  .grid li { position: relative; }
+  .tile { width: 100%; min-height: 96px; border: 2px solid var(--line); border-radius: 20px; background: var(--surface); color: inherit; font: inherit; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+  .tile[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .remove { position: absolute; top: -22px; inset-inline-start: -22px; width: 48px; height: 48px; border: 0; background: none; display: grid; place-items: center; }
+  .remove::before { content: ""; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(var(--on-solid) 0 0) center / 12px 2.5px no-repeat var(--solid); }
+  .editing li { animation: tilt .26s ease-in-out infinite alternate; }
+  .editing li:nth-child(even) { animation-direction: alternate-reverse; animation-delay: -.09s; }
+  @keyframes tilt { from { rotate: -1.2deg; } to { rotate: 1.2deg; } }
+  @media (prefers-reduced-motion: reduce) { .editing li { animation: none; } .editing .tile { border-style: dashed; } }
+  ::view-transition-group(*) { animation-duration: .22s; }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="bar"><h1 tabindex="-1">Garden</h1><button class="button quiet" id="edit">Edit</button></div>
+  <ul class="grid" id="grid"></ul>
+  <div class="bar" id="moves" hidden><button class="button quiet" id="earlier">Move earlier</button><button class="button quiet" id="later">Move later</button></div>
+  <p class="spoken" role="status" id="said"></p>
+</main>
+<script src="undo-snackbar.js"></script>
+<script>
+  let tiles = ['Beds', 'Seeds', 'Water', 'Harvest', 'Tools', 'Compost'], editing = false, chosen = null, held = false;
+  const grid = document.getElementById('grid'), edit = document.getElementById('edit'), moves = document.getElementById('moves'), said = document.getElementById('said');
+  const earlier = document.getElementById('earlier'), later = document.getElementById('later');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function draw() {
+    const place = tiles.indexOf(chosen);
+    grid.classList.toggle('editing', editing);
+    edit.textContent = editing ? 'Done' : 'Edit';
+    moves.hidden = !editing;
+    earlier.disabled = place < 1;
+    later.disabled = place < 0 || place === tiles.length - 1;
+    grid.replaceChildren(...tiles.map((name) => {
+      const item = document.createElement('li'), tile = document.createElement('button');
+      item.style.viewTransitionName = `tile-${name.toLowerCase()}`;
+      tile.className = 'tile';
+      tile.textContent = name;
+      tile.dataset.name = name;
+      if (editing) tile.setAttribute('aria-pressed', name === chosen);
+      item.append(tile);
+      if (editing) {
+        const remove = document.createElement('button');
+        remove.className = 'remove';
+        remove.setAttribute('aria-label', `Remove ${name}`);
+        remove.dataset.remove = name;
+        item.append(remove);
+      }
+      return item;
+    }));
+  }
+  const change = (work) => (document.startViewTransition && !still.matches ? document.startViewTransition(work) : work());
+  const mode = (on, name = null) => { editing = on; chosen = name; draw(); };
+
+  edit.onclick = () => mode(!editing);
+  let timer;
+  grid.addEventListener('pointerdown', (event) => {
+    held = false;
+    const name = event.target.dataset.name;
+    if (!name || editing) return;
+    timer = setTimeout(() => { held = true; mode(true, name); }, 500);
+  });
+  for (const kind of ['pointerup', 'pointercancel', 'pointerleave']) grid.addEventListener(kind, () => clearTimeout(timer));
+  grid.addEventListener('contextmenu', (event) => event.preventDefault());
+  grid.addEventListener('click', (event) => {
+    if (held) { held = false; return; }
+    const { name, remove } = event.target.dataset;
+    if (remove) {
+      const before = tiles;
+      change(() => { tiles = tiles.filter((other) => other !== remove); if (chosen === remove) chosen = null; draw(); });
+      showUndo({ text: `${remove} removed`, undo: () => change(() => { tiles = before; draw(); }), commit: () => console.log('Save without', remove) });
+    } else if (name && editing) {
+      chosen = name;
+      draw();
+      grid.querySelector(`[data-name="${name}"]`).focus();
+    } else if (name) console.log('Open', name);
+  });
+  const move = (step) => change(() => {
+    const from = tiles.indexOf(chosen), next = [...tiles];
+    next.splice(from + step, 0, ...next.splice(from, 1));
+    tiles = next;
+    draw();
+    said.textContent = `${chosen}, place ${from + step + 1} of ${tiles.length}`;
+  });
+  earlier.onclick = () => move(-1);
+  later.onclick = () => move(1);
+  addEventListener('keydown', (event) => { if (event.key === 'Escape' && editing) { mode(false); edit.focus(); } });
+  draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Action sheet</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* action-sheet: choices about something the person just asked for. A real dialog, so focus stays in it,
+     Escape closes it and focus returns to the button. */
+  .sheet { width: 100%; max-width: 40rem; margin: auto auto 0; padding: 0 .5rem calc(.5rem + env(safe-area-inset-bottom)); border: 0; background: none; color: inherit; max-height: 90dvh; overscroll-behavior: contain; transition: translate .28s var(--ease-out), opacity .2s, display .28s allow-discrete, overlay .28s allow-discrete; translate: 0 100%; }
+  .sheet[open] { translate: 0; }
+  @starting-style { .sheet[open] { translate: 0 100%; } }
+  .sheet::backdrop { background: rgb(8 16 14 / .5); }
+  .sheet .group { border-radius: 20px; overflow: hidden; background: var(--surface); }
+  .sheet .group + .group { margin-top: .5rem; }
+  .sheet h2 { font-size: 1rem; padding: 1rem; text-align: center; color: var(--muted); }
+  .sheet .choice { display: block; width: 100%; min-height: 56px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--accent); font: inherit; font-size: 1.125rem; }
+  .sheet .choice:first-child { border-top: 0; }
+  .sheet .choice:active { background: var(--sunk); }
+  .sheet .choice:focus-visible { outline-offset: -4px; }
+  .sheet .destroy { color: var(--danger); }
+  .sheet .cancel { font-weight: 650; }
+  @media (prefers-reduced-motion: reduce) { .sheet, .sheet[open] { translate: 0; } .sheet:not([open]) { opacity: 0; } @starting-style { .sheet[open] { translate: 0; opacity: 0; } } }
+</style>
+</head>
+<body>
+<main class="page">
+  <h1>Harvest note</h1>
+  <p id="said" role="status">Two kilos of beans from bed 4.</p>
+  <button class="button" id="open" aria-haspopup="dialog">Close without saving</button>
+</main>
+<dialog class="sheet" id="sheet" aria-labelledby="ask">
+  <form method="dialog">
+    <div class="group">
+      <h2 id="ask">Keep this harvest note?</h2>
+      <button class="choice destroy" value="delete">Delete note</button>
+      <button class="choice" value="save">Save as draft</button>
+    </div>
+    <div class="group"><button class="choice cancel" value="">Cancel</button></div>
+  </form>
+</dialog>
+<script>
+  const sheet = document.getElementById('sheet'), said = document.getElementById('said');
+  document.getElementById('open').onclick = () => { sheet.returnValue = ''; sheet.showModal(); };
+  // A press on the dimmed page lands on the dialog itself
+  sheet.addEventListener('click', (event) => { if (event.target === sheet) sheet.close(''); });
+  sheet.addEventListener('close', () => {
+    if (sheet.returnValue === 'delete') said.textContent = 'Note deleted.';
+    if (sheet.returnValue === 'save') said.textContent = 'Saved as a draft.';
+  });
+</script>
+</body>
+</html>

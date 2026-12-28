@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>One time code</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* one-time-code: one real field. The phone can fill it from the message and paste works. */
+  .code { width: 100%; min-height: 64px; border: 1.5px solid var(--muted); border-radius: 14px; background: var(--surface); color: inherit; font: 600 1.75rem/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .3em; padding-inline-start: .3em; text-align: center; }
+  .code[aria-invalid=true] { border-color: var(--danger); }
+  .error { color: var(--danger); }
+  form { display: grid; gap: .75rem; }
+</style>
+</head>
+<body>
+<main class="page">
+  <h1>Enter the code</h1>
+  <p class="muted" id="where">We sent 6 digits to the number ending <bdi>42</bdi>.</p>
+  <form novalidate>
+    <label for="code">Code</label>
+    <!-- dir=ltr: digits run left to right in every language. No maxlength, it would cut a pasted "123 456". -->
+    <input class="code" id="code" name="code" dir="ltr" inputmode="numeric" autocomplete="one-time-code" enterkeyhint="done" aria-describedby="where error" required>
+    <p class="error" id="error" role="alert"></p>
+    <button class="button">Continue</button>
+  </form>
+  <button class="button quiet" id="resend">Send a new code</button>
+  <a class="button quiet" href="#number" style="text-align:center">Use another number</a>
+  <p id="said" role="status"></p>
+</main>
+<script>
+  const form = document.querySelector('form'), field = form.code, error = document.getElementById('error'), said = document.getElementById('said');
+  const main = form.querySelector('button'), resend = document.getElementById('resend');
+  let busy = false, tried = '';
+
+  // Yours: the server checks the code and limits the tries. In this sample 123456 is right.
+  const check = (code) => new Promise((done) => setTimeout(() => done(code === '123456'), 500));
+
+  function fail(text) {
+    error.textContent = text;
+    field.setAttribute('aria-invalid', 'true');
+    field.focus();
+  }
+  async function send() {
+    if (busy) return;
+    if (field.value.length < 6) return fail('The code has 6 digits.');
+    busy = true;
+    tried = field.value;
+    main.setAttribute('aria-disabled', 'true');
+    main.textContent = 'Checking';
+    try {
+      if (await check(tried)) {
+        said.textContent = 'Your number is confirmed.'; // yours: go to the next screen
+        main.textContent = 'Confirmed';
+        field.readOnly = true;
+        return; // busy stays on, so it is not sent twice
+      }
+      fail('That code does not match. Check it, or ask for a new one.');
+    } catch {
+      fail('We could not check the code. Your connection may be off. Try again.');
+    }
+    busy = false;
+    main.removeAttribute('aria-disabled');
+    main.textContent = 'Continue';
+  }
+  field.addEventListener('input', () => {
+    field.value = field.value.replace(/\D/g, '').slice(0, 6);
+    error.textContent = '';
+    field.removeAttribute('aria-invalid');
+    if (field.value.length === 6 && field.value !== tried) send(); // the button stays for a second try
+  });
+  form.addEventListener('submit', (event) => { event.preventDefault(); send(); });
+
+  // Counted from the clock, because timers slow down while people read the message in another app
+  function wait(until) {
+    const seconds = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+    resend.setAttribute('aria-disabled', String(seconds > 0));
+    resend.textContent = seconds > 0 ? `Send a new code in ${seconds} s` : 'Send a new code';
+    if (seconds > 0) setTimeout(() => wait(until), 500);
+  }
+  resend.onclick = () => {
+    if (resend.getAttribute('aria-disabled') === 'true') return;
+    said.textContent = 'A new code is on its way.';
+    tried = '';
+    wait(Date.now() + 30000);
+  };
+  wait(Date.now() + 30000);
+
+  // Chrome on Android reads the message through this. Its last line must be: @your.domain #123456
+  if ('OTPCredential' in window) {
+    const stop = new AbortController();
+    form.addEventListener('submit', () => stop.abort());
+    navigator.credentials.get({ otp: { transport: ['sms'] }, signal: stop.signal })
+      .then((message) => { field.value = message.code; field.dispatchEvent(new Event('input')); })
+      .catch(() => {}); // people can always type it
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Swipe actions</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* swipe-actions: the row follows the finger and uncovers two buttons. The same two are behind the
+     visible More button, and deleting can be undone. */
+  .item { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--surface); transition: height .22s var(--ease-out), opacity .14s; }
+  .item[data-leaving] { opacity: 0; } /* the height is animated so people see where the row went */
+  .front { position: relative; display: flex; align-items: center; min-height: 64px; padding-inline-start: 1rem; background: var(--surface); touch-action: pan-y; transition: transform .25s var(--ease-out); user-select: none; -webkit-user-select: none; }
+  .front[data-dragging] { transition: none; }
+  .front > div { flex: 1; padding-block: .75rem; }
+  .back { position: absolute; inset-block: 0; inset-inline-end: 0; display: flex; }
+  .back .button { border-radius: 0; min-width: 88px; }
+  .more { width: 48px; min-height: 48px; border: 0; background: none; color: var(--muted); display: grid; place-items: center; }
+  .done strong { text-decoration: line-through; }
+  .menu { margin: auto auto 0; width: 100%; max-width: 40rem; border: 0; border-radius: 24px 24px 0 0; padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom)); background: var(--surface); color: inherit; }
+  .menu::backdrop { background: rgb(8 16 14 / .5); }
+  .menu .button { width: 100%; }
+  ul { margin-inline: -1rem; }
+  @media (prefers-reduced-motion: reduce) { .item, .front { transition: none; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <h1 tabindex="-1">Today</h1>
+  <ul id="list"></ul>
+</main>
+<template id="row">
+  <li class="item">
+    <div class="back" inert><button type="button" class="button" data-do="done"></button><button type="button" class="button danger" data-do="delete">Delete</button></div>
+    <div class="front">
+      <div><strong></strong><p class="muted"></p></div>
+      <button type="button" class="more" aria-haspopup="dialog"><svg width="20" height="6" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="2"/><circle cx="10" cy="3" r="2"/><circle cx="17" cy="3" r="2"/></svg></button>
+    </div>
+  </li>
+</template>
+<dialog class="menu" id="menu" aria-labelledby="which">
+  <form method="dialog"><h2 id="which"></h2><button class="button quiet" value="done"></button><button class="button danger" value="delete">Delete</button><button class="button quiet" value="">Cancel</button></form>
+</dialog>
+<script src="undo-snackbar.js"></script>
+<script>
+  let jobs = [
+    { id: 1, title: 'Water the tomatoes', when: 'Bed 2, before 09:00' },
+    { id: 2, title: 'Pick the courgettes', when: 'Bed 4, today' },
+    { id: 3, title: 'Tie up the climbing beans along the back fence', when: 'Bed 1, by Friday' },
+  ];
+  const list = document.getElementById('list'), menu = document.getElementById('menu'), shape = document.getElementById('row');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const side = () => (getComputedStyle(list).direction === 'rtl' ? 1 : -1); // which way a row opens
+  let closeOpen = () => {}, chosen = null;
+
+  function draw() { list.replaceChildren(...jobs.map(row)); }
+
+  function toggle(job) { jobs = jobs.map((other) => (other.id === job.id ? { ...job, done: !job.done } : other)); draw(); }
+
+  async function remove(job) {
+    const before = jobs, item = list.children[jobs.findIndex((other) => other.id === job.id)];
+    jobs = jobs.filter((other) => other.id !== job.id);
+    const undo = showUndo({
+      text: `${job.title} deleted`,
+      undo() { jobs = before; draw(); list.querySelector(`[aria-label="More for ${job.title}"]`)?.focus(); },
+      commit() { console.log('Delete on the server', job.id); },
+    });
+    if (document.activeElement?.matches(':focus-visible')) undo.focus();
+    if (!still.matches) {
+      item.inert = true;
+      item.style.height = `${item.offsetHeight}px`;
+      item.offsetHeight; // start from the real height
+      item.dataset.leaving = '';
+      item.style.height = '0px';
+      await new Promise((done) => setTimeout(done, 230));
+      if (!item.isConnected) return; // Undo was quicker
+    }
+    draw();
+  }
+
+  function row(job) {
+    const item = shape.content.cloneNode(true).firstElementChild;
+    const front = item.querySelector('.front'), back = item.querySelector('.back'), more = item.querySelector('.more');
+    item.classList.toggle('done', !!job.done);
+    item.querySelector('strong').textContent = job.title;
+    item.querySelector('p').textContent = job.done ? `${job.when}, done` : job.when;
+    item.querySelector('[data-do=done]').textContent = job.done ? 'Not done' : 'Done';
+    more.setAttribute('aria-label', `More for ${job.title}`);
+    more.onclick = () => {
+      chosen = job;
+      menu.querySelector('h2').textContent = job.title;
+      menu.querySelector('[value=done]').textContent = job.done ? 'Mark as not done' : 'Mark as done';
+      menu.returnValue = '';
+      menu.showModal();
+    };
+    back.onclick = (event) => {
+      const what = event.target.dataset.do;
+      if (what === 'done') toggle(job);
+      if (what === 'delete') remove(job);
+    };
+
+    let drag = null, open = false;
+    const set = (next) => {
+      open = next;
+      back.inert = !next; // hidden buttons cannot be reached
+      front.style.transform = next ? `translateX(${side() * back.offsetWidth}px)` : '';
+      if (next) { closeOpen(); closeOpen = () => set(false); } else closeOpen = () => {};
+    };
+    front.addEventListener('pointerdown', (event) => {
+      if (!open) closeOpen();
+      if (event.pointerType === 'mouse' || event.target.closest('.more')) return; // a mouse has the button
+      drag = { x: event.clientX, from: open ? back.offsetWidth : 0, at: 0, last: event.clientX, time: event.timeStamp, speed: 0 };
+    });
+    front.addEventListener('pointermove', (event) => {
+      if (!drag) return;
+      const by = (event.clientX - drag.x) * side();
+      if (!front.hasAttribute('data-dragging')) {
+        if (Math.abs(by) < 8) return;
+        front.dataset.dragging = '';
+        front.setPointerCapture(event.pointerId);
+      }
+      const width = back.offsetWidth, want = drag.from + by;
+      drag.at = Math.max(0, want > width ? width + (want - width) / 5 : want); // resists past the buttons
+      drag.speed = ((event.clientX - drag.last) * side()) / Math.max(1, event.timeStamp - drag.time);
+      drag.last = event.clientX;
+      drag.time = event.timeStamp;
+      front.style.transform = `translateX(${side() * drag.at}px)`;
+    });
+    const end = (event) => {
+      if (!drag) return;
+      const { at, speed } = drag, dragged = front.hasAttribute('data-dragging');
+      drag = null;
+      delete front.dataset.dragging;
+      if (dragged) set(event.type === 'pointerup' && (speed > .3 || (speed > -.3 && at > back.offsetWidth / 2)));
+      else if (open) set(false);
+    };
+    // Without this Chrome treats a quick swipe as a scroll, and ignores a tap that follows closely
+    front.addEventListener('touchmove', (event) => { if (front.hasAttribute('data-dragging')) event.preventDefault(); }, { passive: false });
+    front.addEventListener('pointerup', end);
+    front.addEventListener('pointercancel', end);
+    return item;
+  }
+
+  menu.addEventListener('click', (event) => { if (event.target === menu) menu.close(''); });
+  menu.addEventListener('close', () => {
+    if (menu.returnValue === 'done') toggle(chosen);
+    if (menu.returnValue === 'delete') remove(chosen);
+  });
+  draw();
+</script>
+</body>
+</html>

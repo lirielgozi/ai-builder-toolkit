@@ -22,8 +22,9 @@ Say it in your own words. Here is what comes back:
 
 1. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-secure-by-design-dark.webp"><img src="docs/images/icon-secure-by-design-light.webp" alt="Padlock icon" width="22" align="absmiddle"></picture> **[secure-by-design](#secure-by-design)** “New project: a site for a dance studio with a contact form”<br>Your plan starts with the right protection in it, and a test for each rule. Before launch, ask “Is this safe to launch?” and get the real problems, ranked.
 2. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-ui-craft-dark.webp"><img src="docs/images/icon-ui-craft-light.webp" alt="Cursor icon" width="22" align="absmiddle"></picture> **[ui-craft](#ui-craft)** “Build the pricing page”<br>A page with a look of its own, down to how the buttons feel.
-3. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-infra-as-code-dark.webp"><img src="docs/images/icon-infra-as-code-light.webp" alt="Folder icon" width="22" align="absmiddle"></picture> **[infra-as-code](#infra-as-code)** “Set up the bucket, the queue and a stage environment”<br>Clean code for your whole setup, with tests. Nothing is created until you say yes.
-4. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-readme-writer-dark.webp"><img src="docs/images/icon-readme-writer-light.webp" alt="Page icon" width="22" align="absmiddle"></picture> **[readme-writer](#readme-writer)** “Write a README with screenshots”<br>A front page with real pictures of your app, so people get it at a glance.
+3. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-mobile-craft-dark.webp"><img src="docs/images/icon-mobile-craft-light.webp" alt="Phone icon" width="22" align="absmiddle"></picture> **[mobile-craft](#mobile-craft)** “Make my app feel native”<br>Phone screens that behave the way a phone should, from the Back gesture to the Undo button.
+4. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-infra-as-code-dark.webp"><img src="docs/images/icon-infra-as-code-light.webp" alt="Folder icon" width="22" align="absmiddle"></picture> **[infra-as-code](#infra-as-code)** “Set up the bucket, the queue and a stage environment”<br>Clean code for your whole setup, with tests. Nothing is created until you say yes.
+5. <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-readme-writer-dark.webp"><img src="docs/images/icon-readme-writer-light.webp" alt="Page icon" width="22" align="absmiddle"></picture> **[readme-writer](#readme-writer)** “Write a README with screenshots”<br>A front page with real pictures of your app, so people get it at a glance.
 
 Already have a project? Start at any step.
 
@@ -117,6 +118,7 @@ The skills are mostly Markdown. Only their scripts need something more, and Clau
 | Skill | It needs |
 |---|---|
 | `secure-by-design`, `ui-craft` | Python 3.9 or later |
+| `mobile-craft` | Nothing. The Expo recipes list the packages they use |
 | `infra-as-code` | OpenTofu or Terraform 1.11 or later, and Python 3.9 or later. AWS credentials only for a real plan or apply |
 | `readme-writer` | Python 3.9 or later, Playwright with Chromium (about 150 MB), Pillow, and network access to two CDNs for the render check |
 
@@ -143,12 +145,21 @@ python -m playwright install chromium
   </tr>
   <tr>
     <td width="50%" valign="top">
+      <a href="#mobile-craft"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-mobile-craft-dark.webp"><img src="docs/images/skill-mobile-craft-light.webp" alt="Apps that feel right in the hand. A drawn phone with a garden list, one row swiped open to show Done and Delete, and a bar that says Deleted with an Undo button. Beside it a delivery status, a one time code and a switch." width="100%"></picture></a>
+      <br><b><a href="#mobile-craft">mobile-craft</a></b><br>It knows the phone's own patterns by name, and builds them with Undo, large text and offline in mind.
+    </td>
+    <td width="50%" valign="top">
       <a href="#infra-as-code"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-infra-as-code-dark.webp"><img src="docs/images/skill-infra-as-code-light.webp" alt="Cloud infrastructure like a senior DevOps engineer built it. A folder tree with bootstrap, modules, shared, stage and prod beside a plan for stage: 17 to add, 0 to change, 0 to destroy" width="100%"></picture></a>
       <br><b><a href="#infra-as-code">infra-as-code</a></b><br>Your own modules, state in S3, and a plan you read before anything changes.
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <a href="#readme-writer"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-readme-writer-dark.webp"><img src="docs/images/skill-readme-writer-light.webp" alt="The README everyone will talk about. Before: a README with a name and one line. After: the same project with a picture of the app, badges and a short table." width="100%"></picture></a>
       <br><b><a href="#readme-writer">readme-writer</a></b><br>Real screenshots, clear diagrams and a page people actually read.
+    </td>
+    <td width="50%" valign="middle" align="center">
+      <b><a href="#add-a-skill">Your skill here</a></b><br>Six steps, and it joins the list.
     </td>
   </tr>
 </table>
@@ -188,7 +199,7 @@ It settles the look first, then builds with ready parts that move, react and fee
 
 - **What you get:** a look that belongs to your subject, with the spacing, states and motion that make it feel
   cared for.
-- **Use it** when you build a page or an app screen, or when one feels generic or cheap.
+- **Use it** when you build a website or a web app, or when one feels generic or cheap.
 - **Say** “Make this button feel better”
 
 <img src="docs/images/ui-craft-parts.gif" alt="Six interface parts in motion: a like button whose count rolls up, an upload button that turns into a progress bar, tabs with a gliding highlight, an apple flying into a cart, a switch turning on and a deleted message coming back with Undo" width="100%">
@@ -207,9 +218,37 @@ says when to use it and when not to. Come and play: clone the repository and ope
 Not sure about a page you already have? [A script](skills/ui-craft/scripts/audit_ui.py) looks for the usual signs
 of a generated page in your code. If your project has its own design system, that system wins.
 
-**Not for** README files, infographics, charts or slide decks.
+**Not for** phone apps, which have [a skill of their own](#mobile-craft), README files, infographics, charts or slide decks.
 
 [Read the skill](skills/ui-craft/SKILL.md) · [Browse the snippets](skills/ui-craft/references/snippets.md)
+
+## mobile-craft
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-mobile-craft-dark.webp"><img src="docs/images/icon-mobile-craft-light.webp" alt="Phone icon" width="28" align="absmiddle"></picture> **Apps that feel right in the hand.**<br>
+It knows the phone's own patterns by name, and builds them with Undo, large text and offline in mind.
+
+- **What you get:** screens that respect the notch, the keyboard and the Back gesture, with the right pattern for
+  each moment and a visible button for every hidden gesture.
+- **Use it** when you build a phone app, or when yours feels like a website in a box.
+- **Say** “The keyboard covers the field”
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/skill-mobile-craft-dark.webp"><img src="docs/images/skill-mobile-craft-light.webp" alt="Apps that feel right in the hand. A drawn phone with a garden list, one row swiped open to show Done and Delete, and a bar that says Deleted with an Undo button. Beside it a delivery status, a one time code and a switch." width="100%"></picture>
+
+<sub>Drawn for this page. The working parts are in the demo.</sub>
+
+Do you know the difference between a HUD, a snackbar and a Live Activity? Now you do not have to. Say what should
+happen, and the skill picks the pattern, tells you its real name and builds it. It covers iOS and Android, one app for
+both, and Hebrew and other right to left languages.
+
+There are ready recipes for Expo and for web apps you install on a phone. For SwiftUI, Jetpack Compose and Flutter it
+names the right part to use, without sample code. Try the patterns on a drawn phone: clone the repository and open
+[`skills/mobile-craft/demo/index.html`](skills/mobile-craft/demo/index.html) in a browser.
+
+The recipes were tested in a browser, not on real phones yet, so try them on yours.
+
+**Not for** websites, web dashboards, home screen widgets or store listings.
+
+[Read the skill](skills/mobile-craft/SKILL.md) · [Browse the patterns](skills/mobile-craft/references/patterns.md)
 
 ## infra-as-code
 
@@ -282,7 +321,7 @@ Have a skill of your own that others would love? It takes six steps.
    same script fails when the list is out of date.
 4. Give it a colour and a picture. [`palette.json`](docs/images/src/palette.json) holds the next free colour, and
    the top of [`build.py`](docs/images/src/build.py) explains the four steps.
-5. Add it to this page: a cell in the picture grid, a section of its own and the number of skills at the top.
+5. Add it to this page: a cell in the picture grid, a section of its own and a line in “What the skills need to run”.
 6. Install from your clone, restart Claude Code and try it. A pull request then runs
    [the checks](.github/workflows/checks.yml).
 

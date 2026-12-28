@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loading, empty, error and offline</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* loading-empty-error-offline: saved rows first, a skeleton only when nothing is saved and the wait is
+     long enough to notice. To see each state add #slow, #empty or #error to the address. */
+  .bed { display: grid; gap: .25rem; min-height: 68px; align-content: center; border-bottom: 1px solid var(--line); }
+  .bone { display: block; height: 1rem; border-radius: 5px; background: var(--sunk); }
+  .line { padding: .25rem .25rem .25rem 1rem; padding-inline: 1rem .25rem; min-height: 48px; border-radius: 12px; background: var(--sunk); }
+  .message { display: grid; gap: .75rem; justify-items: center; text-align: center; padding: 3rem 1rem; }
+</style>
+</head>
+<body>
+<main class="page">
+  <h1>Beds</h1>
+  <div role="status" id="line"></div>
+  <div id="view"></div>
+</main>
+<script>
+  const view = document.getElementById('view'), line = document.getElementById('line'), KEY = 'beds';
+  const make = (html) => { const t = document.createElement('template'); t.innerHTML = html; return t.content; };
+  const text = (value) => { const s = document.createElement('span'); s.textContent = value; return s.innerHTML; }; // never put data in as HTML
+  let saved = JSON.parse(localStorage.getItem(KEY) ?? 'null'), failed = false, run = 0;
+
+  // Yours: ask the server.
+  async function load() {
+    const how = location.hash.slice(1);
+    await new Promise((done) => setTimeout(done, how === 'slow' ? 3000 : 500));
+    if (how === 'error') throw new Error('no answer');
+    return how === 'empty' ? [] : [{ name: 'Bed 1', crop: 'Climbing beans' }, { name: 'Bed 2', crop: 'Tomatoes', waiting: true }];
+  }
+
+  const message = (title, body, button) => make(`<div class="message"><h2>${title}</h2><p class="muted">${body}</p>${button ? `<button class="button">${button}</button>` : ''}</div>`);
+
+  function draw() {
+    const offline = !navigator.onLine;
+    line.replaceChildren();
+    if (!saved) {
+      if (offline) return view.replaceChildren(message('You are offline', 'Your beds are not saved on this phone yet. They load when you are connected.'));
+      if (failed) {
+        view.replaceChildren(message('The beds did not load', 'Nothing is lost. The garden service did not answer.', 'Try again'));
+        view.querySelector('button').onclick = refresh;
+      }
+      return;
+    }
+    const at = new Date(saved.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    // A quiet line and not an alert. People can keep reading.
+    if (offline || failed) {
+      line.replaceChildren(make(`<div class="bar line"><span>${offline ? 'Offline' : 'Could not refresh'}. Saved at ${at}</span>${offline ? '' : '<button class="button quiet">Try again</button>'}</div>`));
+      const button = line.querySelector('button');
+      if (button) button.onclick = refresh;
+    }
+    if (!saved.beds.length) {
+      view.replaceChildren(message('No beds yet', 'Add a bed to plan what grows where and who waters it.', 'Add a bed'));
+      return;
+    }
+    view.replaceChildren(make(`<ul>${saved.beds.map((bed) => `<li class="bed"><strong>${text(bed.name)}</strong><span class="muted">${text(bed.crop)}${bed.waiting ? '. Waiting to send' : ''}</span></li>`).join('')}</ul>`));
+  }
+
+  async function refresh() {
+    const mine = ++run;
+    failed = false;
+    draw();
+    if (!navigator.onLine) return;
+    const slow = setTimeout(() => {
+      if (!saved) view.replaceChildren(make(`<div aria-busy="true"><span class="spoken" role="status">Loading beds</span>${[62, 48, 70].map((w) => `<div class="bed" aria-hidden="true"><span class="bone" style="width:${w}%"></span><span class="bone" style="width:${w - 20}%"></span></div>`).join('')}</div>`));
+    }, 300);
+    try {
+      const beds = await load();
+      if (mine !== run) return;
+      saved = { beds, at: Date.now() };
+      localStorage.setItem(KEY, JSON.stringify(saved));
+    } catch {
+      if (mine !== run) return;
+      failed = true;
+    } finally {
+      clearTimeout(slow);
+    }
+    draw();
+  }
+  addEventListener('online', refresh);
+  addEventListener('offline', draw);
+  refresh();
+</script>
+</body>
+</html>

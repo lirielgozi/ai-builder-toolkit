@@ -8,7 +8,7 @@
     {
       "name": "toolkit",
       "source": "./",
-      "description": "Every skill in the toolkit: infra-as-code, readme-writer, secure-by-design, ui-craft.",
+      "description": "Every skill in the toolkit: infra-as-code, mobile-craft, readme-writer, secure-by-design, ui-craft.",
       "author": {
         "name": "lirielgozi"
       },
@@ -19,6 +19,16 @@
       "name": "infra-as-code",
       "source": "./skills/infra-as-code",
       "description": "Writes, structures, reviews and safely changes AWS infrastructure in OpenTofu or Terraform, with one fixed layout.",
+      "author": {
+        "name": "lirielgozi"
+      },
+      "homepage": "https://github.com/lirielgozi/ai-builder-toolkit",
+      "license": "MIT"
+    },
+    {
+      "name": "mobile-craft",
+      "source": "./skills/mobile-craft",
+      "description": "Designs, builds and polishes phone app screens that feel native on iOS and Android instead of like a shrunken website.",
       "author": {
         "name": "lirielgozi"
       },
@@ -48,7 +58,7 @@
     {
       "name": "ui-craft",
       "source": "./skills/ui-craft",
-      "description": "Designs, builds and polishes the look and feel of websites and app screens so they read as the work of a skilled designer and not as AI output.",
+      "description": "Designs, builds and polishes the look and feel of websites and web apps so they read as the work of a skilled designer and not as AI output.",
       "author": {
         "name": "lirielgozi"
       },

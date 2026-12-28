@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pull to refresh</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* pull-to-refresh: for an installed web app, where the browser's own version is gone. Data also refreshes
+     when people come back, and there is a button. */
+  body { height: 100dvh; overflow: hidden; }
+  .scroller { height: 100%; overflow-y: auto; overscroll-behavior-y: contain; }
+  .pull { position: fixed; z-index: 1; inset-inline: 0; top: env(safe-area-inset-top); height: 40px; width: 40px; margin: -44px auto 0; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); display: grid; place-items: center; transform: translateY(var(--pull, 0px)); transition: transform .25s var(--ease-out); }
+  .pull[data-dragging] { transition: none; }
+  .pull svg { rotate: calc(var(--pull-share, 0) * 270deg); }
+  .pull[data-busy] svg { animation: turn .9s linear infinite; }
+  @keyframes turn { to { rotate: 360deg; } }
+  .reading { justify-content: space-between; border-bottom: 1px solid var(--line); }
+  @media (prefers-reduced-motion: reduce) { .pull { transition: none; } .pull[data-busy] svg { animation: pulse 1.2s ease-in-out infinite alternate; } }
+  @keyframes pulse { to { opacity: .35; } }
+</style>
+</head>
+<body>
+<div class="pull" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"><path d="M17 10a7 7 0 1 1-2.500-5.400"/></svg></div>
+<div class="scroller" tabindex="-1">
+  <main class="page">
+    <h1>Greenhouse</h1>
+    <div class="bar"><p class="muted" id="age" role="status"></p><button class="button quiet" id="again">Refresh</button></div>
+    <ul id="list"></ul>
+  </main>
+</div>
+<script>
+  const pull = document.querySelector('.pull'), scroller = document.querySelector('.scroller');
+  const age = document.getElementById('age'), again = document.getElementById('again'), list = document.getElementById('list');
+  const FAR = 72; // a judgement: a pull this long starts the work
+  let busy = false, saved = null;
+
+  // Yours: ask the server. This sample waits and invents a reading.
+  const load = () => new Promise((done) => setTimeout(() => done([['Air', `${(18 + Math.random() * 6).toFixed(1)} °C`], ['Soil, bed 2', '14.2 °C'], ['Water tank', '61 percent']]), 900));
+
+  const clock = () => saved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  async function refresh() {
+    if (busy) return;
+    busy = true;
+    pull.dataset.busy = '';
+    again.setAttribute('aria-disabled', 'true');
+    pull.style.setProperty('--pull', '60px');
+    try {
+      const rows = await load();
+      saved = new Date();
+      list.replaceChildren(...rows.map(([name, value]) => {
+        const row = document.createElement('li');
+        row.className = 'row reading';
+        const left = document.createElement('span'), right = document.createElement('span');
+        left.textContent = name; right.textContent = value; right.className = 'muted';
+        row.append(left, right);
+        return row;
+      }));
+      age.textContent = `Updated ${clock()}`;
+      again.textContent = 'Refresh';
+    } catch {
+      age.textContent = saved ? `Could not refresh. Showing ${clock()}` : 'The readings did not load.';
+      again.textContent = 'Try again';
+    }
+    busy = false;
+    delete pull.dataset.busy;
+    again.removeAttribute('aria-disabled');
+    pull.style.setProperty('--pull', '0px');
+  }
+
+  let start = null, far = 0;
+  scroller.addEventListener('touchstart', (event) => {
+    start = scroller.scrollTop <= 0 && !busy && event.touches.length === 1 ? event.touches[0] : null;
+    far = 0;
+  }, { passive: true });
+  scroller.addEventListener('touchmove', (event) => {
+    if (!start) return;
+    const down = event.touches[0].clientY - start.clientY, across = Math.abs(event.touches[0].clientX - start.clientX);
+    if (!far && (down <= 0 || across > down)) { start = null; return; } // it is a scroll, or a swipe
+    event.preventDefault();
+    far = Math.max(1, down * .5);
+    pull.dataset.dragging = '';
+    pull.style.setProperty('--pull', `${Math.min(far, FAR * 1.4)}px`);
+    pull.style.setProperty('--pull-share', Math.min(1, far / FAR));
+  }, { passive: false });
+  const end = (event) => {
+    delete pull.dataset.dragging;
+    if (start && far >= FAR && event.type === 'touchend') refresh();
+    else if (!busy) pull.style.setProperty('--pull', '0px');
+    start = null;
+  };
+  scroller.addEventListener('touchend', end);
+  scroller.addEventListener('touchcancel', end);
+  again.onclick = refresh;
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  refresh();
+</script>
+</body>
+</html>

@@ -27,6 +27,8 @@ jobs:
         run: python scripts/marketplace.py
       - name: The ui-craft demo page is current
         run: python skills/ui-craft/scripts/build_demo.py --check
+      - name: The mobile-craft demo page is current
+        run: python skills/mobile-craft/demo/build.py --check
       - name: Tests of check_iac.py
         run: python skills/infra-as-code/scripts/test_check_iac.py
       - name: Tests of the install scripts

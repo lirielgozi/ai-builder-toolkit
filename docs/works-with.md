@@ -4,7 +4,8 @@
 |---|---|
 | Installing | Claude Code on Windows 11 and Linux |
 | [secure-by-design](../skills/secure-by-design/SKILL.md) | Any project. Legal rules for Israel, the EU and UK, Germany and the US |
-| [ui-craft](../skills/ui-craft/SKILL.md) | Any website or web app. The demo page runs in Chrome, Edge and other Chromium browsers |
+| [ui-craft](../skills/ui-craft/SKILL.md) | Any website or web app in a browser. The demo page runs in Chrome, Edge and other Chromium browsers |
+| [mobile-craft](../skills/mobile-craft/SKILL.md) | Phone apps. Recipes for Expo SDK 58 and for installed web apps, tested in Chromium and not yet on real phones. Component names only for SwiftUI, Jetpack Compose and Flutter |
 | [infra-as-code](../skills/infra-as-code/SKILL.md) | AWS with OpenTofu 1.11 or newer. Terraform differs in a few places, and the skill says where |
 | [readme-writer](../skills/readme-writer/SKILL.md) | Any GitHub repository, in any language |
 

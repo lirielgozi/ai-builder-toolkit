@@ -1,0 +1,33 @@
+<style>
+.stage{left:290px}
+.phone{left:0;top:30px;width:296px;height:480px;border-radius:44px;border:9px solid light-dark(#22124f,#0b0818);background:var(--p-card);overflow:hidden;box-shadow:0 22px 40px -14px rgb(20 10 50/.55)}
+.phone{position:absolute}
+.phone .cam{position:absolute;left:50%;top:11px;width:74px;height:21px;margin-left:-37px;border-radius:11px;background:light-dark(#22124f,#0b0818)}
+.phone h2{margin:46px 20px 8px;font-size:30px;line-height:1.1;letter-spacing:-.03em;font-weight:680}
+.line{position:relative;height:72px;border-top:1.5px solid var(--p-line);padding:0 20px;display:grid;align-content:center;font-size:23px;font-weight:600;line-height:1.2;white-space:nowrap}
+.line .shift{translate:-168px 0}
+.line .acts{position:absolute;inset:0 0 0 auto;display:flex;font-size:22px}
+.line .acts span{width:84px;display:grid;place-items:center;background:var(--p-solid);color:var(--p-onSolid)}
+.line .acts span+span{width:92px;background:light-dark(#b3261e,#c93a30);color:#fff}
+.undo{position:absolute;left:12px;right:12px;top:332px;height:62px;border-radius:16px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;background:light-dark(#22124f,#eef1f6);color:light-dark(#fff,#1d1042);font-size:23px;font-weight:600}
+.undo b{color:light-dark(#cfc4fb,#5a39bd);font-weight:700}
+.side{left:316px;width:188px;display:grid;align-content:center;padding:0 20px;font-size:22px;font-weight:600;line-height:1.2}
+.live{top:34px;height:154px}
+.live b{font-size:44px;line-height:1.05;letter-spacing:-.04em;font-weight:680;color:var(--p-text)}
+.live i{display:block;height:10px;margin-top:14px;border-radius:5px;background:linear-gradient(90deg,var(--p-solid) 68%,var(--p-tint) 0)}
+.code{top:204px;height:118px}
+.code b{margin-top:6px;font-size:33px;letter-spacing:.12em;font-weight:650;font-variant-numeric:tabular-nums}
+.on{top:338px;height:98px;grid-template-columns:1fr auto;align-items:center}
+.on i{width:62px;height:38px;border-radius:20px;background:var(--p-solid);position:relative}
+.on i::after{content:"";position:absolute;right:5px;top:5px;width:28px;height:28px;border-radius:50%;background:var(--p-onSolid)}
+</style>
+<div class="phone"><span class="cam"></span><h2>Today</h2>
+  <div class="line"><span>Water bed 2</span></div>
+  <div class="line"><span class="shift">Pick courgettes</span><div class="acts"><span>Done</span><span>Delete</span></div></div>
+  <div class="line"><span>Tie up beans</span></div>
+  <div class="line"></div>
+  <div class="undo"><span>Peas deleted</span><b>Undo</b></div>
+</div>
+<div class="card side live"><b>12 min</b><span>Seeds on the way</span><i></i></div>
+<div class="card side code"><span>Your code</span><b>482 0<span style="opacity:.35">__</span></b></div>
+<div class="card side on"><span>Remind me</span><i></i></div>

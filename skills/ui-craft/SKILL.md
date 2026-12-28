@@ -1,6 +1,6 @@
 ---
 name: ui-craft
-description: Designs, builds and polishes the look and feel of websites and app screens so they read as the work of a skilled designer and not as AI output. Covers choosing a direction from the subject, type, colour, layout, component states, accessibility and motion, with a library of ready HTML and CSS effects and an audit script. Use it whenever the user builds or restyles a landing page, website, app screen, form, dashboard shell or single component, in plain HTML, React, Vue, Svelte or Tailwind, and whenever they say things like "make my site not look AI", "it looks vibe coded", "it looks generic", "polish the UI", "make it look professional", "add animations", "make this button feel better", "the dark mode looks off" or "it feels cheap", even if they never say the word design. Not for README files, infographic or social images, charts and data graphics, or slide decks.
+description: Designs, builds and polishes the look and feel of websites and web apps so they read as the work of a skilled designer and not as AI output. Covers choosing a direction from the subject, type, colour, layout, component states, accessibility and motion, with a library of ready HTML and CSS effects and an audit script. Use it whenever the user builds or restyles a landing page, website, dashboard, web app screen, form or single component that opens in a browser, in plain HTML, React, Vue, Svelte or Tailwind, and whenever they say things like "make my site not look AI", "it looks vibe coded", "it looks generic", "polish the UI", "make it look professional", "add animations", "make this button feel better", "the dark mode looks off" or "it feels cheap", even if they never say the word design. Not for phone apps opened from a home screen, such as Expo, SwiftUI or Flutter (mobile-craft), README files, infographic or social images, charts and data graphics, or slide decks.
 ---
 
 # UI craft
@@ -25,6 +25,9 @@ them in that order.
 | `snippets/<group>/<slug>.html` | One working effect per file, with `tokens.css` holding the shared values | Open only the file you picked |
 | `demo/index.html` | Every snippet on one page | When the user wants to see and choose |
 | `scripts/audit_ui.py` | Finds common tells and gaps in the code | Step 8 |
+
+An app that people open from a phone's home screen belongs to the `mobile-craft` skill. A website or a web app
+in a browser stays here, also on a phone.
 
 **Do not read it all.** A new page usually needs `direction.md`, plus `components-and-states.md` if it
 has a form or other controls. A dashboard or app screen also needs "App screens and dashboards" in
