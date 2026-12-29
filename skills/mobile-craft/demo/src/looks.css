@@ -1,0 +1,17 @@
+/* The lower half of a phone, because the bar is the subject. The bar's own styles come from the recipe. */
+.look .phone{--int:34px;--sh:444px;-webkit-mask:linear-gradient(transparent,#000 30px);mask:linear-gradient(transparent,#000 30px)}
+.look .phone,.look .slot{overflow:visible}
+.look .bezel{border-top-left-radius:0;border-top-right-radius:0;padding-top:0;border-top-width:0;box-shadow:none}
+.look .screen{border-top-left-radius:0;border-top-right-radius:0}
+.look :is(.status,.isle,.key,.safe-t){display:none}
+.look .phone .tb{color-scheme:light;position:absolute;--safe:var(--inb);--label:var(--c)}
+[data-theme=dark] .look .phone .tb{color-scheme:dark}
+.look .phone .tb[data-look=center-action]{--label:min(var(--c),13.5px)}
+.look:has([data-look=curved-notch],[data-look=glow]) .home{background:#fff}
+.look .toast{bottom:112px}
+.look .nav .btn{min-height:var(--hit);padding:4px 16px;font-size:var(--s)}
+.shots{display:grid;gap:12px}.shot{height:210px;border-radius:22px;overflow:hidden}.shot svg{width:100%;height:auto;display:block;margin-top:-22px}
+.notes code{font:600 15px/1.4 ui-monospace,Consolas,monospace;color:var(--ink)}
+.band-h a,.hero-p a{color:var(--green);font-weight:600}
+@media (max-width:759px){.menu-looks{grid-column:1/-1}.menu-looks ul{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}}
+.is-big .look .nav:has(.btn){flex-wrap:wrap}.is-big .look .nav:has(.btn) .nav-t{flex-basis:100%}

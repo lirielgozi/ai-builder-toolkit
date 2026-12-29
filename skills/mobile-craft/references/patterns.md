@@ -261,7 +261,8 @@ website or an app.
 - **On iOS:** tab bar, which floats in the current look. **On Android:** navigation bar, 64 dp high in the current look, with a pill behind
   the active icon.
 - **Use it when** people go back and forth between a few places.
-- **Not when** there are two places or one task. A bar never performs an action, so "plus" does not belong in it.
+- **Not when** there are two places or one task. The tabs are places and never actions, so a "plus" does not belong among them.
+  The one honest exception is `center-action` under [looks](#tab-bar-looks).
 - **Visible alternative:** it is the visible way. Do not hide it on scroll while a screen reader is on.
 - **Timing:** changing place is instant, or a short fade. Do not slide sideways, and do not swipe between main tabs on Android.
 - **Reduced motion:** nothing to change.
@@ -269,6 +270,42 @@ website or an app.
 - **Website or Expo Go:** Expo has the real one in `expo-router/native-tabs`. On the web, links in a `nav`, plus the bottom inset.
 - **Watch for:** labels stay on, one word if possible. Each place remembers where it was. Pressing the active one goes to the
   top. An empty place stays open and explains itself.
+
+### Tab bar looks
+
+**The system bar is the first choice.** It brings large text, insets, screen reader support and the current look for free. A
+drawn look is for an app with a strong brand of its own, or for a web app, which has to draw its bar anyway. **One look per app.**
+Offer two or three that suit the subject and let the user choose. All ten can be tried in `demo/index.html`, under Tab bar looks.
+
+Recipes: `examples/web/tab-bar-looks.html` with `data-look`, and `examples/expo/tab-bar-looks.tsx` with a `look` prop. Both use the
+same names.
+
+| Look | What it does | Fits | Costs, and what to watch for |
+|---|---|---|---|
+| `floating-pill` | A capsule above the edge. A pill slides behind the active place | A strong colour, long pages | It covers content, so the last row must scroll clear of it |
+| `sliding-dot` | The active place rises. A dot slides below and stretches on the way | Nearly every app. The quiet one | The dot is small. The filled icon carries the state too |
+| `glass` | A see-through capsule with a bright rim and a lighter pill | Photos and maps that run behind the bar | Words must stay readable over the lightest and the darkest picture. It blurs all the time, which costs power on weak phones |
+| `center-action` | A raised plus turns into a cross and opens three actions | Making something is the main thing people come for | See the rule below |
+| `label-reveal` | The active icon opens into a pill with its word. The others move aside | A few icons everybody knows, in an app used every day | It hides the other words, so new people have to guess, and the targets move. Visible labels are the default |
+| `curved-notch` | A raised circle sits in a dip. Both travel together | A playful brand, three or four places | The most work. The end places need room for the dip |
+| `glow` | A dark bar with a line of light and a beam, one colour per place | Music, games, night use | Foreign in a light app. Each colour has to mean the same on its pages |
+| `bounce` | The icon gains colour, jumps over the edge and lands larger | Children, hobbies, habits | Fun at first, tiring all day. It needs your own small pictures, not emoji |
+| `badge` | Nothing moves but the news. A count pops, a dot pulses three times | Messages, orders, jobs | Count only what people can act on. Opening the place clears it |
+| `morph` | A blob goes flat on the way and round again at the next icon | A soft, friendly brand | Only when it is quick. Slower, it gets in the way |
+
+**What every look keeps**
+
+- Labels on, except in `label-reveal`, where every icon still has its full name for a screen reader.
+- The active place has a filled icon and a marker, never colour alone, and `aria-current="page"` on the web.
+- 200 to 300 ms, and the page changes at once without waiting for the marker. A second press carries on from where the marker is.
+- An icon always has the colour that fits what is behind it, also half way. The marker never leaves the bar at the first or the
+  last place, and it follows the real position of the button, so right to left works.
+- Reduced motion: the marker is simply in the new place.
+
+**`center-action` breaks a rule, so it has conditions.** Use it only when making something is the main thing people do in this app.
+A camera or a diary, not a shop or a bank. It is then a real button outside the list of places. It has a name, says whether it is
+open, takes the focus to the first action and gives it back, and closes with Escape, Back and a press outside. No glow, and no
+second plus on the pages. In all other apps the action goes in the toolbar or a floating button.
 
 ## bottom-sheet
 

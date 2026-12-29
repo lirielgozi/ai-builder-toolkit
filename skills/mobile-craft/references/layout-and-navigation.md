@@ -7,6 +7,7 @@ Read this for a new app or a new screen. Contents: [Places](#choose-the-places) 
 ## Choose the places
 
 Write the places as a list before drawing anything. A place is somewhere people go back to. An action is not a place.
+An app that is mostly about making things may add one button beside the places, see `center-action` in `patterns.md`.
 
 | Pattern | Fits | Does not fit |
 |---|---|---|
@@ -22,7 +23,8 @@ Write the places as a list before drawing anything. A place is somewhere people 
 - The title of a screen is the place, not the app's name. Keep it short, under about 15 characters on iOS.
 - After a restart, people return to where they were.
 
-The bar itself is described under `tab-bar` in `patterns.md`.
+The bar itself is described under `tab-bar` in `patterns.md`. A bar with a style of its own is under "Tab bar looks" there, with ten to
+choose from. Take the system bar unless the brand or a web app calls for a drawn one.
 
 ## Back
 

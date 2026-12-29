@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tab bar looks</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* tab-bar-looks: ten looks for one tab bar, chosen with data-look. One look per app, and only when the bar is drawn
+     by you anyway. The places, links and scroll memory are the ones of tab-bar.html.
+     Take the shared part and the block of one look, in the styles and in the script, and delete the rest. */
+  body { height: 100dvh; overflow: hidden; }
+  .places { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+  .try { display: grid; gap: .5rem; }
+  .try select { min-height: 48px; padding: 0 .75rem; border: 1.5px solid var(--muted); border-radius: 12px; font: inherit; color: inherit; background: var(--surface); }
+
+/* looks-css:start */
+/* ---- Shared by every look ---- */
+.tb {
+  --bar: light-dark(#fff, #1b2522); --text: light-dark(#52605c, #a8b6b1); --active: light-dark(#1f6650, #7fd0b1);
+  --fill: var(--active); --on-fill: light-dark(#fff, #08251b); --edge: light-dark(#d3dcd9, #34413d); --ring: var(--active); --cut: var(--bar);
+  --safe: env(safe-area-inset-bottom, 0px); --label: min(.75rem, 18px); --dir: 1;
+  position: fixed; z-index: 4; inset: auto 0 0; padding: 0 env(safe-area-inset-right, 0px) var(--safe) env(safe-area-inset-left, 0px);
+  background: var(--bar); box-shadow: 0 -1px 0 var(--edge); pointer-events: none;
+}
+[dir=rtl] .tb, .tb[dir=rtl] { --dir: -1; }
+.tb nav { position: relative; isolation: isolate; display: flex; max-width: 32rem; min-height: 62px; margin-inline: auto; padding: 0 6px; pointer-events: auto; }
+.tb .tab { position: relative; flex: 1 1 0; min-width: 0; min-height: 48px; padding: 0 1px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--text); font-size: var(--label); font-weight: 600; line-height: 1.2; text-decoration: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.tb .ic { position: relative; display: grid; place-items: center; }
+.tb .lb { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tb [aria-current] { color: var(--active); }
+.tb [aria-current] .f, .tb .win .f { fill: currentColor; }
+.tb [aria-current] .cut { stroke: var(--cut); }
+.tb .win .cut { stroke: var(--fill); }
+/* ^ a filled icon, so the place is never shown by colour alone */
+.tb .win { position: absolute; z-index: 1; inset: 0; display: flex; padding: inherit; pointer-events: none; } /* a second row in the other colours, seen through a moving window */
+.tb .win .tab { color: var(--on-fill); }
+.tb .mark { position: absolute; z-index: -1; left: 0; top: 0; pointer-events: none; }
+.tb :focus-visible { outline: none; }
+.tb .tab:focus-visible::after { content: ""; position: absolute; z-index: 2; inset: 4px; border-radius: 14px; outline: 3px solid var(--ring); }
+.tb .plus, .tb .fan, .tb .veil { display: none; }
+/* A capsule that floats: floating-pill, glass and morph */
+.tb:is([data-look=floating-pill], [data-look=glass], [data-look=morph]) { padding: 0 max(12px, env(safe-area-inset-right, 0px)) max(12px, calc(var(--safe) - 8px)) max(12px, env(safe-area-inset-left, 0px)); background: none; box-shadow: none; }
+
+/* ---- 1 floating-pill: a capsule above the edge, a pill behind the active place ---- */
+.tb[data-look=floating-pill] { --bar: light-dark(#17231f, #2b3733); --text: #cad6d1; --active: #fff; --fill: light-dark(#23795c, #8fdcbf); --on-fill: light-dark(#fff, #08251b); --ring: #fff; }
+.tb[data-look=floating-pill] nav { max-width: 26rem; min-height: 66px; padding: 5px; border-radius: 33px; background: var(--bar); box-shadow: 0 10px 24px -8px rgb(6 30 22 / .45); }
+.tb[data-look=floating-pill] .win { background: var(--fill); border-radius: 33px; }
+.tb[data-look=floating-pill] .tab:focus-visible::after { inset: 3px; border-radius: 25px; }
+
+/* ---- 2 sliding-dot: the active place rises, a dot runs along and stretches on the way ---- */
+.tb[data-look=sliding-dot] { --active: light-dark(#1d5fc2, #92beff); }
+.tb[data-look=sliding-dot] .tab { transition: transform .22s cubic-bezier(.2, .8, .2, 1), color .15s; }
+.tb[data-look=sliding-dot] [aria-current] { transform: translateY(-5px); }
+.tb[data-look=sliding-dot] .win { inset: auto 0 5px; height: 6px; padding: 0; background: var(--active); }
+
+/* ---- 3 glass: see-through capsule with a bright rim. The tint keeps the words readable over anything ---- */
+.tb[data-look=glass] { --text: light-dark(#10201a, #fff); --active: var(--text); --cut: light-dark(#fff, #33403b); }
+.tb[data-look=glass] nav { max-width: 26rem; min-height: 66px; padding: 4px; border: 1px solid light-dark(rgb(255 255 255 / .9), rgb(255 255 255 / .34)); border-radius: 33px; background: light-dark(rgb(255 255 255 / .56), rgb(14 24 20 / .74)); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); box-shadow: inset 0 1px 1px light-dark(rgb(255 255 255 / .9), rgb(255 255 255 / .2)), 0 10px 26px -8px rgb(6 30 22 / .4); }
+.tb[data-look=glass] .mark { top: 4px; bottom: 4px; border-radius: 28px; background: light-dark(rgb(255 255 255 / .72), rgb(255 255 255 / .16)); box-shadow: inset 0 0 0 1px light-dark(#fff, rgb(255 255 255 / .3)), 0 2px 6px -2px rgb(6 30 22 / .3); }
+.tb[data-look=glass] .tab:focus-visible::after { inset: 3px; border-radius: 25px; }
+@media (prefers-reduced-transparency: reduce) { .tb[data-look=glass] nav { background: light-dark(#f4f8f6, #1b2522); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* ---- 4 center-action: a button of its own between the places. Only when creating is what people come for ---- */
+.tb[data-look=center-action] { --label: min(.75rem, 15px); }
+.tb[data-look=center-action] .tab:nth-child(3) { margin-inline-start: 68px; }
+.tb[data-look=center-action] .tab .ic { width: 46px; height: 28px; }
+.tb[data-look=center-action] .tab .ic::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 10px; background: light-dark(#d6ebe1, #24483b); opacity: 0; transform: scale(.7); transition: opacity .18s, transform .18s; }
+.tb[data-look=center-action] [aria-current] .ic::before { opacity: 1; transform: none; }
+.tb[data-look=center-action] .plus { position: absolute; z-index: 2; top: -21px; left: 50%; width: 68px; margin-left: -34px; padding: 0; border: 0; display: grid; justify-items: center; gap: 7px; background: none; color: light-dark(#14211e, #ecf2f0); font: inherit; font-size: var(--label); font-weight: 600; line-height: 1.2; pointer-events: auto; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.tb[data-look=center-action] .plus .ic { width: 56px; height: 56px; border-radius: 50%; background: var(--fill); color: var(--on-fill); box-shadow: 0 0 0 5px var(--bar); transition: transform .12s; }
+.tb[data-look=center-action] .plus svg { width: 28px; height: 28px; stroke-width: 2.4; transition: transform .24s cubic-bezier(.3, 1.4, .5, 1); }
+.tb[data-look=center-action] .plus:active .ic { transform: scale(.94); }
+.tb[data-look=center-action] [aria-expanded=true] svg { transform: rotate(45deg); }
+.tb[data-look=center-action] .plus:focus-visible .ic { outline: 3px solid var(--ring); outline-offset: 7px; }
+.tb[data-look=center-action] .veil { display: block; position: absolute; inset: -100vh 0 100%; background: light-dark(rgb(238 243 241 / .94), rgb(12 18 16 / .92)); opacity: 0; transition: opacity .2s; }
+.tb[data-look=center-action] .fan { display: block; position: absolute; z-index: 1; top: 7px; left: 50%; }
+.tb[data-look=center-action] .fan button { position: absolute; left: 0; width: 84px; padding: 0; border: 0; display: grid; justify-items: center; gap: 5px; background: none; color: light-dark(#14211e, #ecf2f0); font: inherit; font-size: var(--label); font-weight: 600; line-height: 1.2; cursor: pointer; visibility: hidden; opacity: 0; transform: translate(-50%, -50%) scale(.4); transition: transform .16s, opacity .12s, visibility 0s .16s; }
+.tb[data-look=center-action] .fan .ic { width: 54px; height: 54px; border-radius: 50%; background: light-dark(#fff, #26312d); color: var(--active); box-shadow: 0 0 0 1px var(--edge), 0 6px 14px -6px rgb(6 30 22 / .4); }
+.tb[data-look=center-action] .fan button:focus-visible .ic { outline: 3px solid var(--ring); outline-offset: 3px; }
+.tb[data-look=center-action] .fan :nth-child(1) { --x: -92px; --y: -76px; }
+.tb[data-look=center-action] .fan :nth-child(2) { --x: 0px; --y: -122px; --wait: .045s; }
+.tb[data-look=center-action] .fan :nth-child(3) { --x: 92px; --y: -76px; --wait: .09s; }
+.tb[data-look=center-action].is-open .veil { opacity: 1; pointer-events: auto; }
+.tb[data-look=center-action].is-open .fan button { visibility: visible; opacity: 1; pointer-events: auto; transform: translate(calc(-50% + var(--x) * var(--dir)), calc(-50% + var(--y))); transition: transform .26s cubic-bezier(.3, 1.5, .5, 1) var(--wait, 0s), opacity .12s var(--wait, 0s); }
+
+/* ---- 5 label-reveal: only the active place shows its word. For four or five icons that everybody knows ---- */
+.tb[data-look=label-reveal] { --active: light-dark(#5636b8, #cbbcff); --fill: light-dark(#e8e2fb, #3a3060); --cut: var(--fill); }
+.tb[data-look=label-reveal] nav { align-items: center; justify-content: space-between; padding: 0 10px; }
+/* layout: the widths have to change here, because the neighbours make room */
+.tb[data-look=label-reveal] .tab { flex: 0 1 auto; display: grid; grid-template-columns: 24px 0fr; gap: 0; align-items: center; padding: 0 12px; border-radius: 24px; font-size: min(calc(var(--label) * 1.17), 16px); transition: grid-template-columns .25s cubic-bezier(.2, .8, .2, 1), background-color .2s, color .15s; }
+.tb[data-look=label-reveal] [aria-current] { grid-template-columns: 24px 1fr; background: var(--fill); }
+.tb[data-look=label-reveal] .lb { min-width: 0; text-overflow: clip; }
+.tb[data-look=label-reveal] .lb::before { content: ""; display: inline-block; width: 8px; }
+.tb[data-look=label-reveal] .tab:focus-visible::after { inset: 2px; border-radius: 22px; }
+
+/* ---- 6 curved-notch: a raised circle in a dip, both travel together ---- */
+.tb[data-look=curved-notch] { --bar: light-dark(#143a42, #21434b); --text: #cfe0e3; --active: #fff; --fill: light-dark(#0f7f86, #7fd8db); --on-fill: light-dark(#fff, #06282b); --ring: #fff; background: none; box-shadow: none; }
+.tb[data-look=curved-notch] nav { min-height: 66px; padding: 0 14px; } /* room at both ends for the dip */
+.tb[data-look=curved-notch] .dip { position: absolute; z-index: -1; inset: -1px 0 0; overflow: hidden; }
+.tb[data-look=curved-notch] .dip svg { position: absolute; left: -2000px; top: 1px; width: 4000px; height: 160px; fill: var(--bar); stroke: none; }
+.tb[data-look=curved-notch] .tab { justify-content: flex-end; padding-bottom: 9px; }
+.tb[data-look=curved-notch] nav > [aria-current] .ic svg { opacity: 0; } /* it is in the circle now. The script times the change */
+.tb[data-look=curved-notch] .win { top: -28px; background: var(--fill); }
+.tb[data-look=curved-notch] .win .tab { justify-content: flex-start; padding: 4px 0 0; }
+.tb[data-look=curved-notch] .win .ic { width: 52px; height: 52px; }
+.tb[data-look=curved-notch] .win .lb { display: none; }
+
+/* ---- 7 glow: a dark bar with a line of light. One colour per place, set in --c ---- */
+.tb[data-look=glow] { --bar: #0d1513; --text: #b3c1bc; --active: #fff; --edge: #2a3834; --ring: #fff; }
+.tb[data-look=glow] .tab:nth-child(1) { --c: #6fe0a8; }
+.tb[data-look=glow] .tab:nth-child(2) { --c: #79baff; }
+.tb[data-look=glow] .tab:nth-child(3) { --c: #bda8ff; }
+.tb[data-look=glow] .tab:nth-child(4) { --c: #62dedb; }
+.tb[data-look=glow] .tab:nth-child(5) { --c: #dfe9e5; }
+.tb[data-look=glow] .ic { transition: color .2s; }
+.tb[data-look=glow] [aria-current] .ic { color: var(--c); }
+.tb[data-look=glow] .mark { height: 100%; transition: color .2s; }
+.tb[data-look=glow] .mark::before { content: ""; position: absolute; top: -1px; left: calc(50% - 20px); width: 40px; height: 3px; border-radius: 0 0 3px 3px; background: currentColor; box-shadow: 0 0 10px currentColor; }
+.tb[data-look=glow] .mark::after { content: ""; position: absolute; inset: 2px calc(50% - 34px) 6px; opacity: .3; background: linear-gradient(currentColor, transparent 92%); clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%); }
+
+/* ---- 8 bounce: the icon gains colour, jumps and lands a little larger. The pictures are in the script ---- */
+.tb[data-look=bounce] { --active: light-dark(#14211e, #f2f7f5); box-shadow: 0 -2px 0 light-dark(#14211e, #dbe6e1); }
+.tb[data-look=bounce] .ic > svg { transition: opacity .12s; }
+.tb[data-look=bounce] .ic .colour { position: absolute; inset: 0; opacity: 0; stroke-width: 1.5; }
+.tb[data-look=bounce] [aria-current] .ic > svg { opacity: 0; }
+.tb[data-look=bounce] [aria-current] .ic .colour { opacity: 1; }
+.tb[data-look=bounce] .ic { transition: transform .18s; }
+.tb[data-look=bounce] [aria-current] .ic { transform: translateY(-3px) scale(1.3); }
+.tb[data-look=bounce] [aria-current] .lb { font-weight: 700; }
+.tb[data-look=bounce] .is-live [aria-current] .ic { animation: tb-jump .34s; }
+@keyframes tb-jump {
+  0% { transform: none; animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  45% { transform: translateY(-24px) scale(1.42) rotate(calc(-14deg * var(--dir))); animation-timing-function: cubic-bezier(.5, 0, .8, .5); }
+  80% { transform: translateY(-1px) scale(1.36, 1.2); }
+  100% { transform: translateY(-3px) scale(1.3); }
+}
+
+/* ---- 9 badge: a quiet bar where only news moves ---- */
+.tb[data-look=badge] { --active: light-dark(#1d5fc2, #92beff); }
+.tb[data-look=badge] .tab::before { content: ""; position: absolute; top: 0; width: 32px; height: 3px; border-radius: 0 0 3px 3px; background: var(--active); opacity: 0; transition: opacity .15s; }
+.tb[data-look=badge] [aria-current]::before { opacity: 1; }
+/* The count and the dot work in every look. tabNews() in the script adds them */
+.tb .ic b { position: absolute; z-index: 1; top: -7px; inset-inline-start: 13px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: light-dark(#c2261d, #ff8178); color: light-dark(#fff, #3a0502); box-shadow: 0 0 0 2px var(--bar); font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; }
+.tb .say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tb .ic .dot { top: -3px; inset-inline-start: 18px; min-width: 0; width: 10px; height: 10px; padding: 0; background: light-dark(#12805c, #6fe0a8); }
+.tb .ic .dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; opacity: 0; animation: tb-pulse .9s ease-out 3; } /* three times, then it rests */
+@keyframes tb-pulse { from { opacity: .55; transform: none; } to { opacity: 0; transform: scale(2.8); } }
+
+/* ---- 10 morph: a blob goes flat on the way and round again at the next icon ---- */
+.tb[data-look=morph] { --bar: light-dark(#ece8fa, #282340); --text: light-dark(#51496f, #c3bbe0); --active: light-dark(#4a2fa6, #d8ccff); --fill: light-dark(#6341cf, #c4b2ff); --on-fill: light-dark(#fff, #20104f); }
+.tb[data-look=morph] nav { max-width: 28rem; min-height: 70px; padding: 0 6px; border-radius: 26px; background: var(--bar); }
+.tb[data-look=morph] .ic { width: 50px; height: 36px; }
+.tb[data-look=morph] .tab { gap: 2px; }
+.tb[data-look=morph] .win { background: var(--fill); }
+.tb[data-look=morph] .win .lb { visibility: hidden; }
+
+/* ---- Reduced motion: the state changes, nothing travels. Keep this last ---- */
+@media (prefers-reduced-motion: reduce) {
+  .tb *, .tb ::before, .tb ::after { animation: none !important; transition-duration: .01s !important; transition-delay: 0s !important; }
+  .tb[data-look=sliding-dot] .tab { transition: none; }
+}
+/* looks-css:end */
+</style>
+</head>
+<body>
+<main class="places" tabindex="-1">
+  <section class="page" id="beds" aria-labelledby="t1"><h1 id="t1">Beds</h1>
+    <!-- Only for trying the looks on this page. Delete it -->
+    <label class="try">Look <select id="look"></select></label>
+    <ul id="long"></ul></section>
+  <section class="page" id="jobs" aria-labelledby="t2" hidden><h1 id="t2">Jobs</h1><p>Water bed 3 today.</p></section>
+  <section class="page" id="sky" aria-labelledby="t3" hidden><h1 id="t3">Sky</h1><p>Frost on Thursday night. Cover the mint.</p></section>
+  <section class="page" id="harvest" aria-labelledby="t4" hidden><h1 id="t4">Harvest</h1><p>Nothing picked yet. Your harvests will be listed here.</p></section>
+</main>
+
+<div class="tb" data-look="floating-pill">
+  <span class="veil"></span><!-- center-action only -->
+  <nav aria-label="Main">
+    <a class="tab" href="#beds"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="f" x="4" y="4" width="7" height="16" rx="1.8"/><rect class="f" x="14" y="4" width="6" height="7" rx="1.8"/><rect class="f" x="14" y="14" width="6" height="6" rx="1.8"/></svg></span><span class="lb">Beds</span></a>
+    <a class="tab" href="#jobs"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M6 5h12a1.5 1.5 0 0 1 1.5 1.5v12A1.5 1.5 0 0 1 18 20H6a1.5 1.5 0 0 1-1.5-1.5v-12A1.5 1.5 0 0 1 6 5Z"/><path d="M9 3v4M15 3v4"/><path class="cut" d="m8.7 13.2 2.3 2.3 4.3-4.5"/></svg></span><span class="lb">Jobs</span></a>
+    <a class="tab" href="#sky"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M7.5 18.5a4.5 4.5 0 0 1-.5-9 5.5 5.5 0 0 1 10.5 1.2 4 4 0 0 1-.5 7.8Z"/></svg></span><span class="lb">Sky</span></a>
+    <a class="tab" href="#harvest"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M4 10h16l-1.7 8.4a2 2 0 0 1-2 1.6H7.7a2 2 0 0 1-2-1.6Z"/><path d="m8 10 3-6M16 10l-3-6"/></svg></span><span class="lb">Harvest</span></a>
+  </nav>
+  <!-- center-action only: a button outside the list of places, then its three actions -->
+  <button class="plus" type="button" aria-expanded="false" aria-controls="fan"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="lb">New</span></button>
+  <div class="fan" id="fan" role="group" aria-label="New">
+    <button type="button" data-make="photo"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4Z"/><circle cx="12" cy="13" r="3.2"/></svg></span><span class="lb">Photo</span></button>
+    <button type="button" data-make="note"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 16-1 4 4-1L19 8l-3-3Z"/><path d="m13.5 7.5 3 3"/></svg></span><span class="lb">Note</span></button>
+    <button type="button" data-make="voice"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></span><span class="lb">Voice</span></button>
+  </div>
+</div>
+<p class="spoken" role="status"></p>
+
+<script>
+/* looks-js:start */
+/* Moves the marker of a tab bar. Change aria-current first, then call move(). */
+function tabLook(bar) {
+  const MS = 260;
+  /* copy: a second row in other colours is seen through a window, so an icon always fits what is behind it.
+     part: what the window covers. slide: a plain layer that is moved. grow, flat and lift happen on the way. */
+  const how = {
+    'floating-pill': { copy: true },
+    'sliding-dot': { size: 6, grow: 26 },
+    glass: { slide: true },
+    'curved-notch': { copy: true, part: '.ic', lift: 4, dip: true },
+    glow: { slide: true },
+    morph: { copy: true, part: '.ic', grow: 46, flat: .64 },
+  }[bar.dataset.look];
+  const nav = bar.querySelector('nav'), tabs = [...nav.querySelectorAll('.tab')];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const current = () => Math.max(0, tabs.findIndex((tab) => tab.hasAttribute('aria-current')));
+
+  if (bar.dataset.look === 'bounce') for (const tab of tabs) tab.querySelector('.ic').insertAdjacentHTML('beforeend', tabPictures[tab.dataset.place ?? tab.hash.slice(1)] ?? '');
+  if (!how) return { move(still) { if (!still) nav.classList.add('is-live'); } }; // the styles do it all
+
+  const layer = document.createElement('span');
+  layer.className = how.slide ? 'mark' : 'win';
+  layer.setAttribute('aria-hidden', 'true');
+  if (how.copy) layer.append(...tabs.map((tab) => {
+    const twin = document.createElement('span');
+    twin.className = 'tab';
+    twin.append(...[...tab.children].map((part) => part.cloneNode(true)));
+    return twin;
+  }));
+  nav.append(layer);
+  let dip = null;
+  if (how.dip) {
+    bar.insertAdjacentHTML('afterbegin', '<span class="dip" aria-hidden="true"><svg viewBox="-2000 0 4000 160"><path d="M-2000 0H-50C-41 0-34.5 1.5-32.8 5.6A33 33 0 0 0 32.8 5.6C34.5 1.5 41 0 50 0H2000V160H-2000Z"/></svg></span>');
+    dip = bar.querySelector('.dip svg');
+  }
+
+  function spot() { // measured, so it is right in every language, size and direction
+    const i = current(), whole = how.copy ? layer.children[i] : tabs[i], box = nav.getBoundingClientRect();
+    const r = (how.part ? whole.querySelector(how.part) : whole).getBoundingClientRect();
+    const o = how.slide ? { left: box.left + nav.clientLeft, top: box.top, bottom: box.bottom } : layer.getBoundingClientRect();
+    const w = how.size ?? r.width;
+    return { x: r.left - o.left + (r.width - w) / 2, w, top: how.size ? 0 : r.top - o.top, bottom: how.size ? 0 : o.bottom - r.bottom, h: r.height, room: nav.clientWidth, off: box.left - bar.getBoundingClientRect().left, s: 0 };
+  }
+  function shape({ x, w, top, bottom, h, room, s }) {
+    if (how.slide) return { transform: `translateX(${x}px)` };
+    const grow = (how.grow ?? 0) * s / 2, flat = (how.flat ?? 0) * s * h / 2, lift = (how.lift ?? 0) * s;
+    return { clipPath: `inset(${top + flat - lift}px ${Math.max(0, room - x - w - grow)}px ${bottom + flat + lift}px ${Math.max(0, x - grow)}px round 40px)` };
+  }
+  const dipShape = ({ x, w, off }) => ({ transform: `translateX(${off + x + w / 2}px)` });
+
+  let from = null, to = null, runs = [], last = current();
+  const at = (t) => {
+    const e = t < .5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2;
+    return { ...to, x: from.x + (to.x - from.x) * e, w: from.w + (to.w - from.w) * e, s: from.s * (1 - t) + Math.sin(Math.PI * t) * (1 - from.s / 2) };
+  };
+  function move(still) {
+    const busy = runs[0]?.playState === 'running', now = busy ? at(Math.min(1, runs[0].currentTime / MS)) : to;
+    for (const run of runs) run.cancel();
+    runs = [];
+    to = spot();
+    from = now; // a second press carries on from where the marker is
+    if (how.slide) { layer.style.width = `${to.w}px`; layer.style.color = getComputedStyle(tabs[current()]).getPropertyValue('--c'); }
+    const pieces = dip ? [[layer, shape], [dip, dipShape]] : [[layer, shape]];
+    for (const [el, draw] of pieces) Object.assign(el.style, draw(to));
+    const before = last;
+    last = current();
+    if (still || !from) return;
+    if (calm.matches) return void layer.animate({ opacity: [0, 1] }, 120);
+    const steps = Array.from({ length: 17 }, (_, i) => at(i / 16));
+    runs = pieces.map(([el, draw]) => el.animate(steps.map(draw), MS));
+    if (dip) { // the icon in the bar leaves when the dip arrives, and the old one is back when the dip has gone
+      const far = Math.abs(to.x - from.x), e = Math.max(0, 1 - 46 / far), when = (v) => MS * (v < .5 ? Math.sqrt(v / 2) : 1 - Math.sqrt((1 - v) / 2));
+      const fade = (i, opacity, delay) => tabs[i].querySelector('.ic svg').animate({ opacity }, { duration: 60, delay: Math.max(0, delay), fill: 'backwards' });
+      runs.push(fade(last, [1, 0], when(e) - 40));
+      if (before !== last) runs.push(fade(before, [0, 1], when(1 - e)));
+    }
+  }
+  move(true);
+  new ResizeObserver(() => { if (!to || nav.clientWidth !== to.room) move(true); }).observe(nav);
+  return { move };
+}
+
+/* bounce only: one small picture for each place */
+const tabPictures = {
+  beds: '<svg class="colour" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14V8.5" stroke="#1d7a4b"/><path d="M12 10C12 6.5 9.5 4.5 5.5 4.5 5.5 8 8 10 12 10Z" fill="#43b679" stroke="#1d7a4b"/><path d="M12 8.5c0-3.2 2-5 6-5.3 0 3.5-2 5.3-6 5.3Z" fill="#7ed6a3" stroke="#1d7a4b"/><path d="M4.5 13.5h15l-1.3 6a1.5 1.5 0 0 1-1.5 1.2H7.3a1.5 1.5 0 0 1-1.5-1.2Z" fill="#5b8def" stroke="#2c55a8"/><path d="M8 17h8" stroke="#dce8ff"/></svg>',
+  jobs: '<svg class="colour" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4.5" width="16" height="16" rx="3" fill="#8d74ea" stroke="#5636b8"/><path d="M4.7 9.5h14.6" stroke="#5636b8"/><path d="M8.5 2.8v3.4M15.5 2.8v3.4" stroke="#5636b8" stroke-width="2"/><path d="m8.5 14.7 2.5 2.4 4.6-4.7" stroke="#fff" stroke-width="2.2"/></svg>',
+  sky: '<svg class="colour" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 2v1.5M22 8.5h-1.5M20.1 3.9 19 5M10.9 3.9 12 5" stroke="#a88400"/><circle cx="15.5" cy="8.5" r="4" fill="#ffd84a" stroke="#a88400"/><path d="M7 20a4.2 4.2 0 0 1-.4-8.4 5 5 0 0 1 9.6 1.1A3.7 3.7 0 0 1 16 20Z" fill="#a9d4ff" stroke="#2f6fb5"/></svg>',
+  harvest: '<svg class="colour" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11c-3-1-4-4-3-7 3 1 4.5 3.5 3 7ZM15 11c3-1 4-4 3-7-3 1-4.5 3.5-3 7Z" fill="#5cc48c" stroke="#1d7a4b"/><circle cx="12" cy="8.5" r="3.3" fill="#9b7bf0" stroke="#5636b8"/><path d="M3.5 11h17l-1.7 7.9A2 2 0 0 1 16.9 20.5H7.1a2 2 0 0 1-1.9-1.6Z" fill="#35b3ad" stroke="#0d6b69"/><path d="M9 14v3.5M12 14v3.5M15 14v3.5" stroke="#d6f7f4"/></svg>',
+};
+
+/* News on a tab, in any look. tabNews(tab, 3, '3 new'), tabNews(tab, 'dot', 'frost tonight'), tabNews(tab, 0) */
+function tabNews(tab, what, words = '') {
+  const icon = tab.querySelector('.ic'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const old = icon.querySelector('b:not(.is-gone)');
+  const said = tab.querySelector('.say') ?? tab.appendChild(document.createElement('span'));
+  said.className = 'say'; // read out after the name of the tab, not seen
+  said.textContent = words && `, ${words}`;
+  if (!what) {
+    if (!old) return;
+    old.classList.add('is-gone');
+    old.animate({ opacity: [1, 0], transform: ['none', calm ? 'none' : 'scale(.4)'] }, { duration: 140, fill: 'forwards' });
+    return void setTimeout(() => old.remove(), 150);
+  }
+  const b = old ?? icon.appendChild(document.createElement('b')), text = what === 'dot' ? '' : what > 99 ? '99+' : String(what);
+  if (old && b.textContent === text) return;
+  b.classList.toggle('dot', what === 'dot');
+  b.textContent = text;
+  b.setAttribute('aria-hidden', 'true'); // the words say it
+  if (!calm) b.animate({ transform: [old ? 'none' : 'scale(.3)', 'scale(1.35)', 'none'] }, { duration: 260, easing: 'ease-out' });
+}
+
+/* center-action only: the button, its actions and every way to close them */
+function tabCreate(bar, make) {
+  const plus = bar.querySelector('.plus'), fan = bar.querySelector('.fan');
+  let back = null; // closes with the Back gesture on Android, where the browser has it
+  const isOpen = () => bar.classList.contains('is-open');
+  function set(open, focus) {
+    if (open === isOpen()) return;
+    bar.classList.toggle('is-open', open);
+    plus.setAttribute('aria-expanded', open);
+    fan.inert = !open;
+    if (open && 'CloseWatcher' in window) { back = new CloseWatcher(); back.onclose = () => set(false, true); }
+    if (!open) { back?.destroy(); back = null; }
+    if (focus) (open ? fan.querySelector('button') : plus).focus({ preventScroll: true });
+  }
+  fan.inert = true;
+  plus.addEventListener('click', () => set(!isOpen(), true));
+  fan.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-make]');
+    if (button) { set(false, true); make(button.dataset.make); }
+  });
+  bar.querySelector('.veil').addEventListener('click', () => set(false, true));
+  bar.addEventListener('keydown', (event) => { if (event.key === 'Escape' && isOpen()) { event.stopPropagation(); set(false, true); } });
+  bar.addEventListener('focusout', (event) => { if (event.relatedTarget && event.relatedTarget !== plus && !fan.contains(event.relatedTarget)) set(false); });
+  bar.querySelector('nav').addEventListener('click', () => set(false));
+}
+/* looks-js:end */
+
+  const places = document.querySelector('.places'), bar = document.querySelector('.tb'), tabs = [...bar.querySelectorAll('.tab')];
+  const scrolls = {}; // where each place was left
+  let now = null;
+  document.getElementById('long').innerHTML = Array.from({ length: 30 }, (_, i) => `<li class="row"><span>Bed ${i + 1}</span></li>`).join('');
+
+  // Only for trying them here. In your app write the one look into data-look
+  const LOOKS = ['floating-pill', 'sliding-dot', 'glass', 'center-action', 'label-reveal', 'curved-notch', 'glow', 'bounce', 'badge', 'morph'];
+  const asked = new URLSearchParams(location.search).get('look');
+  if (LOOKS.includes(asked)) bar.dataset.look = asked;
+  const pick = document.getElementById('look');
+  pick.append(...LOOKS.map((name) => new Option(name, name, false, name === bar.dataset.look)));
+  pick.addEventListener('change', () => { location.search = `?look=${pick.value}`; });
+
+  const look = tabLook(bar), tabOf = (id) => tabs.find((tab) => tab.hash === `#${id}`);
+  function show(byHand) {
+    const next = tabs.find((tab) => tab.hash === location.hash)?.hash.slice(1) ?? 'beds';
+    if (now) scrolls[now] = places.scrollTop;
+    for (const section of places.children) section.hidden = section.id !== next;
+    for (const tab of tabs) tab.hash === `#${next}` ? tab.setAttribute('aria-current', 'page') : tab.removeAttribute('aria-current');
+    look.move(!byHand);
+    tabNews(tabOf(next), 0); // opening a place clears its news
+    places.scrollTop = scrolls[next] ?? 0;
+    document.title = document.querySelector(`#${next} h1`).textContent;
+    if (byHand) places.focus({ preventScroll: true });
+    now = next;
+  }
+  bar.querySelector('nav').addEventListener('click', (event) => {
+    const tab = event.target.closest('a');
+    if (!tab) return;
+    event.preventDefault(); // the browser would jump to the section
+    if (tab.hash === `#${now}`) {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      return places.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+    }
+    history.pushState(null, '', tab.hash);
+    show(true);
+  });
+  addEventListener('popstate', () => show(true));
+  show(false);
+
+  if (bar.dataset.look === 'badge') { // yours: the numbers come from your data
+    tabNews(tabOf('sky'), 'dot', 'frost on Thursday');
+    tabNews(tabOf('jobs'), 2, '2 new');
+    setTimeout(() => { if (now !== 'jobs') tabNews(tabOf('jobs'), 3, '3 new'); }, 1500);
+  }
+  // yours: open the camera, the editor or the recorder
+  tabCreate(bar, (kind) => { document.querySelector('[role=status]').textContent = `New ${kind}`; });
+</script>
+</body>
+</html>

@@ -23,7 +23,7 @@ class Phone {
   drop(id) { clearTimeout(id); this.timers.delete(id); }
   every() { this.timers.forEach(clearTimeout); this.timers.clear(); }
   render() {
-    this.finger.stop(); this.every(); this.layers = []; this.layer.innerHTML = ''; this.toast = null; this.chip = null;
+    this.finger.stop(); this.every(); this.layers = []; this.layer.innerHTML = ''; this.$$('.toast').forEach(n => n.remove()); this.toast = null; this.chip = null;
     this.view = this.view.cloneNode(false); this.$('.view').replaceWith(this.view); this.view.inert = false; this.view.removeAttribute('style'); this.view.className = 'view';
     this.$('.chip-slot').innerHTML = ''; this.$('.isle-in').innerHTML = ''; this.isle.removeAttribute('style'); this.isle.className = 'isle';
     const kb = this.$('.kb'); kb.replaceWith(make('<div class="kb"></div>')); this.kb = null;

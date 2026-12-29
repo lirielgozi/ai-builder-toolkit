@@ -1,4 +1,8 @@
 /* The page around the phones: menu, settings, cards. */
+const playButton = (c, ph, show) => {
+  $('[data-play]', c).onclick = async e => { const b = e.currentTarget; ph.render(); b.classList.add('is-on'); await face(ph); try { await ph.finger.play(show); } finally { b.classList.remove('is-on'); } };
+  $('[data-reset]', c).onclick = () => { ph.render(); ph.finger.stop(); };
+};
 const byGroup = g => DEFS.filter(d => d.group === g);
 /* Bring the phone into view before it starts to move */
 async function face(ph) { const r = ph.el.getBoundingClientRect(), seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, 68); if (seen > r.height * .8) return; ph.el.scrollIntoView({ block: r.height > innerHeight - 80 ? 'end' : 'center', behavior: calm() ? 'auto' : 'smooth' }); await wait(calm() ? 60 : 650); }
@@ -9,10 +13,10 @@ function card(d) {
     <dl class="notes"><div class="n-os n-ios"><dt>iPhone</dt><dd>${d.ios}</dd></div><div class="n-os n-android"><dt>Android</dt><dd>${d.android}</dd></div><div><dt>Use it for</dt><dd>${d.use}</dd></div><div><dt>Not for</dt><dd>${d.avoid}</dd></div>${d.note ? `<div class="n-note"><dt>Honest limit</dt><dd>${d.note}</dd></div>` : ''}</dl></article>`);
   $(`#g-${d.group}`).append(c); $('.hint', c).textContent = hintOf(d);
   const ph = new Phone($('.slot', c), d);
-  $('[data-play]', c).onclick = async e => { const b = e.currentTarget; ph.render(); b.classList.add('is-on'); await face(ph); try { await ph.finger.play(f => d.show(f)); } finally { b.classList.remove('is-on'); } };
-  $('[data-reset]', c).onclick = () => { ph.render(); ph.finger.stop(); };
+  playButton(c, ph, f => d.show(f));
 }
 DEFS.forEach(card);
+LOOKS.forEach(lookCard);
 
 /* Large phone and its list of things to try */
 const TRY = [['swipe', 'Swipe a plant to the side to delete it'], ['undo', 'Bring it back with Undo'], ['open', 'Open a plant'], ['back', 'Go back with the arrow, or drag from the edge'], ['add', 'Add a plant, then try to swipe the sheet away'], ['tab', 'Water something on the Today tab']];
@@ -33,7 +37,7 @@ $('#heroPlay').onclick = async () => {
 
 /* Menu */
 const menuEl = $('#menu'), menuBtn = $('#menuBtn'), setBtn = $('#setBtn'), setEl = $('#settings');
-menuEl.innerHTML = `<div class="menu-g"><a class="menu-t" href="#garden">Garden app</a></div>` + [['feedback', 'Feedback'], ['core', 'Core']].map(([g, n]) => `<div class="menu-g"><a class="menu-t" href="#${g}">${n}</a><ul>${byGroup(g).map(d => `<li><a href="#${d.slug}">${d.name}</a></li>`).join('')}</ul></div>`).join('');
+menuEl.innerHTML = `<div class="menu-g"><a class="menu-t" href="#garden">Garden app</a></div>` + [['feedback', 'Feedback'], ['core', 'Core']].map(([g, n]) => `<div class="menu-g"><a class="menu-t" href="#${g}">${n}</a><ul>${byGroup(g).map(d => `<li><a href="#${d.slug}">${d.name}</a></li>`).join('')}</ul></div>`).join('') + `<div class="menu-g menu-looks"><a class="menu-t" href="#looks">Tab bar looks</a><ul>${LOOKS.map(d => `<li><a href="#look-${d.slug}">${d.name}</a></li>`).join('')}</ul></div>`;
 const flip = (btnEl, box, on) => { btnEl.setAttribute('aria-expanded', on); if (box === menuEl) box.hidden = !on; else box.classList.toggle('is-open', on); };
 const shutAll = () => { flip(menuBtn, menuEl, false); flip(setBtn, setEl, false); };
 menuBtn.onclick = () => { const on = menuEl.hidden; shutAll(); flip(menuBtn, menuEl, on); };

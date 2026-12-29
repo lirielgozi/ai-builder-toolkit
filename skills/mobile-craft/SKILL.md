@@ -26,7 +26,7 @@ browser belongs to `ui-craft`, also when the browser is on a phone.
 | `references/platforms.md` | Where iOS and Android differ, the two current looks, component names for SwiftUI, Compose and Flutter | When the target is native, or both platforms |
 | `examples/expo/` | A recipe for each pattern, in Expo and React Native, typechecked and bundled. Start at its `README.md` | Building in Expo or React Native |
 | `examples/web/` | The same for an installed web app, in plain HTML, CSS and script. Start at its `README.md` | Building a web app for the home screen |
-| `demo/index.html` | The patterns on a drawn phone | When the user wants to see and choose |
+| `demo/index.html` | The patterns and ten tab bar looks on drawn phones | When the user wants to see and choose |
 
 **Do not read it all.** For one pattern, read its entry in `patterns.md` and its recipe, with the files that
 recipe imports. A new screen also needs `layout-and-navigation.md`. Open the others when their moment comes.
@@ -92,7 +92,7 @@ Real words, a long name, one item, none, many, a missing picture. Placeholder da
 ### 5. Pick the patterns by name
 
 For each thing that must answer, ask, warn or run, use the chooser at the top of `patterns.md`. Two patterns for
-one event is one too many. Name them in your reply, because the name is how the user can ask for a change.
+one event is one too many. For a tab bar with a style of its own, see "Tab bar looks" there. Name them in your reply, because the name is how the user can ask for a change.
 
 ### 6. Build one screen completely
 
@@ -124,8 +124,8 @@ One alone proves nothing. Several together read as generated, or as a website in
 | Greeting, avatar, bell, gradient card, four round shortcuts | Start with the thing this app knows and others do not |
 | Everything in a rounded card with a shadow | Plain rows on one surface. A card only for a separate thing |
 | Three large items on a screen | A list with real density and 16 margins |
-| A big glowing plus in the middle of the tab bar | Real places only. The action goes in the toolbar or a floating button |
-| Tab icons without words | Labels stay on |
+| A big glowing plus in the middle of the tab bar | Real places only. The action goes in the toolbar or a floating button. Only an app that is mostly for making things may use `center-action` |
+| Tab icons without words | Labels stay on. `label-reveal` only for a few icons everybody knows |
 | Blurred glass on cards and lists | Glass only on the bars and controls that float over content |
 | Small grey text everywhere | Reading size for content, one step smaller for the rest |
 | Fixed heights that cut large text | Minimum heights, and rows that stack |

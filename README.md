@@ -241,7 +241,8 @@ happen, and the skill picks the pattern, tells you its real name and builds it. 
 both, and Hebrew and other right to left languages.
 
 There are ready recipes for Expo and for web apps you install on a phone. For SwiftUI, Jetpack Compose and Flutter it
-names the right part to use, without sample code. Try the patterns on a drawn phone: clone the repository and open
+names the right part to use, without sample code. If your app has a strong style of its own, there are also ten looks for
+the tab bar to choose from. Try it all on a drawn phone: clone the repository and open
 [`skills/mobile-craft/demo/index.html`](skills/mobile-craft/demo/index.html) in a browser.
 
 The recipes were tested in a browser, not on real phones yet, so try them on yours.

@@ -18,6 +18,7 @@ colours, the insets, the switch and the message with Undo. Replace its colours w
 | `swipe-actions.html` | Needs `undo-snackbar.js`. A mouse uses the More button |
 | `symbol-effect.html` | A drawn heart, not a system symbol |
 | `tab-bar.html` | Links with addresses, so Back works |
+| `tab-bar-looks.html` | Ten looks for that bar, chosen with `data-look`. Add `?look=glass` to the address to try one. Copy the shared part and one look. The demo page is built from this file, so run `demo/build.py` after a change |
 | `undo-snackbar.html` | Shows how to use `undo-snackbar.js` |
 
 There is no file for `dynamic-island` and `live-activity`, because a website cannot do them. There is none for

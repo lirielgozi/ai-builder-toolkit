@@ -44,7 +44,8 @@ On the web use pointer events, `touch-action` for the direction the browser keep
 - **Direction explains structure.** Deeper goes sideways, a side task comes from below, an item grows from its row. Coming back
   runs the other way.
 - **The system already moves screens and sheets.** Do not replace that with your own.
-- **What happens often does not move.** Changing tabs, typing and opening a list row are instant or left to the system.
+- **What happens often does not move.** Changing tabs, typing and opening a list row are instant or left to the system. In a bar you
+  draw yourself a small marker may travel, but the page is there at once.
 - **Short:** about 0.2 s for small things and 0.3 s for a sheet. Leaving is a little quicker than arriving.
 - **Move position and opacity.** Fast screens leave about 8 ms for a frame, so animate on the native side, and animate the
   height of one thing at most.

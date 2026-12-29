@@ -1,3 +1,14 @@
+/* The four places of the small garden app: beds, jobs, sky and harvest */
+const gardenPages = () => {
+  const item = (pic, a, b) => `<li><div class="row">${pic}<span class="row-m"><b>${a}</b><small>${b}</small></span></div></li>`;
+  return {
+    beds: () => ['kale', 'basil', 'courgette', 'peas', 'leek', 'mint', 'beans', 'lettuce', 'kale', 'peas'].map((id, i) => item(plant(id), bed(i + 1), nm(id))).join(''),
+    jobs: () => [['drop', t('Water bed 3', 'להשקות את ערוגה 3'), t('Today', 'היום')], ['edit', t('Label the leeks', 'לסמן את הכרישות'), t('Today', 'היום')], ['frost', t('Cover the mint', 'לכסות את הנענע'), t('Tomorrow', 'מחר')]].map(j => item(`<span class="pic pic-i">${icon(j[0])}</span>`, j[1], j[2])).join(''),
+    weather: () => [['sun', t('Monday', 'יום שני'), 19, 8], ['cloud', t('Tuesday', 'יום שלישי'), 16, 7], ['drop', t('Wednesday', 'יום רביעי'), 13, 6], ['frost', t('Thursday', 'יום חמישי'), 9, 1], ['cloud', t('Friday', 'יום שישי'), 14, 5], ['sun', t('Saturday', 'שבת'), 18, 7]].map(d => item(`<span class="pic pic-i">${icon(d[0])}</span>`, d[1], t(`${d[2]}° by day, ${d[3]}° by night`, `${d[2]}° ביום, ${d[3]}° בלילה`))).join(''),
+    log: () => [['peas', 620], ['lettuce', 340], ['basil', 85], ['courgette', 955], ['mint', 40], ['leek', 780]].map(l => item(plant(l[0]), nm(l[0]), `${l[1]} ${t('g', 'גרם')}`)).join(''),
+  };
+};
+
 /* The eight patterns that carry a real app. */
 define({
   slug: 'tab-bar', group: 'core', name: 'Tab bar', ios: 'Tab bar', android: 'Navigation bar',
@@ -5,15 +16,8 @@ define({
   avoid: 'Actions. A plus in the middle is not a place, so it belongs in the toolbar or a floating button.',
   hint: { ios: 'Change tabs, scroll, then press the active tab', android: 'Change tabs, scroll, then press the active tab' },
   setup(ph) {
-    const st = { tab: 'beds', y: {}, fresh: true };
+    const st = { tab: 'beds', y: {}, fresh: true }, pages = gardenPages();
     const all = () => [{ id: 'beds', icon: 'plot', label: t('Beds', 'ערוגות') }, { id: 'jobs', icon: 'timer', label: t('Jobs', 'משימות'), badge: st.fresh ? 3 : 0 }, { id: 'weather', icon: 'cloud', label: t('Sky', 'מזג אוויר') }, { id: 'log', icon: 'basket', label: t('Harvest', 'יבול') }];
-    const item = (pic, a, b) => `<li><div class="row">${pic}<span class="row-m"><b>${a}</b><small>${b}</small></span></div></li>`;
-    const pages = {
-      beds: () => ['kale', 'basil', 'courgette', 'peas', 'leek', 'mint', 'beans', 'lettuce', 'kale', 'peas'].map((id, i) => item(plant(id), bed(i + 1), nm(id))).join(''),
-      jobs: () => [['drop', t('Water bed 3', 'להשקות את ערוגה 3'), t('Today', 'היום')], ['edit', t('Label the leeks', 'לסמן את הכרישות'), t('Today', 'היום')], ['frost', t('Cover the mint', 'לכסות את הנענע'), t('Tomorrow', 'מחר')]].map(j => item(`<span class="pic pic-i">${icon(j[0])}</span>`, j[1], j[2])).join(''),
-      weather: () => [['sun', t('Monday', 'יום שני'), 19, 8], ['cloud', t('Tuesday', 'יום שלישי'), 16, 7], ['drop', t('Wednesday', 'יום רביעי'), 13, 6], ['frost', t('Thursday', 'יום חמישי'), 9, 1], ['cloud', t('Friday', 'יום שישי'), 14, 5], ['sun', t('Saturday', 'שבת'), 18, 7]].map(d => item(`<span class="pic pic-i">${icon(d[0])}</span>`, d[1], t(`${d[2]}° by day, ${d[3]}° by night`, `${d[2]}° ביום, ${d[3]}° בלילה`))).join(''),
-      log: () => [['peas', 620], ['lettuce', 340], ['basil', 85], ['courgette', 955], ['mint', 40], ['leek', 780]].map(l => item(plant(l[0]), nm(l[0]), `${l[1]} ${t('g', 'גרם')}`)).join(''),
-    };
     ph.view.classList.add('has-tabs'); ph.view.innerHTML = `<section class="stage-s"></section>${tabBar(all(), st.tab)}`; const box = ph.$('.stage-s');
     const paint = () => { box.innerHTML = nav({ title: all().find(a => a.id === st.tab).label }) + `<div class="body"><ul class="list">${pages[st.tab]()}</ul></div>`; const b = $('.body', box); b.scrollTop = st.y[st.tab] || 0; b.addEventListener('scroll', () => { st.y[st.tab] = b.scrollTop; }, { passive: true }); };
     paint();
