@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Asking for permission</title>
+<link rel="stylesheet" href="base.css">
+<style>.note { padding: 1rem; border-radius: 14px; background: var(--sunk); display: grid; gap: .5rem; }</style>
+</head>
+<body>
+<main class="page">
+  <!-- permission-ask: the question comes from a switch the person turned on, never at launch.
+       The switch only gets permission. Real reminders also need a service worker and a push server. -->
+  <h1>Reminders</h1>
+  <label class="row"><span>Remind me when it is my turn<br><span class="muted">One message at 08:00, only on your days.</span></span><input class="switch" type="checkbox" role="switch" id="remind"></label>
+  <p class="note" id="note" role="status" hidden></p>
+</main>
+<script>
+  const remind = document.getElementById('remind'), note = document.getElementById('note');
+  const wants = () => localStorage.getItem('remind') === 'yes';
+  const say = (text) => { note.hidden = !text; note.textContent = text; };
+  const REFUSED = 'Notifications are blocked for this app. Your turns are still in the Today list. To change it, open the site settings in your browser, or this app in your phone settings.';
+
+  function look() {
+    const allowed = 'Notification' in window && Notification.permission === 'granted';
+    remind.checked = allowed && wants();
+    if (allowed) say('');
+  }
+  remind.addEventListener('change', async () => {
+    if (!remind.checked) { localStorage.setItem('remind', 'no'); return say(''); }
+    if (!('Notification' in window)) { // a Safari tab on an iPhone
+      remind.checked = false;
+      return say('On an iPhone this works after you add the app to your Home Screen: Share, then Add to Home Screen.');
+    }
+    // A page can ask only once. After "no" this returns the old answer without a question.
+    const answer = await Notification.requestPermission();
+    localStorage.setItem('remind', answer === 'granted' ? 'yes' : 'no');
+    look();
+    if (answer !== 'granted') say(answer === 'denied' ? REFUSED : 'No answer was given, so reminders stay off.');
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
+  look();
+</script>
+</body>
+</html>

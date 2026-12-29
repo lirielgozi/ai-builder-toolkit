@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tab bar</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* tab-bar: three to five places, each with a label. Links, so Back and "open in a new tab" work.
+     Each place keeps its own scroll position, and pressing the active one goes to its top. */
+  body { height: 100dvh; display: grid; grid-template-rows: 1fr auto; overflow: hidden; }
+  .places { overflow-y: auto; overscroll-behavior: contain; }
+  .places section { min-height: 100%; }
+  .tabs { display: flex; background: var(--surface); border-top: 1px solid var(--line); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .tabs a { flex: 1; min-width: 0; min-height: 60px; padding: .375rem .125rem; display: grid; justify-items: center; align-content: center; gap: 2px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: min(.75rem, 18px); touch-action: manipulation; }
+  .tabs span { padding: 3px 16px; border-radius: 16px; position: relative; }
+  .tabs svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .tabs [aria-current] { color: var(--accent); }
+  .tabs [aria-current] span { background: var(--sunk); }
+  .tabs [aria-current] svg .fill { fill: currentColor; } /* shape as well as colour */
+  .tabs a:focus-visible { outline-offset: -4px; }
+  .tabs b { position: absolute; top: -2px; inset-inline-end: 6px; min-width: 18px; padding: 0 5px; border-radius: 9px; font-size: 12px; line-height: 18px; text-align: center; background: var(--accent); color: var(--on-accent); }
+  /* A landscape phone is short, so the label goes beside the icon */
+  @media (max-height: 480px) { .tabs a { grid-auto-flow: column; justify-content: center; align-items: center; min-height: 48px; } }
+</style>
+</head>
+<body>
+<main class="places" tabindex="-1">
+  <section class="page" id="today" aria-labelledby="t1"><h1 id="t1">Today</h1><p>Two jobs are due.</p></section>
+  <section class="page" id="beds" aria-labelledby="t2" hidden><h1 id="t2">Beds</h1><ul id="long"></ul></section>
+  <section class="page" id="log" aria-labelledby="t3" hidden><h1 id="t3">Log</h1><p>Nothing picked yet. Your harvests will be listed here.</p></section>
+</main>
+<nav class="tabs" aria-label="Main">
+  <a href="#today"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="fill" cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg><b aria-hidden="true">2</b></span><i style="font-style:normal">Today<em class="spoken">, 2 jobs due</em></i></a>
+  <a href="#beds"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="fill" x="4" y="4" width="16" height="6" rx="2"/><rect class="fill" x="4" y="14" width="16" height="6" rx="2"/></svg></span>Beds</a>
+  <a href="#log"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M6 3h12v18l-6-4-6 4z"/></svg></span>Log</a>
+</nav>
+<script>
+  const places = document.querySelector('.places'), tabs = [...document.querySelectorAll('.tabs a')];
+  const scrolls = {}; // where each place was left
+  let now = null;
+  document.getElementById('long').innerHTML = Array.from({ length: 30 }, (_, i) => `<li class="row"><span>Bed ${i + 1}</span></li>`).join('');
+
+  function show(moveFocus) {
+    const next = tabs.find((tab) => tab.hash === location.hash)?.hash.slice(1) ?? 'today';
+    if (now) scrolls[now] = places.scrollTop;
+    for (const section of places.children) section.hidden = section.id !== next;
+    for (const tab of tabs) tab.hash === `#${next}` ? tab.setAttribute('aria-current', 'page') : tab.removeAttribute('aria-current');
+    places.scrollTop = scrolls[next] ?? 0;
+    document.title = document.querySelector(`#${next} h1`).textContent;
+    if (moveFocus) places.focus({ preventScroll: true });
+    now = next;
+  }
+  document.querySelector('.tabs').addEventListener('click', (event) => {
+    const tab = event.target.closest('a');
+    if (!tab) return;
+    event.preventDefault(); // the browser would jump to the section
+    if (tab.hash === `#${now}`) {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      return places.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+    }
+    history.pushState(null, '', tab.hash);
+    show(true);
+  });
+  addEventListener('popstate', () => show(true));
+  show(false);
+</script>
+</body>
+</html>

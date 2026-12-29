@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Keyboard form</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* keyboard-form: the button bar stays above the keyboard. The viewport tag above does it in current
+     browsers. Older Safari on iPhone needs the visualViewport lines in the script. */
+  .shell { position: fixed; inset: 0 0 auto; height: 100dvh; display: grid; grid-template-rows: 1fr auto; }
+  .fields { overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 1rem; }
+  .field { display: grid; gap: .375rem; }
+  .field label { font-weight: 600; }
+  /* 1rem or more: iPhones zoom in on smaller text */
+  .field input { width: 100%; min-height: 52px; padding: .75rem .875rem; border: 1.5px solid var(--muted); border-radius: 12px; font: inherit; font-size: max(1rem, 16px); background: var(--surface); color: inherit; }
+  .field input[aria-invalid=true] { border-color: var(--danger); }
+  .field .error { color: var(--danger); }
+  .foot { padding: .75rem calc(1rem + env(safe-area-inset-right)) calc(.75rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left)); background: var(--page); border-top: 1px solid var(--line); display: grid; gap: .5rem; }
+  .shell[data-typing] .foot { padding-bottom: .75rem; } /* the keyboard covers the home indicator */
+</style>
+</head>
+<body>
+<form class="shell" novalidate>
+  <div class="fields"><div class="page">
+    <h1>Join the garden</h1>
+    <div class="field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" autocapitalize="words" enterkeyhint="next" required aria-describedby="name-error" data-say="Write your name."><p class="error" id="name-error"></p></div>
+    <!-- dir=ltr keeps the address readable inside a right to left form -->
+    <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" dir="ltr" autocomplete="email" autocapitalize="none" enterkeyhint="next" required aria-describedby="email-error" data-say="Write an email address, such as name@example.com."><p class="error" id="email-error"></p></div>
+    <div class="field"><label for="plot">Plot number</label><p class="muted" id="plot-hint">It is on the sign at your gate.</p><input id="plot" name="plot" dir="ltr" inputmode="numeric" pattern="[0-9]{1,3}" autocomplete="off" enterkeyhint="done" required aria-describedby="plot-hint plot-error" data-say="Write your plot number, 1 to 3 digits."><p class="error" id="plot-error"></p></div>
+  </div></div>
+  <div class="foot"><p role="status" id="said"></p><button class="button">Join</button></div>
+</form>
+<script>
+  const form = document.querySelector('form'), inputs = [...form.querySelectorAll('input')], said = document.getElementById('said'), button = form.querySelector('.foot button');
+  const save = (data) => new Promise((done) => setTimeout(done, 600)); // yours: send it
+  const mark = (input) => {
+    const wrong = !input.validity.valid;
+    input.setAttribute('aria-invalid', wrong);
+    document.getElementById(`${input.id}-error`).textContent = wrong ? input.dataset.say : '';
+    return wrong;
+  };
+  for (const [index, input] of inputs.entries()) {
+    input.addEventListener('input', () => { if (input.getAttribute('aria-invalid') === 'true') mark(input); });
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' || event.isComposing || !inputs[index + 1]) return;
+      event.preventDefault(); // the key says Next, so it goes to the next field
+      inputs[index + 1].focus();
+    });
+    input.addEventListener('focus', () => { form.dataset.typing = ''; });
+    input.addEventListener('blur', () => { delete form.dataset.typing; });
+  }
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (button.getAttribute('aria-disabled') === 'true') return;
+    const wrong = inputs.filter(mark);
+    if (wrong.length) return wrong[0].focus();
+    document.activeElement.blur();
+    button.setAttribute('aria-disabled', 'true');
+    button.textContent = 'Joining';
+    try {
+      await save(new FormData(form));
+      said.textContent = 'You are in. Welcome to the garden.';
+      button.textContent = 'Joined'; // stays off, so nobody joins twice. Yours: go to the next screen
+      return;
+    } catch {
+      said.textContent = 'Not sent. Your answers are still here.';
+      button.textContent = 'Try again';
+    }
+    button.removeAttribute('aria-disabled');
+  });
+
+  // Safari before 27.3 shrinks only the visual viewport, so the form is fitted to it by hand.
+  const view = window.visualViewport;
+  function fit() {
+    const covered = view.scale < 1.01 && innerHeight - view.height > 80; // 80: more than a toolbar moving
+    form.style.height = covered ? `${view.height}px` : '';
+    form.style.transform = covered ? `translateY(${view.offsetTop}px)` : '';
+  }
+  view?.addEventListener('resize', fit);
+  view?.addEventListener('scroll', fit);
+</script>
+</body>
+</html>

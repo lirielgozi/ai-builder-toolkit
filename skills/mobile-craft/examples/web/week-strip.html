@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week strip</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* week-strip: seven days in a row, and the whole month behind a button. The language of the page decides on which
+     day a week starts, the names and the direction. Try ?lang=he or ?lang=en-US, and ?day=2028-02-29 to open on a day. */
+  body { background: var(--surface); }
+  .head { padding: calc(1rem + env(safe-area-inset-top)) 1rem .25rem; }
+  .list { min-height: 100dvh; padding: 1.5rem max(1rem, env(safe-area-inset-right)) calc(2rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); background: var(--page); }
+  .list > * { max-width: 32rem; margin-inline: auto; }
+  .list h2 { font-size: 1.125rem; }
+  .list ul { display: grid; gap: .5rem; margin-top: .5rem; }
+  .list li { padding: .875rem 1rem; border-radius: 20px; background: var(--surface); }
+  .list li p { margin-top: .125rem; }
+  .list p { text-align: match-parent; }
+  .none { padding-top: .5rem; }
+  .none .button { margin-top: .75rem; background: var(--surface); }
+
+  /* Who is coming. At most three faces, then a number. The group is read as one sentence */
+  .list li .faces { display: flex; margin-top: .625rem; }
+  .faces > * { flex: none; display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 5px; border-radius: 16px; box-shadow: 0 0 0 2px var(--surface); background: light-dark(#d3e6f3, #23465c); color: light-dark(#12415d, #cde8f9); font-size: 13px; font-weight: 700; }
+  .faces > * + * { margin-inline-start: -7px; }
+  .faces > :nth-child(2) { background: light-dark(#d6ebe1, #24483b); color: light-dark(#0f4733, #c6eedd); }
+  .faces > :nth-child(3) { background: light-dark(#e4def6, #3d3463); color: light-dark(#40307c, #e0d8fb); }
+  .faces > .rest { background: var(--sunk); color: var(--ink); }
+
+/* week-css:start */
+.week { --gap: 2px; container-type: inline-size; max-width: 34rem; margin-inline: auto; padding: 0 max(6px, env(safe-area-inset-right, 0px)) 4px max(6px, env(safe-area-inset-left, 0px)); font-size: 1rem; line-height: 1.2; }
+/* 6 px at each side leave 308 px on the smallest phone, which is seven days of 44 */
+.week button { position: relative; min-width: 44px; min-height: 48px; margin: 0; padding: 0; border: 0; border-radius: 14px; background: none; color: inherit; font: inherit; line-height: 1.2; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.week button:focus-visible { outline: 3px solid var(--accent); outline-offset: -1px; z-index: 1; }
+.week svg { display: block; flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.week-top, .week-foot { display: flex; flex-wrap: wrap; align-items: center; min-height: 48px; }
+.week-top { justify-content: flex-end; }
+.week-name { flex: 1 0 auto; max-width: 100%; margin: 0; padding-inline: 10px 6px; font-size: 1.125em; font-weight: 650; line-height: 1.2; }
+.week .week-now { padding: 0 12px; color: var(--accent); font-weight: 650; }
+.week .week-step { min-width: clamp(44px, 15cqi, 48px); }
+[dir=rtl] .week .week-step svg { scale: -1 1; }
+.week-line { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.week-names { padding: 2px 0 4px; color: var(--muted); font-size: min(.8125em, 17px); font-weight: 600; text-align: center; }
+/* 8cqi above: two digits have to fit a seventh of the width, so they stop growing before the rest of the text does.
+   The window: the month moves behind it, and what is outside is cut off */
+.week-win { position: relative; overflow: hidden; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.week-days { display: grid; grid-auto-rows: 1fr; gap: var(--gap); }
+.week-days.is-leaving { position: absolute; inset: 0 0 auto; }
+.week:not(.is-moving)[data-view=week] .week-days > :not(.is-kept) { display: none; }
+.week .week-day { display: grid; place-items: center; width: 100%; min-height: max(50px, calc(36px + .8em)); padding-block: 5px; font-variant-numeric: tabular-nums; }
+.week-day::before { content: ""; position: absolute; z-index: 0; inset: 1px max(1px, calc(50% - 26px)); border-radius: 15px; }
+.week-day b { position: relative; }
+.week-day b { font-size: min(1.0625em, 8cqi); font-weight: 500; line-height: 1.15; }
+.week-day i { position: absolute; bottom: 6px; left: calc(50% - 3px); width: 6px; height: 6px; border-radius: 50%; }
+.week-day.has-some i { background: var(--accent); }
+.week-day.is-out { color: var(--muted); }
+.week:not(.is-moving)[data-view=week] .is-out { color: inherit; }
+/* Today is a ring, the chosen day is a filled shape. Two shapes, so nobody has to tell two colours apart */
+.week-day.is-today::before { box-shadow: inset 0 0 0 2px var(--accent); }
+.week-day.is-today b, .week-day[aria-pressed=true] b { font-weight: 700; }
+.week .week-day[aria-pressed=true] { color: var(--on-accent); }
+.week-day[aria-pressed=true]::before { background: var(--accent); }
+.week-day.is-today[aria-pressed=true]::before { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 4px var(--on-accent); }
+.week-day.has-some[aria-pressed=true] i { background: var(--on-accent); }
+.week .week-day:focus-visible { outline: none; }
+.week-day:focus-visible::before { outline: 3px solid var(--ink); outline-offset: 0; }
+@media (hover: hover) { .week-day:not([aria-pressed=true]):hover::before { background: var(--sunk); } }
+.week-day:not([aria-pressed=true]):active::before { background: var(--sunk); }
+.week-foot { justify-content: space-between; gap: 0 8px; margin-top: 2px; padding-inline: 10px; }
+.week .week-fold { display: flex; align-items: center; gap: 4px; margin-inline-start: -6px; padding-inline: 6px 12px; color: var(--accent); font-weight: 600; }
+.week-fold svg { transition: rotate .3s cubic-bezier(.2, .8, .2, 1); }
+.week[data-view=month] .week-fold svg { rotate: 180deg; }
+/* One small labelled button for the chosen day. It is inside, so it stays beside what it is about */
+.week .week-add { display: inline-flex; align-items: center; gap: 6px; padding-block: 8px; padding-inline: 12px 16px; border-radius: 24px; color: var(--on-accent); font-weight: 650; isolation: isolate; }
+.week-add::before { content: ""; position: absolute; z-index: -1; inset: 3px 0; border-radius: 21px; background: var(--accent); } /* drawn 42 high, pressed 48 high */
+.week .week-add:active { opacity: .8; }
+.week .week-add:focus-visible { outline-color: var(--ink); outline-offset: 2px; }
+.week-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .week-fold svg { transition: none; } }
+/* week-css:end */
+</style>
+</head>
+<body>
+<main>
+  <header class="head"><h1>Work days</h1></header>
+  <section class="week" aria-label="Calendar">
+    <button type="button" class="week-add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>Add job</button>
+  </section>
+  <section class="list" aria-labelledby="what">
+    <h2 id="what">Jobs</h2>
+    <div id="jobs"></div>
+  </section>
+</main>
+<script>
+/* week-js:start */
+/* A day is a whole number here: days since 1 January 1970. Adding 1 is always tomorrow, also in the night when the
+   clock changes. Only today() asks the clock, for the year, month and day the person sees on the wall. */
+const calendar = {
+  day: (y, m, d) => Math.round(Date.UTC(y, m, d) / 864e5), // m counts from 0, and 12 is January of the next year
+  from: (key) => { const [y, m, d] = key.split('-').map(Number); return calendar.day(y, m - 1, d); },
+  date: (n) => new Date(n * 864e5), // read and format it in UTC only
+  key: (n) => calendar.date(n).toISOString().slice(0, 10), // 2027-01-03
+  today: () => { const now = new Date(); return calendar.day(now.getFullYear(), now.getMonth(), now.getDate()); },
+};
+
+/* Fills an empty box. What was in the box, such as an add button, goes beside the button for the month.
+   count(key) says how many things there are on a day. onPick(key) runs on every new choice, and once at the start. */
+function weekStrip(root, { locale, firstDay, chosen, view = 'week', count = () => 0, onPick = () => {}, words = {} }) {
+  const say = {
+    month: 'Month', week: 'Week', today: 'Today', isToday: 'today', some: (n) => `${n} planned`, none: 'nothing planned',
+    back: { week: 'Week before', month: 'Month before' }, on: { week: 'Week after', month: 'Month after' }, ...words,
+  };
+  const { day, date, today } = calendar;
+  const format = (options) => { const f = new Intl.DateTimeFormat(locale, { calendar: 'gregory', timeZone: 'UTC', ...options }); return (n) => f.format(date(n)); };
+  const full = format({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), title = format({ month: 'long', year: 'numeric' });
+  const dayName = format({ weekday: 'long' }), shortName = format({ weekday: 'short' }), letter = format({ weekday: 'narrow' });
+  const digits = new Intl.NumberFormat(locale, { useGrouping: false });
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), EASE = 'cubic-bezier(.2, .8, .2, 1)';
+  const side = () => (getComputedStyle(root).direction === 'rtl' ? -1 : 1);
+
+  /* 1 is Monday and 7 is Sunday. A browser without getWeekInfo gets a short list. Pass firstDay if a person can choose it. */
+  const place = new Intl.Locale(locale).maximize(), info = place.getWeekInfo?.() ?? place.weekInfo;
+  const first = (firstDay ?? info?.firstDay ?? (['IL', 'US', 'CA', 'BR', 'MX', 'JP', 'KR', 'IN', 'TW'].includes(place.region) ? 7 : 1)) % 7;
+  const weekOf = (n) => n - ((((n + 4) % 7) - first + 14) % 7); // day 0 was a Thursday
+  const monthOf = (n) => { const d = date(n), y = d.getUTCFullYear(), m = d.getUTCMonth(); return { y, m, d: d.getUTCDate(), start: day(y, m, 1), end: day(y, m + 1, 0) }; };
+
+  let now = today(), pick = chosen ? calendar.from(chosen) : now, wish = monthOf(pick).d, open = view === 'month';
+  let grid, shown, part = open ? 1 : 0, frame = 0, drag = null;
+
+  const icon = (path) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+  const names = Array.from({ length: 7 }, (_, i) => weekOf(now) + i), tight = names.some((n) => shortName(n).length > 3);
+  const yours = [...root.childNodes];
+  root.innerHTML = `<div class="week-top"><p class="week-name"></p><button type="button" class="week-now">${say.today}</button>
+    <button type="button" class="week-step" data-way="-1">${icon('m14.5 6-6 6 6 6')}</button><button type="button" class="week-step" data-way="1">${icon('m9.5 6 6 6-6 6')}</button></div>
+    <div role="grid"><div class="week-line week-names" role="row">${names.map((n) => `<span role="columnheader" aria-label="${dayName(n)}">${(tight ? letter : shortName)(n)}</span>`).join('')}</div>
+    <div class="week-win" role="presentation"></div></div>
+    <div class="week-foot"><button type="button" class="week-fold">${icon('m6 9.5 6 6 6-6')}<span></span></button></div><p class="week-said" role="status"></p>`;
+  const $ = (name) => root.querySelector(`.week-${name}`);
+  const win = $('win'), name = $('name'), nowButton = $('now'), fold = $('fold'), said = $('said'), steps = [...root.querySelectorAll('.week-step')];
+  $('foot').append(...yours);
+
+  /* ---- Drawing ---- */
+  function build(n) { // the whole month of day n, in full weeks
+    const month = monthOf(n), box = document.createElement('div');
+    box.className = 'week-days'; box.setAttribute('role', 'rowgroup');
+    for (let row = weekOf(month.start); row <= month.end; row += 7) {
+      const line = document.createElement('div');
+      line.className = 'week-line'; line.setAttribute('role', 'row'); line.dataset.week = row;
+      line.innerHTML = Array.from({ length: 7 }, (_, i) => `<div role="gridcell"><button type="button" class="week-day${row + i < month.start || row + i > month.end ? ' is-out' : ''}" data-day="${row + i}"><b>${digits.format(monthOf(row + i).d)}</b><i></i></button></div>`).join('');
+      box.append(line);
+    }
+    mark(box, n);
+    return box;
+  }
+  function mark(box, n) { // changes the buttons and keeps them, so a screen reader does not lose its place
+    for (const line of box.children) line.classList.toggle('is-kept', +line.dataset.week === weekOf(n));
+    for (const button of box.querySelectorAll('button')) {
+      const it = +button.dataset.day, many = count(calendar.key(it));
+      button.classList.toggle('is-today', it === now); button.classList.toggle('has-some', many > 0);
+      it === now ? button.setAttribute('aria-current', 'date') : button.removeAttribute('aria-current');
+      button.setAttribute('aria-pressed', it === n); button.tabIndex = it === n ? 0 : -1;
+      button.setAttribute('aria-label', [full(it), it === now && say.isToday, many ? say.some(many) : say.none].filter(Boolean).join(', '));
+    }
+  }
+  function label() {
+    const way = open ? 'month' : 'week';
+    root.dataset.view = way; name.textContent = title(pick); win.parentElement.setAttribute('aria-label', title(pick)); fold.querySelector('span').textContent = open ? say.week : say.month;
+    steps[0].setAttribute('aria-label', say.back[way]); steps[1].setAttribute('aria-label', say.on[way]);
+    const box = grid.children, from = open ? +box[0].dataset.week : weekOf(pick), to = open ? +box[box.length - 1].dataset.week : from;
+    nowButton.hidden = now >= from && now < to + 7;
+  }
+
+  /* ---- Another week or month: the new one comes in from the side it lies on. A quick second press goes on from there. ---- */
+  function paint(way = 0, dx = 0) {
+    stop();
+    const old = grid, high = win.offsetHeight;
+    win.querySelectorAll('.is-leaving').forEach((node) => node.remove());
+    grid = build(pick); shown = monthOf(pick).start; label();
+    if (!old || !way) return win.replaceChildren(grid);
+    win.append(grid);
+    if (still.matches) { old.remove(); return void grid.animate({ opacity: [0, 1] }, 120); }
+    old.classList.add('is-leaving'); old.inert = true; old.getAnimations().forEach((a) => a.cancel()); old.style.transform = '';
+    const far = win.clientWidth * way * side(), go = { duration: 240, easing: EASE };
+    grid.animate({ transform: [`translateX(${far + dx}px)`, 'none'] }, go);
+    old.animate({ transform: [`translateX(${dx}px)`, `translateX(${-far}px)`] }, go).onfinish = () => old.remove();
+    if (win.offsetHeight !== high) win.animate({ height: [`${high}px`, `${win.offsetHeight}px`] }, go);
+  }
+  function move(n, way) { // by a week, or by a month. 31 January goes to 28 February and on to 31 March
+    if (!open) return n + 7 * way;
+    const { y, m } = monthOf(n);
+    return Math.min(day(y, m + way, wish), day(y, m + way + 1, 0));
+  }
+  function step(way, dx) { pick = move(pick, way); if (!open) wish = monthOf(pick).d; paint(way, dx); tell(true); }
+  function choose(n, focus) {
+    const same = open ? monthOf(n).start === shown : weekOf(n) === weekOf(pick), way = Math.sign(n - pick);
+    pick = n; wish = monthOf(n).d;
+    if (same) { mark(grid, pick); label(); } else paint(way);
+    if (focus) grid.querySelector(`[data-day="${pick}"]`).focus({ preventScroll: true });
+    tell(!focus && !same);
+  }
+  function tell(aloud) { if (aloud) said.textContent = `${full(pick)}, ${count(calendar.key(pick)) ? say.some(count(calendar.key(pick))) : say.none}`; onPick(calendar.key(pick)); }
+
+  /* ---- Week and month. One number from 0 to 1 sets the height of the window and the place of the month behind it, so the
+     chosen week glides to the top while the others are cut off. It can turn round half way. ---- */
+  function draw(size) {
+    win.style.height = `${size.row + (size.all - size.row) * part}px`; grid.style.transform = `translateY(${-size.top * (1 - part)}px)`;
+    for (const line of grid.children) if (!line.classList.contains('is-kept')) line.style.opacity = Math.min(1, part * 1.5);
+  }
+  function stop() { // at rest nothing is fixed, so text can grow and the phone can turn
+    cancelAnimationFrame(frame); frame = 0; part = open ? 1 : 0; root.classList.remove('is-moving'); win.style.height = '';
+    if (grid) { grid.style.transform = ''; for (const line of grid.children) line.style.opacity = ''; }
+  }
+  function turn(next) {
+    if (next === open) return;
+    const from = part;
+    if (next && monthOf(pick).start !== shown) paint(); // a day of the neighbouring month was chosen in this week
+    win.querySelectorAll('.is-leaving').forEach((node) => node.remove()); [win, grid].forEach((node) => node.getAnimations().forEach((a) => a.cancel()));
+    open = next; label();
+    if (still.matches) { stop(); return void grid.animate({ opacity: [0, 1] }, 120); }
+    cancelAnimationFrame(frame); root.classList.add('is-moving'); part = from;
+    const kept = grid.querySelector('.is-kept'), size = { row: kept.offsetHeight, top: kept.offsetTop, all: grid.offsetHeight };
+    const to = open ? 1 : 0, time = 300 * Math.max(.5, Math.abs(to - from)), start = performance.now();
+    const tick = (t) => {
+      const u = Math.min(1, Math.max(0, (t - start) / time));
+      part = from + (to - from) * (1 - (1 - u) ** 3);
+      if (u === 1) return stop();
+      draw(size); frame = requestAnimationFrame(tick);
+    };
+    draw(size); frame = requestAnimationFrame(tick);
+  }
+
+  /* ---- Presses and keys ---- */
+  root.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button || !root.contains(button)) return;
+    if (button.dataset.day) choose(+button.dataset.day);
+    else if (button.dataset.way) step(+button.dataset.way);
+    else if (button === fold) turn(!open);
+    else if (button === nowButton) { const had = document.activeElement === button; choose(now, had); if (had) tell(true); }
+  });
+  win.addEventListener('keydown', (event) => { // the arrows follow the screen, so in Hebrew the left one is tomorrow
+    const { y, m } = monthOf(pick), at = weekOf(pick);
+    const to = { ArrowLeft: pick - side(), ArrowRight: pick + side(), ArrowUp: pick - 7, ArrowDown: pick + 7, Home: at, End: at + 6, PageUp: Math.min(day(y, m - 1, wish), day(y, m, 0)), PageDown: Math.min(day(y, m + 1, wish), day(y, m + 2, 0)) }[event.key];
+    if (to === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    const keep = wish; choose(to, true);
+    if (event.key.startsWith('Page')) wish = keep;
+  });
+
+  /* ---- A swipe to the side does what the two arrows do. It leaves the edges of the screen to Back. ---- */
+  win.addEventListener('pointerdown', (event) => {
+    if (drag || event.button > 0 || event.clientX < 20 || event.clientX > innerWidth - 20) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, trail: [] };
+    addEventListener('pointermove', onMove); addEventListener('pointerup', onEnd); addEventListener('pointercancel', onEnd);
+  });
+  function onMove(event) {
+    if (event.pointerId !== drag?.id) return;
+    let dx = event.clientX - drag.x;
+    if (!drag.on) {
+      if (Math.hypot(dx, event.clientY - drag.y) < 10) return;
+      if (Math.abs(event.clientY - drag.y) >= Math.abs(dx)) return forget(); // it is a scroll
+      drag.on = true; drag.x += Math.sign(dx) * 10; dx = event.clientX - drag.x; stop();
+      win.querySelectorAll('.is-leaving').forEach((node) => node.remove()); [win, grid].forEach((node) => node.getAnimations().forEach((a) => a.cancel()));
+    }
+    drag.dx = dx; drag.trail = [...drag.trail.filter((p) => event.timeStamp - p.t < 90), { t: event.timeStamp, x: event.clientX }];
+    const way = -Math.sign(dx) * side();
+    if (way && way !== drag.way) { // the neighbour is drawn only when it comes into view
+      drag.ghost?.remove(); drag.way = way; drag.ghost = build(move(pick, way)); drag.ghost.classList.add('is-leaving'); drag.ghost.inert = true; win.append(drag.ghost);
+    }
+    grid.style.transform = `translateX(${dx}px)`;
+    if (drag.ghost) drag.ghost.style.transform = `translateX(${dx + win.clientWidth * drag.way * side()}px)`;
+  }
+  function onEnd(event) {
+    if (event.pointerId !== drag?.id) return;
+    const { on, dx, way, trail, ghost } = drag, a = trail[0], z = trail[trail.length - 1];
+    forget();
+    if (!on) return;
+    const quiet = (click) => { click.stopPropagation(); click.preventDefault(); }; // the finger was swiping, not choosing
+    win.addEventListener('click', quiet, { capture: true, once: true }); setTimeout(() => win.removeEventListener('click', quiet, true), 50);
+    const speed = z && z.t > a.t && event.timeStamp - z.t < 80 ? (z.x - a.x) / (z.t - a.t) : 0;
+    const far = Math.abs(dx) > win.clientWidth * .35 || (Math.abs(speed) > .35 && Math.sign(speed) === Math.sign(dx));
+    grid.style.transform = ''; ghost?.remove();
+    if (event.type === 'pointerup' && way && far) return step(way, dx);
+    if (!still.matches) grid.animate({ transform: [`translateX(${dx}px)`, 'none'] }, { duration: 200, easing: EASE });
+  }
+  function forget() { drag = null; removeEventListener('pointermove', onMove); removeEventListener('pointerup', onEnd); removeEventListener('pointercancel', onEnd); }
+
+  /* ---- Midnight, and coming back to an app that was left open yesterday ---- */
+  let timer = 0;
+  function watch() {
+    clearTimeout(timer);
+    if (!root.isConnected) return document.removeEventListener('visibilitychange', watch);
+    if (today() !== now) { now = today(); mark(grid, pick); label(); }
+    const t = new Date();
+    timer = setTimeout(watch, new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1) - t + 1000);
+  }
+  document.addEventListener('visibilitychange', watch);
+
+  paint(); watch(); onPick(calendar.key(pick));
+  return {
+    get chosen() { return calendar.key(pick); }, get view() { return open ? 'month' : 'week'; },
+    choose: (key) => choose(calendar.from(key)), show: (next) => turn(next === 'month'),
+    update() { mark(grid, pick); }, // after the data has changed
+  };
+}
+/* week-js:end */
+
+  // ---- The page. Yours: the jobs come from your data ----
+  const search = new URLSearchParams(location.search), locale = search.get('lang') ?? document.documentElement.lang;
+  document.documentElement.lang = locale;
+  document.documentElement.dir = /^(he|ar|fa|ur)\b/.test(locale) ? 'rtl' : 'ltr';
+  const today = calendar.today(), jobs = new Map(); // a few days around today, so the sample is never out of date
+  const plan = (from, ...list) => jobs.set(calendar.key(today + from), list);
+  plan(-6, { title: 'Turn the compost', when: '09:00 to 10:00', who: ['Ruth', 'Omar'] });
+  plan(0, { title: 'Water beds 1 to 4', when: '08:00 to 08:45', who: ['Noa', 'Tom', 'Dana', 'Eli', 'Maya'] }, { title: 'Mend the fence by the gate', when: '16:30 to 18:00', who: ['Omar', 'Ruth'] });
+  plan(1, { title: 'Plant out the leeks', when: '10:00 to 11:30', who: ['Tom', 'Maya', 'Noa'] });
+  plan(5, { title: 'Pick the last beans', when: '17:00 to 18:00', who: ['Dana'] });
+  plan(12, { title: 'Clean the shed', when: '09:00 to 12:00', who: ['Eli', 'Noa', 'Ruth', 'Tom'] });
+  const box = document.getElementById('jobs'), make = (tag, text = '', name = '') => { const el = document.createElement(tag); el.textContent = text; el.className = name; el.dir = 'auto'; return el; };
+
+  function faces(who) { // two people are "Omar and Ruth", five are "Noa, Tom, Dana and 2 more"
+    const row = document.createElement('p'), more = who.length - 3, spoken = more > 0 ? [...who.slice(0, 3), `${more} more`] : who;
+    row.className = 'faces'; row.setAttribute('role', 'img'); row.setAttribute('aria-label', `Coming: ${new Intl.ListFormat('en-GB').format(spoken)}`);
+    row.append(...who.slice(0, 3).map((name) => make('span', name[0])));
+    if (more > 0) row.append(make('bdi', `+${more}`, 'rest'));
+    return row;
+  }
+  function show(key) {
+    const list = jobs.get(key) ?? [];
+    if (list.length) {
+      const ul = document.createElement('ul');
+      ul.append(...list.map((job) => { const li = document.createElement('li'); li.append(make('strong', job.title), make('p', job.when, 'muted'), faces(job.who)); return li; }));
+      return box.replaceChildren(ul);
+    }
+    const next = [...jobs.keys()].filter((other) => other > key).sort()[0], none = make('div', '', 'none'); // an empty day says so and shows the way on
+    none.append(make('p', 'Nothing planned on this day.'));
+    if (next) {
+      const go = make('button', `Next: ${new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(calendar.date(calendar.from(next)))}`, 'button quiet');
+      go.onclick = () => { strip.choose(next); document.querySelector('.week-day[aria-pressed=true]').focus({ preventScroll: true }); }; none.append(go);
+    }
+    box.replaceChildren(none);
+  }
+  const words = locale.startsWith('he') ? {
+    month: 'חודש', week: 'שבוע', today: 'היום', isToday: 'היום', none: 'אין עבודות', some: (n) => (n === 1 ? 'עבודה אחת' : `${n} עבודות`),
+    back: { week: 'השבוע הקודם', month: 'החודש הקודם' }, on: { week: 'השבוע הבא', month: 'החודש הבא' },
+  } : { some: (n) => (n === 1 ? '1 job' : `${n} jobs`), none: 'no jobs' };
+  const strip = weekStrip(document.querySelector('.week'), { locale, chosen: search.get('day') ?? undefined, count: (key) => jobs.get(key)?.length ?? 0, onPick: show, words });
+  document.querySelector('.week-add').onclick = () => { // yours: open a sheet with a form for the chosen day
+    jobs.set(strip.chosen, [...(jobs.get(strip.chosen) ?? []), { title: 'New job', when: 'Any time', who: ['You'] }]);
+    strip.update(); show(strip.chosen); document.querySelector('.week-said').textContent = 'Job added';
+  };
+</script>
+</body>
+</html>

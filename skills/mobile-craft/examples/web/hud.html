@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HUD</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* hud: a short, silent note that a setting changed. Nothing to press. It is your own, inside your page.
+     The system HUD cannot be used from a website. */
+  .hud { position: fixed; z-index: 5; inset-inline: 0; top: calc(.5rem + env(safe-area-inset-top)); width: fit-content; max-width: 90%; margin-inline: auto; padding: .625rem 1.25rem; border-radius: 1.5rem; font-weight: 600; text-align: center; background: var(--solid); color: var(--on-solid); pointer-events: none; opacity: 0; translate: 0 -16px; transition: opacity .16s, translate .2s var(--ease-out); }
+  .hud[data-on] { opacity: 1; translate: 0; }
+  @media (prefers-reduced-motion: reduce) { .hud { translate: 0; transition: opacity .16s; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <h1>Sounds</h1>
+  <!-- The switch keeps showing the state after the note has gone, and says it to a screen reader. -->
+  <label class="row"><span>Quiet mode</span><input class="switch" type="checkbox" role="switch" id="quiet"></label>
+</main>
+<div class="hud" aria-hidden="true"></div>
+<script>
+  const hud = document.querySelector('.hud');
+  let timer;
+  function showHud(text) {
+    clearTimeout(timer);
+    hud.textContent = text; // a second change replaces the first, they never queue
+    hud.dataset.on = '';
+    timer = setTimeout(() => delete hud.dataset.on, 1800); // a judgement: a few words need under two seconds
+  }
+  document.getElementById('quiet').onchange = (event) => showHud(event.target.checked ? 'Quiet mode on' : 'Quiet mode off');
+</script>
+</body>
+</html>

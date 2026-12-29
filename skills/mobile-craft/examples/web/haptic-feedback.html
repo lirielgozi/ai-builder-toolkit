@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Haptic feedback</title>
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<main class="page">
+  <!-- haptic-feedback on the web: Chrome on Android only. Safari on iPhone has no vibration for websites and
+       Firefox has it switched off, so the visible answer always carries the message. -->
+  <h1>Bed 4</h1>
+  <p id="said" role="status">Not watered yet.</p>
+  <button class="button" id="save">Mark as watered</button>
+</main>
+<script>
+  // Short and rare. Connect `allowed` to a "Vibration" switch in your settings.
+  const allowed = true;
+  const haptic = {
+    success: () => allowed && navigator.vibrate?.(20),
+    refused: () => allowed && navigator.vibrate?.([30, 60, 30]),
+  };
+  document.getElementById('save').onclick = (event) => {
+    document.getElementById('said').textContent = 'Watered just now.';
+    event.target.textContent = 'Watered';
+    haptic.success();
+  };
+</script>
+</body>
+</html>

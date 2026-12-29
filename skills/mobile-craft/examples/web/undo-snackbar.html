@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Undo snackbar</title>
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<main class="page">
+  <h1 tabindex="-1">Seeds</h1>
+  <ul id="list"></ul>
+</main>
+<script src="undo-snackbar.js"></script>
+<script>
+  let seeds = ['Broad beans', 'Beetroot', 'Sweet peas'];
+  const list = document.getElementById('list');
+  function draw() {
+    list.replaceChildren(...seeds.map((name) => {
+      const row = document.createElement('li');
+      row.className = 'row';
+      const text = document.createElement('span');
+      text.textContent = name;
+      const button = document.createElement('button');
+      button.className = 'button quiet';
+      button.textContent = 'Delete';
+      button.setAttribute('aria-label', `Delete ${name}`);
+      button.onclick = (event) => {
+        const before = seeds;
+        seeds = seeds.filter((other) => other !== name);
+        draw();
+        const undo = showUndo({
+          text: `${name} deleted`,
+          undo() { seeds = before; draw(); list.querySelector(`[aria-label="Delete ${name}"]`).focus(); },
+          commit() { console.log('Delete on the server', name); }, // use fetch with keepalive here
+        });
+        if (event.detail === 0) undo.focus(); // from the keyboard: the pressed button is gone
+      };
+      row.append(text, button);
+      return row;
+    }));
+  }
+  draw();
+</script>
+</body>
+</html>
