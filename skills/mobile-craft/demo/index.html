@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Phone patterns to tap, for iPhone and Android | mobile-craft</title>
-<meta name="description" content="Seventeen phone patterns and ten tab bar looks in drawn phones you can use with a finger, a mouse or a keyboard, each with its name and when to use it.">
+<meta name="description" content="Eighteen phone patterns, ten tab bar looks and one screen cleaned up step by step, in drawn phones you can use with a finger, a mouse or a keyboard, each with its name and when to use it.">
 <meta name="theme-color" content="#f3f7f5">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='7' y='2' width='18' height='28' rx='5' fill='%230b6b45'/%3E%3Cpath d='M12 26h8' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <!-- ui-craft-ignore-file: missing-og-image. This page is opened from disk and has no public address. -->
@@ -155,6 +155,56 @@
   .tb *, .tb ::before, .tb ::after { animation: none !important; transition-duration: .01s !important; transition-delay: 0s !important; }
   .tb[data-look=sliding-dot] .tab { transition: none; }
 }
+
+.week { --gap: 2px; container-type: inline-size; max-width: 34rem; margin-inline: auto; padding: 0 max(6px, env(safe-area-inset-right, 0px)) 4px max(6px, env(safe-area-inset-left, 0px)); font-size: 1rem; line-height: 1.2; }
+/* 6 px at each side leave 308 px on the smallest phone, which is seven days of 44 */
+.week button { position: relative; min-width: 44px; min-height: 48px; margin: 0; padding: 0; border: 0; border-radius: 14px; background: none; color: inherit; font: inherit; line-height: 1.2; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.week button:focus-visible { outline: 3px solid var(--accent); outline-offset: -1px; z-index: 1; }
+.week svg { display: block; flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.week-top, .week-foot { display: flex; flex-wrap: wrap; align-items: center; min-height: 48px; }
+.week-top { justify-content: flex-end; }
+.week-name { flex: 1 0 auto; max-width: 100%; margin: 0; padding-inline: 10px 6px; font-size: 1.125em; font-weight: 650; line-height: 1.2; }
+.week .week-now { padding: 0 12px; color: var(--accent); font-weight: 650; }
+.week .week-step { min-width: clamp(44px, 15cqi, 48px); }
+[dir=rtl] .week .week-step svg { scale: -1 1; }
+.week-line { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.week-names { padding: 2px 0 4px; color: var(--muted); font-size: min(.8125em, 17px); font-weight: 600; text-align: center; }
+/* 8cqi above: two digits have to fit a seventh of the width, so they stop growing before the rest of the text does.
+   The window: the month moves behind it, and what is outside is cut off */
+.week-win { position: relative; overflow: hidden; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.week-days { display: grid; grid-auto-rows: 1fr; gap: var(--gap); }
+.week-days.is-leaving { position: absolute; inset: 0 0 auto; }
+.week:not(.is-moving)[data-view=week] .week-days > :not(.is-kept) { display: none; }
+.week .week-day { display: grid; place-items: center; width: 100%; min-height: max(50px, calc(36px + .8em)); padding-block: 5px; font-variant-numeric: tabular-nums; }
+.week-day::before { content: ""; position: absolute; z-index: 0; inset: 1px max(1px, calc(50% - 26px)); border-radius: 15px; }
+.week-day b { position: relative; }
+.week-day b { font-size: min(1.0625em, 8cqi); font-weight: 500; line-height: 1.15; }
+.week-day i { position: absolute; bottom: 6px; left: calc(50% - 3px); width: 6px; height: 6px; border-radius: 50%; }
+.week-day.has-some i { background: var(--accent); }
+.week-day.is-out { color: var(--muted); }
+.week:not(.is-moving)[data-view=week] .is-out { color: inherit; }
+/* Today is a ring, the chosen day is a filled shape. Two shapes, so nobody has to tell two colours apart */
+.week-day.is-today::before { box-shadow: inset 0 0 0 2px var(--accent); }
+.week-day.is-today b, .week-day[aria-pressed=true] b { font-weight: 700; }
+.week .week-day[aria-pressed=true] { color: var(--on-accent); }
+.week-day[aria-pressed=true]::before { background: var(--accent); }
+.week-day.is-today[aria-pressed=true]::before { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 4px var(--on-accent); }
+.week-day.has-some[aria-pressed=true] i { background: var(--on-accent); }
+.week .week-day:focus-visible { outline: none; }
+.week-day:focus-visible::before { outline: 3px solid var(--ink); outline-offset: 0; }
+@media (hover: hover) { .week-day:not([aria-pressed=true]):hover::before { background: var(--sunk); } }
+.week-day:not([aria-pressed=true]):active::before { background: var(--sunk); }
+.week-foot { justify-content: space-between; gap: 0 8px; margin-top: 2px; padding-inline: 10px; }
+.week .week-fold { display: flex; align-items: center; gap: 4px; margin-inline-start: -6px; padding-inline: 6px 12px; color: var(--accent); font-weight: 600; }
+.week-fold svg { transition: rotate .3s cubic-bezier(.2, .8, .2, 1); }
+.week[data-view=month] .week-fold svg { rotate: 180deg; }
+/* One small labelled button for the chosen day. It is inside, so it stays beside what it is about */
+.week .week-add { display: inline-flex; align-items: center; gap: 6px; padding-block: 8px; padding-inline: 12px 16px; border-radius: 24px; color: var(--on-accent); font-weight: 650; isolation: isolate; }
+.week-add::before { content: ""; position: absolute; z-index: -1; inset: 3px 0; border-radius: 21px; background: var(--accent); } /* drawn 42 high, pressed 48 high */
+.week .week-add:active { opacity: .8; }
+.week .week-add:focus-visible { outline-color: var(--ink); outline-offset: 2px; }
+.week-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .week-fold svg { transition: none; } }
 
 /* The page around the phones. It stays light. Only the phones change theme. */
 *,*::before,*::after{box-sizing:border-box}
@@ -604,6 +654,68 @@ input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(
 @media (max-width:759px){.menu-looks{grid-column:1/-1}.menu-looks ul{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}}
 .is-big .look .nav:has(.btn){flex-wrap:wrap}.is-big .look .nav:has(.btn) .nav-t{flex-basis:100%}
 
+/* Week strip and "Clean up a screen". The strip's own styles come from the recipe, here it takes the colours of the phone. */
+.phone .week{--accent:var(--tint);--on-accent:var(--on);--muted:var(--mute);--sunk:var(--fill);padding:0 6px 6px;font-size:var(--b)}
+.phone .week-day b{font-weight:500}.phone .week-day.is-today b,.phone .week-day[aria-pressed=true] b{font-weight:700}
+.phone .week-day.is-press::before{background:var(--fill)}.phone .week-day[aria-pressed=true].is-press::before{background:var(--accent)}
+.with-cal{--pad:16px;background:var(--card)}[data-os=android] .with-cal{--pad:12px}.with-cal .body{background:var(--bg)}
+.cal{margin:-4px calc(-1*var(--pad)) 0;border-radius:0 0 28px 28px;background:var(--card);overflow:hidden}
+.with-cal .body h5{margin:22px 4px 8px}.with-cal .nav{background:var(--card);position:relative;z-index:1}[data-os=android] .with-cal .nav,[data-os=android] [dir=rtl] .with-cal .nav{padding-inline:16px 12px}
+.jobs{display:grid;gap:8px}.jobc{position:relative;padding:13px 16px 14px;border-radius:20px;background:var(--card)}
+.jobc small{margin-top:3px}.jobc>span:not([hidden],.faces){display:block}
+.faces{display:flex;width:fit-content;margin-top:10px}.faces i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--card);font:700 13px/1 var(--f);position:relative}
+.faces i+i{margin-inline-start:-7px}.faces svg,.pic-face svg{width:100%;height:100%;display:block}.faces .rest{background:var(--soft);color:var(--soft-on);width:auto;min-width:32px;padding:0 6px;border-radius:16px}
+.screen .ini{display:grid;place-items:center;width:100%;height:100%;background:#c9dff0;color:#123f5c;font-weight:700}.screen .ini-ruth{background:#d9d2f2;color:#3b2f77}.screen .ini-me{background:#cfe9dc;color:#0a4e34}.pic-face{font-size:17px}
+.freeday{padding:6px 4px;color:var(--mute)}.freeday .btn{margin-top:12px;min-height:48px;font-size:var(--s);text-align:start}
+.is-big .cal{padding-top:6px}.is-big .freeday .btn{border-radius:24px}
+
+/* The first draft, until each change takes its part away */
+.clean .jobs-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px;margin:24px 4px 8px}.clean .jobs-h h5{margin:0}
+.clean:not(.s1),.clean:not(.s1) .nav{background:var(--bg)}.clean.is-away,.clean.is-away .nav{background:var(--bg)}
+.clean:not(.s1) .body-work{padding-inline:20px}.clean:not(.s1) .cal{margin:4px 0 0;padding:6px 2px;border-radius:12px;box-shadow:0 4px 14px -2px rgb(6 36 24/.16)}
+.clean:not(.s1) .jobs-h{margin:20px 0}.clean:not(.s1) .jobs{gap:20px}.clean:not(.s1) .jobc{padding:18px 18px 18px 22px;border-radius:12px;box-shadow:0 4px 14px -2px rgb(6 36 24/.16)}
+[dir=rtl] .clean:not(.s1) .jobc{padding:18px 22px 18px 18px}.clean.s1:not(.s3) .jobc{padding-inline-start:22px}
+.clean:not(.s1) .jobc small{margin-top:14px}.clean:not(.s2) .week-foot,.clean:not(.s2) .week-now{display:none}
+.with-cal .tabs [aria-current] .cut{stroke:var(--hi)}[data-os=android] .with-cal .tabs [aria-current] .cut{stroke:var(--soft)}
+.meta{width:fit-content}
+.stripe{position:absolute;inset-block:0;inset-inline-start:0;width:5px;overflow:hidden}.stripe-0{background:#7a63d6}.stripe-1{background:#2f86d1}.stripe-2{background:#1d9a94}.jobc:has(.stripe:not([hidden])){overflow:hidden}
+.clean:not(.s3) .week-day:not([aria-pressed=true]) i{background:#7a63d6}.clean:not(.s3) .week-day[aria-pressed=true] i{background:var(--on-accent)}.clean:not(.s3) .week-line>:nth-child(3n) .week-day:not([aria-pressed=true]) i{background:#2f86d1}.clean:not(.s3) .week-line>:nth-child(3n+1) .week-day:not([aria-pressed=true]) i{background:#1d9a94}
+.heads{display:flex!important;align-items:center;gap:6px}.heads[hidden]{display:none!important}.heads .i{width:18px;height:18px}
+.bell-old em{position:absolute;top:calc(var(--hit)/2 - 13px);inset-inline-end:calc(var(--hit)/2 - 12px);width:9px;height:9px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 2px var(--hi)}
+.phone .nav .bell{background:var(--fill);box-shadow:none;color:var(--mute)}.phone .nav .bell[aria-pressed=true]{background:var(--soft);color:var(--soft-on)}
+.fab-old{position:absolute;z-index:6;inset-inline-end:16px;bottom:102px;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--on);box-shadow:0 8px 22px -4px rgb(6 60 36/.6)}.screen .fab-old:focus-visible{outline-color:var(--on);outline-offset:-6px}.fab-old .i{width:28px;height:28px}
+.tabs-old{position:absolute;z-index:5;inset:auto 0 0;display:flex;padding:0 8px calc(var(--inb) - 4px);background:var(--card);box-shadow:0 -4px 16px -4px rgb(6 36 24/.16)}
+.tabs-old button{flex:1;min-height:60px;display:grid;place-items:center;color:var(--ctl)}.tabs-old [aria-current]{color:var(--tint)}
+.screen .tabs-old :nth-child(1) .i{stroke-width:2.700}.screen .tabs-old :nth-child(2) .i{stroke-width:1.300;width:28px;height:28px}.tabs-old :nth-child(3) .f{fill:currentColor}.screen .tabs-old :nth-child(4) .i{width:21px;height:21px;stroke-width:2}
+.changed{position:absolute;z-index:29;pointer-events:none;box-shadow:inset 0 0 0 2.500px #2263cf}[data-theme=dark] .changed{box-shadow:inset 0 0 0 2.500px #8dbbff}
+
+.grid2>.card:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:100%;max-width:calc(50% - 16px)}
+@media (max-width:1239px){.grid2>.card:last-child:nth-child(odd){max-width:none}}
+
+/* The panel */
+.clean-g{display:grid;grid-template-columns:auto minmax(0,30rem);gap:24px clamp(40px,7vw,112px);justify-content:center;align-items:center}
+.clean-p{display:grid;justify-items:center;gap:22px}
+.clean-p .phone .bezel{box-shadow:0 1px 1px rgb(12 40 28/.2),0 18px 26px -12px rgb(12 40 28/.3),0 40px 60px -30px rgb(12 40 28/.42)}
+.clean-sw{width:264px}.clean-sw button{flex:1;text-align:center}
+.pseg [aria-pressed=true]{background:var(--white);color:var(--green-2);box-shadow:0 1px 2px rgb(12 50 34/.22)}
+.clean-n{color:var(--green);font-weight:650}.clean-now h3{margin-top:4px;font-size:clamp(25px,2.400vw,32px);line-height:1.12;letter-spacing:-.02em;text-wrap:balance}.clean-now p:last-child{margin-top:10px;color:var(--slate);font-size:18px;text-wrap:pretty;min-height:6em}
+.clean-c{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.clean-c .pquiet{background:var(--mist)}.clean-c button:disabled{background:none;color:#5d6f67;box-shadow:inset 0 0 0 1px var(--edge);cursor:default;transform:none}
+.clean-l{margin-top:26px}.clean-l button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 12px;margin-inline:-12px;border-radius:12px;color:var(--slate);font-weight:500}
+.clean-l i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #7f938b;display:grid;place-items:center;color:#fff}.clean-l i .i{width:14px;height:14px;stroke-width:3.400;opacity:0}
+.clean-l .is-in{color:var(--ink)}.clean-l .is-in i{background:var(--green);border-color:var(--green)}.clean-l .is-in i .i{opacity:1}.clean-l [aria-current]{background:var(--mist);font-weight:700}
+@media (hover:hover){.clean-l button:hover{background:var(--mist)}}
+.menu-0{display:flex;flex-wrap:wrap;gap:0 34px}
+@media (max-width:860px){
+  .clean-g{grid-template-columns:minmax(0,1fr);gap:0}.clean-p .phone{--sh:600px}
+  .clean-t{display:contents}.clean-now,.clean-c{width:100%;max-width:26rem;margin-inline:auto}
+  .clean-dock{position:sticky;z-index:20;bottom:0;margin:22px calc(-1*var(--gut)) 0;padding:12px var(--gut) calc(12px + env(safe-area-inset-bottom));background:var(--ground);box-shadow:0 -1px 0 var(--edge)}
+  .clean-now h3{font-size:21px;margin-top:0}.clean-n{font-size:15px}.clean-now p:last-child{font-size:16px;line-height:1.4;margin-top:4px;min-height:4.200em}
+  .clean-c{margin-top:10px;flex-wrap:nowrap}.clean-c button{flex:1 1 auto;padding:0 10px;text-align:center}
+  .clean-l{width:100%;max-width:26rem;margin:18px auto 0}
+}
+/* A short window has no room for a fixed panel */
+@media (max-width:860px) and (max-height:700px){.clean-dock{position:static}}
+
 </style>
 </head>
 <body data-os="ios" data-theme="light">
@@ -625,8 +737,8 @@ input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(
 <main id="main" tabindex="-1">
   <section class="hero" id="garden">
     <div class="hero-t">
-      <h1>Seventeen phone patterns you can press, swipe and hold</h1>
-      <p class="hero-p">Each one works the iPhone way and the Android way. The large phone runs a small garden app that uses many of them together. One of them, the tab bar, also comes in <a href="#looks">ten looks</a>.</p>
+      <h1>Eighteen phone patterns you can press, swipe and hold</h1>
+      <p class="hero-p">Each one works the iPhone way and the Android way. The large phone runs a small garden app that uses many of them together. One of them, the tab bar, also comes in <a href="#looks">ten looks</a>. And you can <a href="#cleanup">clean up a busy screen</a> one change at a time.</p>
       <h2 class="try-h">Try this in the garden app</h2>
       <ol class="try" id="try"></ol>
       <div class="hero-b"><button class="pmain" id="heroPlay">Show me</button><button class="pquiet" id="heroReset">Reset</button></div>
@@ -641,7 +753,18 @@ input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(
     <header class="band-h"><h2 id="h-core">Core</h2><p>The parts nearly every app needs. These are used all day, so they stay quick and quiet.</p></header>
     <div class="grid2" id="g-core"></div>
   </section>
-  <section class="band" id="looks" aria-labelledby="h-looks">
+  <section class="band" id="cleanup" aria-labelledby="h-cleanup">
+    <header class="band-h"><h2 id="h-cleanup">Clean up a screen</h2><p>The work days of a shared garden, first as a quick draft and then after eight changes. Go through them one at a time. The screen works at every step, so try it.</p></header>
+    <div class="clean-g">
+      <div class="clean-p"><div class="pseg clean-sw" role="group" aria-label="Version of the screen"><button data-go="0" aria-pressed="true">Before</button><button data-go="8" aria-pressed="false">After</button></div><h3 class="sr">The screen</h3><div class="slot slot-l" id="cleanPhone"></div></div>
+      <div class="clean-t">
+        <div class="clean-dock"><div class="clean-now" aria-live="polite"><p class="clean-n" id="cleanN"></p><h3 id="cleanH"></h3><p id="cleanP"></p></div>
+        <div class="clean-c"><button class="pquiet" id="cleanBack">Back</button><button class="pmain" id="cleanNext">Next change</button><button class="pquiet" id="cleanPlay" aria-label="Show me: all changes">Show me</button></div></div>
+        <ol class="clean-l" id="cleanList" aria-label="The eight changes"></ol>
+      </div>
+    </div>
+  </section>
+  <section class="band band-2" id="looks" aria-labelledby="h-looks">
     <header class="band-h"><h2 id="h-looks">Tab bar looks</h2><p>Ten ways to draw the same four places. The system bar is still the first choice. These are for an app with a strong style of its own, or a web app that has to draw its bar anyway. Pick one and use it everywhere. They look the same on iPhone and Android on purpose.</p></header>
     <div class="grid2" id="g-looks"></div>
   </section>
@@ -786,6 +909,217 @@ function tabCreate(bar, make) {
   bar.addEventListener('keydown', (event) => { if (event.key === 'Escape' && isOpen()) { event.stopPropagation(); set(false, true); } });
   bar.addEventListener('focusout', (event) => { if (event.relatedTarget && event.relatedTarget !== plus && !fan.contains(event.relatedTarget)) set(false); });
   bar.querySelector('nav').addEventListener('click', () => set(false));
+}
+
+/* A day is a whole number here: days since 1 January 1970. Adding 1 is always tomorrow, also in the night when the
+   clock changes. Only today() asks the clock, for the year, month and day the person sees on the wall. */
+const calendar = {
+  day: (y, m, d) => Math.round(Date.UTC(y, m, d) / 864e5), // m counts from 0, and 12 is January of the next year
+  from: (key) => { const [y, m, d] = key.split('-').map(Number); return calendar.day(y, m - 1, d); },
+  date: (n) => new Date(n * 864e5), // read and format it in UTC only
+  key: (n) => calendar.date(n).toISOString().slice(0, 10), // 2027-01-03
+  today: () => { const now = new Date(); return calendar.day(now.getFullYear(), now.getMonth(), now.getDate()); },
+};
+
+/* Fills an empty box. What was in the box, such as an add button, goes beside the button for the month.
+   count(key) says how many things there are on a day. onPick(key) runs on every new choice, and once at the start. */
+function weekStrip(root, { locale, firstDay, chosen, view = 'week', count = () => 0, onPick = () => {}, words = {} }) {
+  const say = {
+    month: 'Month', week: 'Week', today: 'Today', isToday: 'today', some: (n) => `${n} planned`, none: 'nothing planned',
+    back: { week: 'Week before', month: 'Month before' }, on: { week: 'Week after', month: 'Month after' }, ...words,
+  };
+  const { day, date, today } = calendar;
+  const format = (options) => { const f = new Intl.DateTimeFormat(locale, { calendar: 'gregory', timeZone: 'UTC', ...options }); return (n) => f.format(date(n)); };
+  const full = format({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), title = format({ month: 'long', year: 'numeric' });
+  const dayName = format({ weekday: 'long' }), shortName = format({ weekday: 'short' }), letter = format({ weekday: 'narrow' });
+  const digits = new Intl.NumberFormat(locale, { useGrouping: false });
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), EASE = 'cubic-bezier(.2, .8, .2, 1)';
+  const side = () => (getComputedStyle(root).direction === 'rtl' ? -1 : 1);
+
+  /* 1 is Monday and 7 is Sunday. A browser without getWeekInfo gets a short list. Pass firstDay if a person can choose it. */
+  const place = new Intl.Locale(locale).maximize(), info = place.getWeekInfo?.() ?? place.weekInfo;
+  const first = (firstDay ?? info?.firstDay ?? (['IL', 'US', 'CA', 'BR', 'MX', 'JP', 'KR', 'IN', 'TW'].includes(place.region) ? 7 : 1)) % 7;
+  const weekOf = (n) => n - ((((n + 4) % 7) - first + 14) % 7); // day 0 was a Thursday
+  const monthOf = (n) => { const d = date(n), y = d.getUTCFullYear(), m = d.getUTCMonth(); return { y, m, d: d.getUTCDate(), start: day(y, m, 1), end: day(y, m + 1, 0) }; };
+
+  let now = today(), pick = chosen ? calendar.from(chosen) : now, wish = monthOf(pick).d, open = view === 'month';
+  let grid, shown, part = open ? 1 : 0, frame = 0, drag = null;
+
+  const icon = (path) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+  const names = Array.from({ length: 7 }, (_, i) => weekOf(now) + i), tight = names.some((n) => shortName(n).length > 3);
+  const yours = [...root.childNodes];
+  root.innerHTML = `<div class="week-top"><p class="week-name"></p><button type="button" class="week-now">${say.today}</button>
+    <button type="button" class="week-step" data-way="-1">${icon('m14.5 6-6 6 6 6')}</button><button type="button" class="week-step" data-way="1">${icon('m9.5 6 6 6-6 6')}</button></div>
+    <div role="grid"><div class="week-line week-names" role="row">${names.map((n) => `<span role="columnheader" aria-label="${dayName(n)}">${(tight ? letter : shortName)(n)}</span>`).join('')}</div>
+    <div class="week-win" role="presentation"></div></div>
+    <div class="week-foot"><button type="button" class="week-fold">${icon('m6 9.5 6 6 6-6')}<span></span></button></div><p class="week-said" role="status"></p>`;
+  const $ = (name) => root.querySelector(`.week-${name}`);
+  const win = $('win'), name = $('name'), nowButton = $('now'), fold = $('fold'), said = $('said'), steps = [...root.querySelectorAll('.week-step')];
+  $('foot').append(...yours);
+
+  /* ---- Drawing ---- */
+  function build(n) { // the whole month of day n, in full weeks
+    const month = monthOf(n), box = document.createElement('div');
+    box.className = 'week-days'; box.setAttribute('role', 'rowgroup');
+    for (let row = weekOf(month.start); row <= month.end; row += 7) {
+      const line = document.createElement('div');
+      line.className = 'week-line'; line.setAttribute('role', 'row'); line.dataset.week = row;
+      line.innerHTML = Array.from({ length: 7 }, (_, i) => `<div role="gridcell"><button type="button" class="week-day${row + i < month.start || row + i > month.end ? ' is-out' : ''}" data-day="${row + i}"><b>${digits.format(monthOf(row + i).d)}</b><i></i></button></div>`).join('');
+      box.append(line);
+    }
+    mark(box, n);
+    return box;
+  }
+  function mark(box, n) { // changes the buttons and keeps them, so a screen reader does not lose its place
+    for (const line of box.children) line.classList.toggle('is-kept', +line.dataset.week === weekOf(n));
+    for (const button of box.querySelectorAll('button')) {
+      const it = +button.dataset.day, many = count(calendar.key(it));
+      button.classList.toggle('is-today', it === now); button.classList.toggle('has-some', many > 0);
+      it === now ? button.setAttribute('aria-current', 'date') : button.removeAttribute('aria-current');
+      button.setAttribute('aria-pressed', it === n); button.tabIndex = it === n ? 0 : -1;
+      button.setAttribute('aria-label', [full(it), it === now && say.isToday, many ? say.some(many) : say.none].filter(Boolean).join(', '));
+    }
+  }
+  function label() {
+    const way = open ? 'month' : 'week';
+    root.dataset.view = way; name.textContent = title(pick); win.parentElement.setAttribute('aria-label', title(pick)); fold.querySelector('span').textContent = open ? say.week : say.month;
+    steps[0].setAttribute('aria-label', say.back[way]); steps[1].setAttribute('aria-label', say.on[way]);
+    const box = grid.children, from = open ? +box[0].dataset.week : weekOf(pick), to = open ? +box[box.length - 1].dataset.week : from;
+    nowButton.hidden = now >= from && now < to + 7;
+  }
+
+  /* ---- Another week or month: the new one comes in from the side it lies on. A quick second press goes on from there. ---- */
+  function paint(way = 0, dx = 0) {
+    stop();
+    const old = grid, high = win.offsetHeight;
+    win.querySelectorAll('.is-leaving').forEach((node) => node.remove());
+    grid = build(pick); shown = monthOf(pick).start; label();
+    if (!old || !way) return win.replaceChildren(grid);
+    win.append(grid);
+    if (still.matches) { old.remove(); return void grid.animate({ opacity: [0, 1] }, 120); }
+    old.classList.add('is-leaving'); old.inert = true; old.getAnimations().forEach((a) => a.cancel()); old.style.transform = '';
+    const far = win.clientWidth * way * side(), go = { duration: 240, easing: EASE };
+    grid.animate({ transform: [`translateX(${far + dx}px)`, 'none'] }, go);
+    old.animate({ transform: [`translateX(${dx}px)`, `translateX(${-far}px)`] }, go).onfinish = () => old.remove();
+    if (win.offsetHeight !== high) win.animate({ height: [`${high}px`, `${win.offsetHeight}px`] }, go);
+  }
+  function move(n, way) { // by a week, or by a month. 31 January goes to 28 February and on to 31 March
+    if (!open) return n + 7 * way;
+    const { y, m } = monthOf(n);
+    return Math.min(day(y, m + way, wish), day(y, m + way + 1, 0));
+  }
+  function step(way, dx) { pick = move(pick, way); if (!open) wish = monthOf(pick).d; paint(way, dx); tell(true); }
+  function choose(n, focus) {
+    const same = open ? monthOf(n).start === shown : weekOf(n) === weekOf(pick), way = Math.sign(n - pick);
+    pick = n; wish = monthOf(n).d;
+    if (same) { mark(grid, pick); label(); } else paint(way);
+    if (focus) grid.querySelector(`[data-day="${pick}"]`).focus({ preventScroll: true });
+    tell(!focus && !same);
+  }
+  function tell(aloud) { if (aloud) said.textContent = `${full(pick)}, ${count(calendar.key(pick)) ? say.some(count(calendar.key(pick))) : say.none}`; onPick(calendar.key(pick)); }
+
+  /* ---- Week and month. One number from 0 to 1 sets the height of the window and the place of the month behind it, so the
+     chosen week glides to the top while the others are cut off. It can turn round half way. ---- */
+  function draw(size) {
+    win.style.height = `${size.row + (size.all - size.row) * part}px`; grid.style.transform = `translateY(${-size.top * (1 - part)}px)`;
+    for (const line of grid.children) if (!line.classList.contains('is-kept')) line.style.opacity = Math.min(1, part * 1.5);
+  }
+  function stop() { // at rest nothing is fixed, so text can grow and the phone can turn
+    cancelAnimationFrame(frame); frame = 0; part = open ? 1 : 0; root.classList.remove('is-moving'); win.style.height = '';
+    if (grid) { grid.style.transform = ''; for (const line of grid.children) line.style.opacity = ''; }
+  }
+  function turn(next) {
+    if (next === open) return;
+    const from = part;
+    if (next && monthOf(pick).start !== shown) paint(); // a day of the neighbouring month was chosen in this week
+    win.querySelectorAll('.is-leaving').forEach((node) => node.remove()); [win, grid].forEach((node) => node.getAnimations().forEach((a) => a.cancel()));
+    open = next; label();
+    if (still.matches) { stop(); return void grid.animate({ opacity: [0, 1] }, 120); }
+    cancelAnimationFrame(frame); root.classList.add('is-moving'); part = from;
+    const kept = grid.querySelector('.is-kept'), size = { row: kept.offsetHeight, top: kept.offsetTop, all: grid.offsetHeight };
+    const to = open ? 1 : 0, time = 300 * Math.max(.5, Math.abs(to - from)), start = performance.now();
+    const tick = (t) => {
+      const u = Math.min(1, Math.max(0, (t - start) / time));
+      part = from + (to - from) * (1 - (1 - u) ** 3);
+      if (u === 1) return stop();
+      draw(size); frame = requestAnimationFrame(tick);
+    };
+    draw(size); frame = requestAnimationFrame(tick);
+  }
+
+  /* ---- Presses and keys ---- */
+  root.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button || !root.contains(button)) return;
+    if (button.dataset.day) choose(+button.dataset.day);
+    else if (button.dataset.way) step(+button.dataset.way);
+    else if (button === fold) turn(!open);
+    else if (button === nowButton) { const had = document.activeElement === button; choose(now, had); if (had) tell(true); }
+  });
+  win.addEventListener('keydown', (event) => { // the arrows follow the screen, so in Hebrew the left one is tomorrow
+    const { y, m } = monthOf(pick), at = weekOf(pick);
+    const to = { ArrowLeft: pick - side(), ArrowRight: pick + side(), ArrowUp: pick - 7, ArrowDown: pick + 7, Home: at, End: at + 6, PageUp: Math.min(day(y, m - 1, wish), day(y, m, 0)), PageDown: Math.min(day(y, m + 1, wish), day(y, m + 2, 0)) }[event.key];
+    if (to === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    const keep = wish; choose(to, true);
+    if (event.key.startsWith('Page')) wish = keep;
+  });
+
+  /* ---- A swipe to the side does what the two arrows do. It leaves the edges of the screen to Back. ---- */
+  win.addEventListener('pointerdown', (event) => {
+    if (drag || event.button > 0 || event.clientX < 20 || event.clientX > innerWidth - 20) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, trail: [] };
+    addEventListener('pointermove', onMove); addEventListener('pointerup', onEnd); addEventListener('pointercancel', onEnd);
+  });
+  function onMove(event) {
+    if (event.pointerId !== drag?.id) return;
+    let dx = event.clientX - drag.x;
+    if (!drag.on) {
+      if (Math.hypot(dx, event.clientY - drag.y) < 10) return;
+      if (Math.abs(event.clientY - drag.y) >= Math.abs(dx)) return forget(); // it is a scroll
+      drag.on = true; drag.x += Math.sign(dx) * 10; dx = event.clientX - drag.x; stop();
+      win.querySelectorAll('.is-leaving').forEach((node) => node.remove()); [win, grid].forEach((node) => node.getAnimations().forEach((a) => a.cancel()));
+    }
+    drag.dx = dx; drag.trail = [...drag.trail.filter((p) => event.timeStamp - p.t < 90), { t: event.timeStamp, x: event.clientX }];
+    const way = -Math.sign(dx) * side();
+    if (way && way !== drag.way) { // the neighbour is drawn only when it comes into view
+      drag.ghost?.remove(); drag.way = way; drag.ghost = build(move(pick, way)); drag.ghost.classList.add('is-leaving'); drag.ghost.inert = true; win.append(drag.ghost);
+    }
+    grid.style.transform = `translateX(${dx}px)`;
+    if (drag.ghost) drag.ghost.style.transform = `translateX(${dx + win.clientWidth * drag.way * side()}px)`;
+  }
+  function onEnd(event) {
+    if (event.pointerId !== drag?.id) return;
+    const { on, dx, way, trail, ghost } = drag, a = trail[0], z = trail[trail.length - 1];
+    forget();
+    if (!on) return;
+    const quiet = (click) => { click.stopPropagation(); click.preventDefault(); }; // the finger was swiping, not choosing
+    win.addEventListener('click', quiet, { capture: true, once: true }); setTimeout(() => win.removeEventListener('click', quiet, true), 50);
+    const speed = z && z.t > a.t && event.timeStamp - z.t < 80 ? (z.x - a.x) / (z.t - a.t) : 0;
+    const far = Math.abs(dx) > win.clientWidth * .35 || (Math.abs(speed) > .35 && Math.sign(speed) === Math.sign(dx));
+    grid.style.transform = ''; ghost?.remove();
+    if (event.type === 'pointerup' && way && far) return step(way, dx);
+    if (!still.matches) grid.animate({ transform: [`translateX(${dx}px)`, 'none'] }, { duration: 200, easing: EASE });
+  }
+  function forget() { drag = null; removeEventListener('pointermove', onMove); removeEventListener('pointerup', onEnd); removeEventListener('pointercancel', onEnd); }
+
+  /* ---- Midnight, and coming back to an app that was left open yesterday ---- */
+  let timer = 0;
+  function watch() {
+    clearTimeout(timer);
+    if (!root.isConnected) return document.removeEventListener('visibilitychange', watch);
+    if (today() !== now) { now = today(); mark(grid, pick); label(); }
+    const t = new Date();
+    timer = setTimeout(watch, new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1) - t + 1000);
+  }
+  document.addEventListener('visibilitychange', watch);
+
+  paint(); watch(); onPick(calendar.key(pick));
+  return {
+    get chosen() { return calendar.key(pick); }, get view() { return open ? 'month' : 'week'; },
+    choose: (key) => choose(calendar.from(key)), show: (next) => turn(next === 'month'),
+    update() { mark(grid, pick); }, // after the data has changed
+  };
 }
 
 /* Settings, springs, drags and the finger that shows a gesture. */
@@ -964,6 +1298,7 @@ const IC = {
   basket: '<path class="f" d="M4 10h16l-1.7 8.4a2 2 0 0 1-2 1.600H7.7a2 2 0 0 1-2-1.6Z"/><path d="m8 10 3-6M16 10l-3-6"/>',
   plot: '<rect class="f" x="4" y="4" width="7" height="16" rx="1.8"/><rect class="f" x="14" y="4" width="6" height="7" rx="1.8"/><rect class="f" x="14" y="14" width="6" height="6" rx="1.8"/>',
   tasks: '<path class="f" d="M6 5h12a1.5 1.5 0 0 1 1.5 1.5v12A1.5 1.5 0 0 1 18 20H6a1.5 1.5 0 0 1-1.5-1.5v-12A1.5 1.5 0 0 1 6 5Z"/><path d="M9 3v4M15 3v4"/><path class="cut" d="m8.7 13.2 2.3 2.3 4.3-4.5"/>',
+  people: '<circle class="f" cx="9" cy="8.5" r="3.5"/><path class="f" d="M2.5 19.5c0-4 2.8-5.5 6.5-5.5s6.5 1.500 6.5 5.5Z"/><path d="M15.5 5.200a3.5 3.5 0 0 1 0 6.600M18 14.500c2.300.7 3.500 2.300 3.5 5"/>',
   camera: '<path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4Z"/><circle cx="12" cy="13" r="3.2"/>', mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M6 12h12"/>',
   back: '<path d="m14.5 5-7 7 7 7"/>', arrow: '<path d="M20 12H4.5M11 5l-7 7 7 7"/>', next: '<path d="m9.5 6 6 6-6 6"/>',
@@ -2060,6 +2395,198 @@ function lookCard(d) {
   playButton(c, ph, f => showLook(f, d));
 }
 
+/* The work days of a shared garden: the week strip as a pattern, and one busy screen that is cleaned up step by step.
+   calendar and weekStrip come from examples/web/week-strip.html. The people are invented and drawn here. */
+const HAIR = {
+  long: c => [`<path fill="${c}" d="M8 25V14a8 8 0 0 1 16 0v11Z"/>`, `<path fill="${c}" d="M9.800 14.500C9.500 8.500 12 6 16 6s6.500 2.500 6.200 8.500c-1.800-1-3.700-2.700-4.700-5-1.400 2.600-4.300 4.500-7.700 5Z"/>`],
+  short: c => ['', `<path fill="${c}" d="M9.600 14C8.600 7.800 11.500 5 16 5s7.400 2.800 6.400 9c-.7-2-1.500-3.200-2.700-4-2.300.9-5.200.9-7.400 0-1.200.8-2 2-2.700 4Z"/>`],
+  curly: c => ['', `<g fill="${c}"><circle cx="10.800" cy="11" r="3"/><circle cx="13" cy="7.800" r="3.200"/><circle cx="17" cy="6.800" r="3.300"/><circle cx="20.600" cy="9" r="3"/><circle cx="21.800" cy="12.200" r="2.300"/></g>`],
+  bun: c => [`<circle cx="16" cy="4.600" r="3" fill="${c}"/>`, `<path fill="${c}" d="M9.800 13.500C9.300 8.300 12 6 16 6s6.700 2.300 6.200 7.500C20.500 11 18.500 9.800 16 9.800s-4.500 1.200-6.200 3.700Z"/>`],
+  beard: c => ['', `<path fill="${c}" d="M9.800 13c-.6-5.400 2-7.800 6.200-7.800s6.800 2.400 6.200 7.800c-.8-2-1.700-3-2.900-3.600h-6.600c-1.200.6-2.100 1.600-2.900 3.600Z"/><path fill="${c}" d="M10.300 15.500c.3 4.600 2.500 6.700 5.700 6.700s5.400-2.100 5.700-6.700c-1.500 1.700-3.400 2.200-5.700 2.200s-4.200-.5-5.700-2.200Z"/>`],
+};
+const PEOPLE = {
+  noa: { n: ['Noa', 'נועה'], look: ['#a9d3c0', '#1f6650', '#c79a80', 'long', '#33261f'] }, tom: { n: ['Tom', 'תום'], look: ['#b9d6ea', '#27597c', '#d8b7a3', 'short', '#6b5140'] },
+  dana: { n: ['Dana', 'דנה'], look: ['#cdc4ec', '#4f4391', '#8d644f', 'curly', '#241c1a'] }, eli: { n: ['Eli', 'אלי'] },
+  maya: { n: ['Maya', 'מאיה'], look: ['#b4dde0', '#1b6c74', '#b58769', 'bun', '#2a2220'] }, omar: { n: ['Omar', 'עומר'], look: ['#c3dcb8', '#3f6b34', '#a87a5e', 'beard', '#221b19'] }, ruth: { n: ['Ruth', 'רות'] },
+};
+const person = id => (PEOPLE[id] ? t(...PEOPLE[id].n) : t('You', 'אני'));
+const portrait = id => {
+  const p = PEOPLE[id]; if (!p || !p.look) return `<b class="ini ini-${id}">${person(id)[0]}</b>`;
+  const [ground, shirt, skin, hair, dye] = p.look, [behind, front] = HAIR[hair](dye);
+  return `<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="${ground}"/>${behind}<path fill="${skin}" d="M13.200 18h5.600v6h-5.600Z"/><path fill="${shirt}" d="M4.500 33c0-7 3.500-9.800 8.300-10.300 1.700 1.700 4.700 1.700 6.400 0 4.800.5 8.300 3.300 8.300 10.300Z"/><ellipse cx="16" cy="14.300" rx="5.900" ry="6.700" fill="${skin}"/>${front}<path d="M13.600 14.300v.4M18.400 14.300v.4" stroke="#231a17" stroke-width="1.300" stroke-linecap="round"/></svg>`;
+};
+const listOf = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} ${rtl() ? 'ו' : 'and '}${a[a.length - 1]}`);
+const faces = who => {
+  const more = who.length > 3 ? who.length - 3 : 0, said = who.slice(0, more ? 3 : 9).map(person);
+  if (more) said.push(rtl() ? `־${more} נוספים` : `${more} more`);
+  return `<span class="faces" role="img" aria-label="${t('Coming', 'מגיעים')}: ${listOf(said)}">${who.slice(0, 3).map(id => `<i>${portrait(id)}</i>`).join('')}${more ? `<i class="rest" dir="ltr">+${more}</i>` : ''}</span>`;
+};
+
+/* Jobs lie around today in a rhythm of two weeks, so the demo is never out of date and has empty days too. */
+const WORK = [
+  { n: ['Water the beans', 'השקיית הפול'], at: ['08:00', '08:45'], where: ['Bed 4', 'ערוגה 4'], who: ['noa', 'tom', 'dana', 'eli', 'maya'] },
+  { n: ['Build a compost box', 'בניית ארגז קומפוסט'], at: ['10:00', '12:00'], where: ['By the shed', 'ליד המחסן'], who: ['omar', 'ruth'] },
+  { n: ['Plant out the leeks', 'שתילת הכרישות'], at: ['16:30', '17:30'], where: ['Bed 2', 'ערוגה 2'], who: ['maya', 'tom', 'ruth', 'noa'] },
+  { n: ['Mend the back fence', 'תיקון הגדר האחורית'], at: ['09:00', '11:00'], where: ['By the gate', 'ליד השער'], who: ['dana', 'omar', 'eli'] },
+  { n: ['Pick the courgettes', 'קטיף הקישואים'], at: ['17:00', '18:00'], where: ['Bed 3', 'ערוגה 3'], who: ['tom', 'dana'] },
+];
+const RHYTHM = { 0: [0, 1, 2], 1: [3], 4: [4, 0], 6: [1], 8: [2], 11: [3, 4], 13: [0] };
+const jobsOn = (key, added = {}) => [...(RHYTHM[(((calendar.from(key) - calendar.today()) % 14) + 14) % 14] || []).map(i => WORK[i]), ...(added[key] || [])];
+const jobName = j => (typeof j.n === 'string' ? j.n : t(...j.n));
+const hours = j => (j.at[1] ? `<bdi>${j.at[0]}</bdi> ${t('to', 'עד')} <bdi>${j.at[1]}</bdi>` : `<bdi>${j.at[0]}</bdi>`);
+const jobsText = n => (rtl() ? (n === 1 ? 'עבודה אחת' : `${n} עבודות`) : n === 1 ? '1 job' : `${n} jobs`);
+const longDay = (key, o = { weekday: 'long', day: 'numeric', month: 'long' }) => new Intl.DateTimeFormat(rtl() ? 'he' : 'en-GB', { timeZone: 'UTC', ...o }).format(calendar.date(calendar.from(key)));
+const emptyDay = (key, added) => {
+  let next = null; for (let i = 1, n = calendar.from(key); i < 15 && !next; i++) if (jobsOn(calendar.key(n + i), added).length) next = calendar.key(n + i);
+  return `<div class="freeday"><p>${t('Nothing planned on this day.', 'אין עבודות ביום הזה.')}</p>${next ? `<button class="btn btn-soft" data-next="${next}"><span>${t('Next', 'הבא')}: ${longDay(next)}</span></button>` : ''}</div>`;
+};
+const strip = (ph, root, o) => weekStrip(root, {
+  locale: rtl() ? 'he' : 'en-GB', chosen: ph.day,
+  words: rtl() ? { month: 'חודש', week: 'שבוע', today: 'היום', isToday: 'היום', none: 'אין עבודות', some: jobsText, back: { week: 'השבוע הקודם', month: 'החודש הקודם' }, on: { week: 'השבוע הבא', month: 'החודש הבא' } } : { some: jobsText, none: 'no jobs' }, ...o,
+});
+
+define({
+  slug: 'week-strip', group: 'core', name: 'Week strip', ios: 'No system part. The nearest is the graphical date picker', android: 'No system part. The nearest is the date picker',
+  use: 'A list that belongs to one day: work days, classes, bookings, a diary.',
+  avoid: 'Picking one far date in a form. That is the system date picker, or a field to type in.',
+  hint: { ios: 'Press a day, swipe the week, then press Month', android: 'Press a day, swipe the week, then press Month' },
+  setup(ph) {
+    ph.view.classList.add('with-cal');
+    ph.view.innerHTML = nav({ title: t('Work days', 'ימי עבודה') }) + `<div class="body"><div class="cal"><section class="week" aria-label="${t('Calendar', 'לוח שנה')}"></section></div><h5>${t('Jobs', 'עבודות')}</h5><div class="jobs"></div></div>`;
+    const box = ph.$('.jobs');
+    ph.strip = strip(ph, ph.$('.week'), {
+      count: key => jobsOn(key).length,
+      onPick: key => { ph.day = key; const list = jobsOn(key); box.innerHTML = list.length ? list.map(j => `<article class="jobc"><b>${jobName(j)}</b><small>${hours(j)}, ${t(...j.where)}</small>${faces(j.who)}</article>`).join('') : emptyDay(key); },
+    });
+    box.addEventListener('click', e => { const b = e.target.closest('[data-next]'); if (b) { ph.strip.choose(b.dataset.next); ph.$('.week-day[aria-pressed=true]').focus({ preventScroll: true }); } });
+  },
+  async show(f) {
+    const on = n => `.week-days:not(.is-leaving) [data-day="${calendar.today() + n}"]`; f.ph.strip.choose(calendar.key(calendar.today()));
+    await f.drag('.week-win', -190 * side(), 0, 420, { fx: rtl() ? .2 : .8 }); await f.rest(700); await f.tap('.week-fold'); await f.rest(1000); await f.tap(on(8)); await f.rest(700); await f.tap('.week-fold'); await f.rest(900); await f.tap('.week-now'); await f.rest(400);
+  },
+  end: ph => ph.strip.view === 'week' && ph.strip.chosen === calendar.key(calendar.today()),
+});
+
+/* ---- Clean up a screen ----
+   One screen that holds both versions of each part. data-until and data-from say at which change a part goes or comes. */
+const CHANGES = [
+  ['A first draft', 'Nothing here is broken, but everything is equally loud, so people have to read it all to find the next job.'],
+  ['Space and corners', 'The calendar now uses the full width with a rounder corner, and the cards move closer together, so the eye sees two groups.', ['.cal', '.jobc']],
+  ['The week first', 'One week is enough for most visits, so the jobs move up, and the month is one press away together with the arrows and Today.', ['.week']],
+  ['Marks that mean something', 'A dot now means there is work on that day, and a word for the place replaces colour stripes that nobody could explain.', ['.week [role=grid]', '.meta']],
+  ['Say it once', 'The calendar already shows the date, so the heading says what the list is and the cards keep only the time.', ['.jobs-h h5', '.meta']],
+  ['The action beside its subject', 'The round plus covered a card and did not say what it adds, so a small button with a word now sits with the chosen day.', ['.week-add']],
+  ['Faces and a number', 'Up to three faces and then a number show who is coming, where the old line only counted people.', ['.faces']],
+  ['A bell with two states', 'The bell is now a switch for reminders, filled when it is on and crossed out when it is off, so it does not need a red dot.', ['.bell']],
+  ['Names on the tabs', 'The four icons now come from one set, the active one is filled, and each place shows its name.', ['.tabs']],
+];
+const LAST = CHANGES.length - 1;
+
+function setupClean(ph) {
+  const st = ph.clean || (ph.clean = { step: 0, added: {}, remind: true }), places = [['beds', 'plot', t('Beds', 'ערוגות')], ['work', 'tasks', t('Work', 'עבודה')], ['harvest', 'basket', t('Harvest', 'יבול')], ['people', 'people', t('People', 'אנשים')]];
+  st.tab = 'work'; ph.view.classList.add('has-tabs', 'clean', 'with-cal');
+  ph.view.innerHTML = `${nav({ title: '', tools: `<button class="ib bell-old" data-until="7" aria-label="${t('Notifications', 'התראות')}">${icon('bell')}<em></em></button><button class="ib bell" data-from="7" data-do="bell" aria-label="${t('Remind me an hour before', 'תזכורת שעה לפני')}"></button>` })}
+    <div class="body body-work"><div class="cal" data-k><section class="week" aria-label="${t('Work calendar', 'לוח העבודה')}"><button class="week-add" data-from="5" data-do="add">${icon('plus')}${t('Add job', 'עבודה חדשה')}</button></section></div>
+    <div class="jobs-h" data-k><h5 data-until="4"></h5><small data-until="4"></small><h5 data-from="4">${t('Jobs', 'עבודות')}</h5></div><div class="jobs"></div></div><div class="body body-other" hidden></div>
+    <button class="fab-old" data-until="5" data-do="add" aria-label="${t('Add', 'הוספה')}">${icon('plus')}</button>
+    <nav class="tabs-old" data-until="8" aria-label="${t('Sections', 'אזורים')}">${places.map(([id, ic, label]) => `<button data-old="${id}" aria-label="${label}">${icon(ic)}</button>`).join('')}</nav>
+    <div data-from="8">${tabBar(places.map(([id, ic, label]) => ({ id, icon: ic, label })), 'work')}</div>`;
+  const work = ph.$('.body-work'), other = ph.$('.body-other'), box = ph.$('.jobs'), bell = ph.$('.bell'), list = key => jobsOn(key, st.added);
+  const sync = () => { ph.$$('[data-until]').forEach(n => { n.hidden = st.step >= +n.dataset.until || (n.matches('.fab-old,.bell-old') && st.tab !== 'work'); }); ph.$$('[data-from]').forEach(n => { n.hidden = st.step < +n.dataset.from || (n === bell && st.tab !== 'work'); }); for (let i = 1; i <= LAST; i++) ph.view.classList.toggle('s' + i, st.step >= i); };
+  const ring1 = () => { bell.setAttribute('aria-pressed', st.remind); bell.innerHTML = icon(st.remind ? 'bell' : 'belloff'); };
+  const paint = key => {
+    ph.day = key; const jobs = list(key);
+    ph.$('.jobs-h h5').textContent = longDay(key, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); ph.$('.jobs-h small').textContent = jobsText(jobs.length);
+    box.innerHTML = jobs.length ? jobs.map((j, i) => `<article class="jobc" data-k><i class="stripe stripe-${i % 3}" data-until="3"></i><b dir="auto">${jobName(j)}</b><small class="meta"><span data-until="4">${longDay(key, { day: 'numeric', month: 'short', year: 'numeric' })}, </span>${hours(j)}<span data-from="3">, ${t(...j.where)}</span></small><small class="heads" data-until="6">${icon('people')}${rtl() ? `${j.who.length} משתתפים` : `${j.who.length} participant${j.who.length === 1 ? '' : 's'}`}</small><span data-from="6">${faces(j.who)}</span></article>`).join('') : emptyDay(key, st.added);
+    sync();
+  };
+  ring1(); ph.$('.nav-t').textContent = t('Work days', 'ימי עבודה');
+  const week = ph.strip = strip(ph, ph.$('.week'), { view: st.step < 2 ? 'month' : 'week', count: key => list(key).length, onPick: paint });
+  const place = tabs(ph, id => go(id));
+  ph.replace = () => { if (st.step >= 8) place(true); };
+  function go(id) {
+    st.tab = id; const [, , label] = places.find(p => p[0] === id), pages = gardenPages();
+    ph.$$('.tabs-old button').forEach(b => (b.dataset.old === id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'))); ph.$$('.tabs [data-tab]').forEach(b => (b.dataset.tab === id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+    work.hidden = id !== 'work'; other.hidden = !work.hidden; ph.view.classList.toggle('is-away', id !== 'work'); ph.$('.nav-t').textContent = id === 'work' ? t('Work days', 'ימי עבודה') : label; sync();
+    if (!other.hidden) { other.scrollTop = 0; other.innerHTML = `<ul class="list">${id === 'people' ? Object.keys(PEOPLE).map(p => `<li><div class="row"><span class="pic pic-face">${portrait(p)}</span><span class="row-m"><b>${person(p)}</b><small>${jobsText(WORK.filter(j => j.who.includes(p)).length)}</small></span></div></li>`).join('') : pages[id === 'beds' ? 'beds' : 'log']()}</ul>`; }
+  }
+  go('work'); if (st.step >= 8) place(true);
+  ph.view.addEventListener('click', e => { const o = e.target.closest('[data-old]'), n = e.target.closest('[data-next]'); if (o) go(o.dataset.old); if (n) { week.choose(n.dataset.next); ph.$('.week-day[aria-pressed=true]').focus({ preventScroll: true }); } });
+  act(ph.view, {
+    bell: () => { st.remind = !st.remind; ring1(); buzz(ph, 'tick'); if (!calm()) enter($('svg', bell), [{ transform: 'rotate(-12deg)' }, { transform: 'rotate(9deg)', offset: .5 }, { transform: 'none' }], 320); },
+    add: () => newJob(ph, ph.day, job => { (st.added[ph.day] = st.added[ph.day] || []).push(job); week.update(); paint(ph.day); say(`${t('Added', 'נוסף')}: ${jobName(job)}`); const c = box.lastElementChild; c.scrollIntoView({ block: 'nearest' }); enter(c, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], 260); }),
+  });
+  ph.toStep = (n, quiet) => {
+    const from = st.step; if (st.tab !== 'work') go('work'); if (n === from) return; ph.$$('.changed').forEach(s => s.remove());
+    const parts = ph.$$('[data-k]'), was = parts.map(p => [p.getBoundingClientRect(), getComputedStyle(p).borderRadius]);
+    st.step = n; sync(); week.show(n < 2 ? 'month' : 'week'); if (n >= 8) place(true); if (Math.abs(n - from) > 1) work.scrollTop = 0;
+    if (calm()) enter(ph.view, []);
+    else {
+      parts.forEach((p, i) => {
+        const [r, round] = was[i], q = p.getBoundingClientRect(), dx = Math.max(0, (q.width - r.width) / 2), now = getComputedStyle(p).borderRadius, dy = r.top - q.top; if (!q.height || !r.height) return;
+        if (Math.abs(dy) > .5 || dx || round !== now) p.animate([{ transform: `translateY(${dy}px)`, clipPath: `inset(0 ${dx}px 0 ${dx}px round ${round})` }, { transform: 'none', clipPath: `inset(0 0 0 0 round ${now})` }], { duration: 340, easing: 'cubic-bezier(.22,1,.36,1)' });
+      });
+      ph.$$(n > from ? `[data-from="${n}"]` : `[data-until="${from}"]`).forEach(p => { if (!p.hidden) enter(p, [{ opacity: 0 }, { opacity: 1 }], 260); });
+    }
+    if (!quiet && n === from + 1) ph.later(() => { if (st.step === n) spots(ph, CHANGES[n][2]); }, calm() ? 0 : 380);
+  };
+}
+/* A thin line round what has just changed. It goes by itself. */
+function spots(ph, names) {
+  const s = ph.screen.getBoundingClientRect();
+  names.flatMap(n => ph.$$(n)).filter(n => n.checkVisibility()).forEach(n => {
+    const r = n.getBoundingClientRect(), flat = n.matches('.meta,h5'), pad = n.matches('.cal,.jobc,.tabs,.week,[role=grid]') ? 0 : flat ? 7 : 4, up = flat ? 2 : pad, l = Math.max(3, r.left - s.left - pad), top = r.top - s.top - up; if (r.bottom - s.top > s.height - 84 && !n.matches('.tabs')) return;
+    const round = parseFloat(getComputedStyle(n).borderBottomLeftRadius) || 12, e = make(`<i class="changed" style="left:${l}px;top:${top}px;width:${Math.min(s.width - 3, r.right - s.left + pad) - l}px;height:${r.height + 2 * up}px;border-radius:${n.matches('.cal,.week') ? 26 : flat ? 9 : Math.min(r.height / 2 + pad, round + pad)}px"></i>`);
+    ph.screen.append(e); enter(e, [{ opacity: 0 }, { opacity: 1 }], 160); ph.later(() => leave(e, [{ opacity: 1 }, { opacity: 0 }], 260), 1500);
+  });
+}
+function newJob(ph, key, add) {
+  const kb = ph.kb || keyboard(ph), times = ['08:00', '10:00', '16:00', '18:00']; let at = times[1];
+  const pick = () => segs('at', times.map(v => [v, v]), at, t('Start', 'התחלה'));
+  const s = sheet(ph, {
+    title: t('New job', 'עבודה חדשה'), cancel: t('Cancel', 'ביטול'), done: t('Add', 'הוספה'), focus: '#cjob',
+    html: `<p class="lead">${longDay(key)}</p><label class="field"><span>${t('What needs doing?', 'מה צריך לעשות?')}</span><input id="cjob" dir="auto" autocomplete="off" maxlength="32"><em class="err" id="cerr" hidden>${icon('alert')}${t('Write a few words first', 'צריך לכתוב כמה מילים')}</em></label><div class="field"><span>${t('Start', 'התחלה')}</span><div class="jobat">${pick()}</div></div>`,
+    onDone: el => {
+      const i = $('#cjob', el), v = i.value.trim();
+      if (!v) { $('#cerr', el).hidden = false; i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', 'cerr'); i.focus({ preventScroll: true }); return false; }
+      add({ n: esc(v), at: [at], where: ['The garden', 'הגינה'], who: ['me'] }); return true;
+    },
+    onClose: () => kb.hide(),
+  });
+  const i = $('#cjob', s.el), o = () => ({ type: 'text', ret: t('Done', 'סיום'), onRet: () => i.blur() }); kb.bind(i, o); if (document.activeElement === i) kb.show(i, o());
+  i.addEventListener('input', () => { if (i.value.trim()) { $('#cerr', s.el).hidden = true; i.removeAttribute('aria-invalid'); } });
+  s.el.addEventListener('click', e => { const b = e.target.closest('[data-seg=at]'); if (!b) return; at = b.dataset.v; const had = b === document.activeElement; $('.jobat', s.el).innerHTML = pick(); if (had) $('.jobat [aria-checked=true]', s.el).focus({ preventScroll: true }); });
+  arrows(s.el);
+}
+
+/* The panel beside the phone */
+const cleanPhone = new Phone($('#cleanPhone'), { slug: 'clean-up', setup: setupClean });
+(() => {
+  const list = $('#cleanList'), back = $('#cleanBack'), next = $('#cleanNext'), play = $('#cleanPlay'); let run = 0;
+  list.innerHTML = CHANGES.slice(1).map(([name], i) => `<li><button data-go="${i + 1}"><i>${icon('check')}</i><span>${name}</span></button></li>`).join('');
+  const go = (n, quiet) => {
+    n = clamp(n, 0, LAST); cleanPhone.toStep(n, quiet);
+    $('#cleanN').textContent = n === 0 ? 'Before' : n === LAST ? `Change ${n} of ${LAST}, the screen after` : `Change ${n} of ${LAST}`; $('#cleanH').textContent = CHANGES[n][0]; $('#cleanP').textContent = CHANGES[n][1];
+    back.disabled = n === 0; next.disabled = n === LAST;
+    $$('#cleanup [data-go]').forEach(b => { const v = +b.dataset.go; if (b.closest('ol')) { b.classList.toggle('is-in', v <= n); v === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); } else b.setAttribute('aria-pressed', v === n); });
+  };
+  const halt = () => { run++; play.classList.remove('is-on'); };
+  $('#cleanup').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { halt(); go(+b.dataset.go); aim(+b.dataset.go === LAST ? 0 : +b.dataset.go); } });
+  /* On a phone the panel stays at the bottom, so the page moves until the changed part is in view */
+  const aim = n => {
+    const dock = $('.clean-dock'); if (innerWidth > 860 || getComputedStyle(dock).position !== 'sticky') return;
+    const r = cleanPhone.el.getBoundingClientRect(), by = n === LAST ? r.bottom - (innerHeight - dock.offsetHeight) + 12 : r.top - 80; if (Math.abs(by) > 8) scrollBy({ top: by, behavior: calm() ? 'auto' : 'smooth' });
+  };
+  back.onclick = () => { halt(); go(cleanPhone.clean.step - 1); aim(cleanPhone.clean.step); if (back.disabled) next.focus({ preventScroll: true }); }; next.onclick = () => { halt(); go(cleanPhone.clean.step + 1); aim(cleanPhone.clean.step); if (next.disabled) back.focus({ preventScroll: true }); };
+  cleanPhone.screen.addEventListener('pointerdown', e => { if (e.isTrusted) halt(); }, true);
+  play.onclick = async () => {
+    halt(); const me = run; play.classList.add('is-on'); cleanPhone.day = undefined; cleanPhone.clean = null; cleanPhone.render(); go(0); await face(cleanPhone); await wait(900);
+    for (let n = 1; n <= LAST && me === run; n++) { go(n); aim(n); await wait(2600); }
+    if (me !== run) return; aim(0); await wait(500); await cleanPhone.finger.play(async f => { await f.tap('.week-fold'); await f.rest(1200); await f.tap('.week-fold'); await f.rest(500); }); if (me === run) halt();
+  };
+  go(0);
+})();
+
 /* The page around the phones: menu, settings, cards. */
 const playButton = (c, ph, show) => {
   $('[data-play]', c).onclick = async e => { const b = e.currentTarget; ph.render(); b.classList.add('is-on'); await face(ph); try { await ph.finger.play(show); } finally { b.classList.remove('is-on'); } };
@@ -2099,7 +2626,7 @@ $('#heroPlay').onclick = async () => {
 
 /* Menu */
 const menuEl = $('#menu'), menuBtn = $('#menuBtn'), setBtn = $('#setBtn'), setEl = $('#settings');
-menuEl.innerHTML = `<div class="menu-g"><a class="menu-t" href="#garden">Garden app</a></div>` + [['feedback', 'Feedback'], ['core', 'Core']].map(([g, n]) => `<div class="menu-g"><a class="menu-t" href="#${g}">${n}</a><ul>${byGroup(g).map(d => `<li><a href="#${d.slug}">${d.name}</a></li>`).join('')}</ul></div>`).join('') + `<div class="menu-g menu-looks"><a class="menu-t" href="#looks">Tab bar looks</a><ul>${LOOKS.map(d => `<li><a href="#look-${d.slug}">${d.name}</a></li>`).join('')}</ul></div>`;
+menuEl.innerHTML = `<div class="menu-g menu-0"><a class="menu-t" href="#garden">Garden app</a><a class="menu-t" href="#cleanup">Clean up a screen</a></div>` + [['feedback', 'Feedback'], ['core', 'Core']].map(([g, n]) => `<div class="menu-g"><a class="menu-t" href="#${g}">${n}</a><ul>${byGroup(g).map(d => `<li><a href="#${d.slug}">${d.name}</a></li>`).join('')}</ul></div>`).join('') + `<div class="menu-g menu-looks"><a class="menu-t" href="#looks">Tab bar looks</a><ul>${LOOKS.map(d => `<li><a href="#look-${d.slug}">${d.name}</a></li>`).join('')}</ul></div>`;
 const flip = (btnEl, box, on) => { btnEl.setAttribute('aria-expanded', on); if (box === menuEl) box.hidden = !on; else box.classList.toggle('is-open', on); };
 const shutAll = () => { flip(menuBtn, menuEl, false); flip(setBtn, setEl, false); };
 menuBtn.onclick = () => { const on = menuEl.hidden; shutAll(); flip(menuBtn, menuEl, on); };

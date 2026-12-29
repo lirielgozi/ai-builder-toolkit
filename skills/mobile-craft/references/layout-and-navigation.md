@@ -1,7 +1,7 @@
 # Layout and navigation
 
 Read this for a new app or a new screen. Contents: [Places](#choose-the-places) · [Back](#back) ·
-[One screen](#one-screen) · [Reach](#reach) · [Safe areas](#safe-areas) · [Rows](#lists-and-rows) ·
+[One screen](#one-screen) · [Reach](#reach) · [Safe areas](#safe-areas) · [Rows](#lists-and-rows) · [List and detail](#list-and-detail-screens) ·
 [Sheets, alerts, full screens](#sheet-alert-or-full-screen) · [Wide and folding](#landscape-tablets-and-folding-phones)
 
 ## Choose the places
@@ -41,6 +41,10 @@ choose from. Take the system bar unless the brand or a web app calls for a drawn
 - One reason for the screen, and one prominent button. The others are quieter in style, not smaller.
 - The first screen opens on content or on the first real task. A returning person sees what changed.
 - Margins of 16 and spacing in steps of 4 and 8 are a safe start for both platforms. The margin is a judgement.
+- **Closer means together.** Leave 4 between lines of one item, 8 between items of one group and 24 between groups. When all gaps are
+  the same, nobody sees the groups.
+- **Larger things have larger corners:** about 28 for a sheet or a calendar, 20 for a card, 14 for a small button. A corner inside
+  another is smaller by the gap between them.
 - Content decides the density. If only three things fit on a phone, check the padding first.
 - Pictures and colour may fill the width. Reading text may not touch the edges.
 
@@ -78,6 +82,23 @@ buttons stay inside the insets.
 - On iOS a chevron says that it goes deeper. Android rows usually have none.
 - Let titles wrap to two lines before you cut them. Cutting hides the part that differs.
 - Sort by what people look for: next, newest, nearest. Say which one it is.
+
+## List and detail screens
+
+- **Say a thing once.** If a `week-strip` shows the date, the heading below says what the list is, such as "Jobs", and the rows leave
+  the date out. The same goes for a name in the title and again in each row.
+- **Put the action beside its subject.** A button that adds to the chosen day sits by the calendar, small and with a word: "Add job". It
+  is still the one main action of the screen, so the floating button or the plus in the toolbar goes.
+- **A mark must mean something.** A dot on every day or a colour stripe on every row says nothing. Give it a meaning people can check
+  and a word or a key, or leave it out.
+- **Faces show who is in it.** At most three, overlapped a little, each with a ring in the colour of the surface, then "+4". Initials when
+  there is no picture. The row is one stop for a screen reader: "Coming: Noa, Tom, Dana and 4 more". Leave it out where people do
+  not matter to the decision, never invent faces, and show who comes only to those who may know.
+- **A bell or another switch in a bar** shows both states by shape: filled when on, crossed out when off. Its name stays the same,
+  "Remind me an hour before", and the state is set in code, `aria-pressed` on the web and `accessibilityState` in React Native.
+- **One set of outlined icons** with one line weight, and the filled version for the active place. Names stay under the tabs.
+
+The demo has such a screen before and after, under "Clean up a screen" in `demo/index.html`.
 
 ## Sheet, alert or full screen
 

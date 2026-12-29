@@ -20,6 +20,7 @@ colours, the insets, the switch and the message with Undo. Replace its colours w
 | `tab-bar.html` | Links with addresses, so Back works |
 | `tab-bar-looks.html` | Ten looks for that bar, chosen with `data-look`. Add `?look=glass` to the address to try one. Copy the shared part and one look. The demo page is built from this file, so run `demo/build.py` after a change |
 | `undo-snackbar.html` | Shows how to use `undo-snackbar.js` |
+| `week-strip.html` | A week that opens into the month. Add `?lang=he` for Hebrew or `?day=2028-02-29` for a day. Copy the parts between the `week-css` and `week-js` marks. The demo page is built from this file too |
 
 There is no file for `dynamic-island` and `live-activity`, because a website cannot do them. There is none for
 `shake-to-undo` either. An iPhone asks people for motion access first, which costs more than a visible Undo.

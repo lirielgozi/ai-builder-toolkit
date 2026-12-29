@@ -5,6 +5,7 @@ const IC = {
   basket: '<path class="f" d="M4 10h16l-1.7 8.4a2 2 0 0 1-2 1.600H7.7a2 2 0 0 1-2-1.6Z"/><path d="m8 10 3-6M16 10l-3-6"/>',
   plot: '<rect class="f" x="4" y="4" width="7" height="16" rx="1.8"/><rect class="f" x="14" y="4" width="6" height="7" rx="1.8"/><rect class="f" x="14" y="14" width="6" height="6" rx="1.8"/>',
   tasks: '<path class="f" d="M6 5h12a1.5 1.5 0 0 1 1.5 1.5v12A1.5 1.5 0 0 1 18 20H6a1.5 1.5 0 0 1-1.5-1.5v-12A1.5 1.5 0 0 1 6 5Z"/><path d="M9 3v4M15 3v4"/><path class="cut" d="m8.7 13.2 2.3 2.3 4.3-4.5"/>',
+  people: '<circle class="f" cx="9" cy="8.5" r="3.5"/><path class="f" d="M2.5 19.5c0-4 2.8-5.5 6.5-5.5s6.5 1.500 6.5 5.5Z"/><path d="M15.5 5.200a3.5 3.5 0 0 1 0 6.600M18 14.500c2.300.7 3.500 2.300 3.5 5"/>',
   camera: '<path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4Z"/><circle cx="12" cy="13" r="3.2"/>', mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M6 12h12"/>',
   back: '<path d="m14.5 5-7 7 7 7"/>', arrow: '<path d="M20 12H4.5M11 5l-7 7 7 7"/>', next: '<path d="m9.5 6 6 6-6 6"/>',

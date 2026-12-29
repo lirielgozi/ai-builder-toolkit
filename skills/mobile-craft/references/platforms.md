@@ -66,6 +66,7 @@ for the version you build with, and compile it. "By hand" means that no ready pa
 | `one-time-code` | `textContentType(.oneTimeCode)` | `ContentType.SmsOtpCode` in `semantics` | `AutofillHints.oneTimeCode` |
 | `keyboard-form` | `FocusState`, `submitLabel`, `scrollDismissesKeyboard` | `imePadding`, `KeyboardOptions` with an `imeAction` | `Scaffold`, with `resizeToAvoidBottomInset`, and `AutofillGroup` |
 | `permission-ask` | The framework's own request, such as `requestAuthorization` for notifications. `openSettingsURLString` for "no" | `rememberLauncherForActivityResult` with `RequestPermission`, `shouldShowRequestPermissionRationale`, `ACTION_APPLICATION_DETAILS_SETTINGS` | None in the framework. A plugin |
+| `week-strip` | By hand. The nearest is `DatePicker` with `datePickerStyle(.graphical)`, or `UICalendarView` from UIKit, which can mark days | By hand, with `HorizontalPager`. The nearest is `DatePicker` | By hand, with `PageView`. The nearest is `CalendarDatePicker` |
 | `loading-empty-error-offline` | `ProgressView`, `redacted`, `ContentUnavailableView`, `NWPathMonitor` | `CircularProgressIndicator`, `ConnectivityManager` with a `NetworkCallback` | `CircularProgressIndicator`. The connection needs a plugin |
 
 SwiftUI has ready row actions for screen readers in `accessibilityAction`, Compose in `customActions`, Flutter in `Semantics`. Use

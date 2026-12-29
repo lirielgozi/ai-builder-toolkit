@@ -10,10 +10,11 @@ file has the rules they share.
 | Swipe a row | The same action in the row's "more" button or on the detail screen |
 | Swipe down to close | Close or Cancel |
 | Pull to refresh | Automatic refresh, and a button where it matters |
+| Pull a calendar open | A button with the word Month or Week |
 | Hold | A "more" or Edit button |
 | Pinch | Plus and minus, or a double tap |
 | Drag to reorder | Move earlier and Move later |
-| Swipe between pages | Dots or arrows that can be pressed |
+| Swipe between pages or weeks | Dots or arrows that can be pressed |
 | Shake | Undo as a button, and a switch that turns shaking off |
 
 WCAG asks for most of this: a simple press instead of paths and several fingers (2.5.1), a way without dragging (2.5.7), a control

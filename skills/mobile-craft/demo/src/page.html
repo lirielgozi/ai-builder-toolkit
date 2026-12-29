@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Phone patterns to tap, for iPhone and Android | mobile-craft</title>
-<meta name="description" content="Seventeen phone patterns and ten tab bar looks in drawn phones you can use with a finger, a mouse or a keyboard, each with its name and when to use it.">
+<meta name="description" content="Eighteen phone patterns, ten tab bar looks and one screen cleaned up step by step, in drawn phones you can use with a finger, a mouse or a keyboard, each with its name and when to use it.">
 <meta name="theme-color" content="#f3f7f5">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='7' y='2' width='18' height='28' rx='5' fill='%230b6b45'/%3E%3Cpath d='M12 26h8' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <!-- ui-craft-ignore-file: missing-og-image. This page is opened from disk and has no public address. -->
@@ -31,8 +31,8 @@
 <main id="main" tabindex="-1">
   <section class="hero" id="garden">
     <div class="hero-t">
-      <h1>Seventeen phone patterns you can press, swipe and hold</h1>
-      <p class="hero-p">Each one works the iPhone way and the Android way. The large phone runs a small garden app that uses many of them together. One of them, the tab bar, also comes in <a href="#looks">ten looks</a>.</p>
+      <h1>Eighteen phone patterns you can press, swipe and hold</h1>
+      <p class="hero-p">Each one works the iPhone way and the Android way. The large phone runs a small garden app that uses many of them together. One of them, the tab bar, also comes in <a href="#looks">ten looks</a>. And you can <a href="#cleanup">clean up a busy screen</a> one change at a time.</p>
       <h2 class="try-h">Try this in the garden app</h2>
       <ol class="try" id="try"></ol>
       <div class="hero-b"><button class="pmain" id="heroPlay">Show me</button><button class="pquiet" id="heroReset">Reset</button></div>
@@ -47,7 +47,18 @@
     <header class="band-h"><h2 id="h-core">Core</h2><p>The parts nearly every app needs. These are used all day, so they stay quick and quiet.</p></header>
     <div class="grid2" id="g-core"></div>
   </section>
-  <section class="band" id="looks" aria-labelledby="h-looks">
+  <section class="band" id="cleanup" aria-labelledby="h-cleanup">
+    <header class="band-h"><h2 id="h-cleanup">Clean up a screen</h2><p>The work days of a shared garden, first as a quick draft and then after eight changes. Go through them one at a time. The screen works at every step, so try it.</p></header>
+    <div class="clean-g">
+      <div class="clean-p"><div class="pseg clean-sw" role="group" aria-label="Version of the screen"><button data-go="0" aria-pressed="true">Before</button><button data-go="8" aria-pressed="false">After</button></div><h3 class="sr">The screen</h3><div class="slot slot-l" id="cleanPhone"></div></div>
+      <div class="clean-t">
+        <div class="clean-dock"><div class="clean-now" aria-live="polite"><p class="clean-n" id="cleanN"></p><h3 id="cleanH"></h3><p id="cleanP"></p></div>
+        <div class="clean-c"><button class="pquiet" id="cleanBack">Back</button><button class="pmain" id="cleanNext">Next change</button><button class="pquiet" id="cleanPlay" aria-label="Show me: all changes">Show me</button></div></div>
+        <ol class="clean-l" id="cleanList" aria-label="The eight changes"></ol>
+      </div>
+    </div>
+  </section>
+  <section class="band band-2" id="looks" aria-labelledby="h-looks">
     <header class="band-h"><h2 id="h-looks">Tab bar looks</h2><p>Ten ways to draw the same four places. The system bar is still the first choice. These are for an app with a strong style of its own, or a web app that has to draw its bar anyway. Pick one and use it everywhere. They look the same on iPhone and Android on purpose.</p></header>
     <div class="grid2" id="g-looks"></div>
   </section>

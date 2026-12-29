@@ -37,7 +37,7 @@ $('#heroPlay').onclick = async () => {
 
 /* Menu */
 const menuEl = $('#menu'), menuBtn = $('#menuBtn'), setBtn = $('#setBtn'), setEl = $('#settings');
-menuEl.innerHTML = `<div class="menu-g"><a class="menu-t" href="#garden">Garden app</a></div>` + [['feedback', 'Feedback'], ['core', 'Core']].map(([g, n]) => `<div class="menu-g"><a class="menu-t" href="#${g}">${n}</a><ul>${byGroup(g).map(d => `<li><a href="#${d.slug}">${d.name}</a></li>`).join('')}</ul></div>`).join('') + `<div class="menu-g menu-looks"><a class="menu-t" href="#looks">Tab bar looks</a><ul>${LOOKS.map(d => `<li><a href="#look-${d.slug}">${d.name}</a></li>`).join('')}</ul></div>`;
+menuEl.innerHTML = `<div class="menu-g menu-0"><a class="menu-t" href="#garden">Garden app</a><a class="menu-t" href="#cleanup">Clean up a screen</a></div>` + [['feedback', 'Feedback'], ['core', 'Core']].map(([g, n]) => `<div class="menu-g"><a class="menu-t" href="#${g}">${n}</a><ul>${byGroup(g).map(d => `<li><a href="#${d.slug}">${d.name}</a></li>`).join('')}</ul></div>`).join('') + `<div class="menu-g menu-looks"><a class="menu-t" href="#looks">Tab bar looks</a><ul>${LOOKS.map(d => `<li><a href="#look-${d.slug}">${d.name}</a></li>`).join('')}</ul></div>`;
 const flip = (btnEl, box, on) => { btnEl.setAttribute('aria-expanded', on); if (box === menuEl) box.hidden = !on; else box.classList.toggle('is-open', on); };
 const shutAll = () => { flip(menuBtn, menuEl, false); flip(setBtn, setEl, false); };
 menuBtn.onclick = () => { const on = menuEl.hidden; shutAll(); flip(menuBtn, menuEl, on); };

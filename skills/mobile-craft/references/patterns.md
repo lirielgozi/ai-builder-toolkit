@@ -17,7 +17,8 @@ Feedback: [dynamic-island](#dynamic-island) · [live-activity](#live-activity) �
 
 Core: [tab-bar](#tab-bar) · [bottom-sheet](#bottom-sheet) · [pull-to-refresh](#pull-to-refresh) ·
 [undo-snackbar](#undo-snackbar) · [one-time-code](#one-time-code) · [keyboard-form](#keyboard-form) ·
-[permission-ask](#permission-ask) · [loading-empty-error-offline](#loading-empty-error-offline)
+[permission-ask](#permission-ask) · [loading-empty-error-offline](#loading-empty-error-offline) ·
+[week-strip](#week-strip)
 
 ## You want to say this, use that
 
@@ -42,6 +43,7 @@ Core: [tab-bar](#tab-bar) · [bottom-sheet](#bottom-sheet) · [pull-to-refresh](
 | "We need your camera, place or attention" | `permission-ask`, from the control that needs it |
 | "Prove it is you" | `one-time-code` |
 | "Where am I, where can I go?" | `tab-bar` |
+| "What is on, and on which day?" | `week-strip` over the list of that day |
 
 Match the size of the answer to the size of the event. A tap gets a pressed state, a changed setting gets a word, a
 running thing gets a place of its own, and only a real decision gets to stop people.
@@ -61,6 +63,7 @@ running thing gets a place of its own, and only a real decision gets to stop peo
 | `jiggle-mode` and a context menu | Holding an icon to arrange many, or holding one item to act on it. Offer one of them per place, not both |
 | `symbol-effect` and `haptic-feedback` | One is seen, one is felt. The seen one must be enough alone |
 | `tab-bar` and tabs inside a page | The bar moves between places. Tabs or segments show views of the same content |
+| `week-strip` and a date picker | The strip chooses which day the list below shows, and stays on the screen. A picker fills in one date in a form, and closes |
 
 ## Where it can run
 
@@ -83,6 +86,7 @@ running thing gets a place of its own, and only a real decision gets to stop peo
 | `keyboard-form` | Yes | Yes | Yes | Yes | Yes |
 | `permission-ask` | Yes | Yes | Yes, with limits | Yes | Partly |
 | `loading-empty-error-offline` | Yes | Yes | Yes | Yes | Yes |
+| `week-strip` | Your own | Your own | Your own | Your own | By hand |
 
 When a stack cannot do it, say so and offer the nearest honest thing. Never draw a fake island at the top of a
 website or an app.
@@ -425,3 +429,43 @@ second plus on the pages. In all other apps the action goes in the toolbar or a 
 | Empty | What will be here, and the one action that starts it. No results: repeat the search and offer a way out | "No data" |
 | Error | What happened, whether their work is safe, Try again | "Something went wrong", or losing what was typed |
 | Offline | "Offline. Saved at 09:40", as a quiet line above the saved content. Changes made now are marked as waiting | An alert, or pretending that a payment or booking went through |
+
+## week-strip
+
+**Plain name:** seven days in a row above a list, with the whole month behind a button.
+
+- **What it is:** a week of day buttons. Pressing one shows the list of that day below. It opens into the month and closes back to
+  the week of the chosen day.
+- **On iOS:** no ready part with a week. The nearest is the graphical date picker, or a calendar view with marks, and both show a
+  month. **On Android:** none. The nearest is the date picker.
+- **Use it when** a list belongs to days, and most visits are about this week: work days, classes, bookings, a diary.
+- **Not when** people pick one date in a form or a date far away, which is the system's date picker, when they compare whole days
+  hour by hour, or when nearly every day is empty. Then show a list of what comes next.
+- **Visible alternative:** required. Previous and next as buttons, for the swipe. A button with a word for month and week, also if the
+  strip can be pulled open. A Today button as soon as today is out of view.
+- **Timing:** about 300 ms to open and close, 240 ms to the next week. The other weeks are cut off by a mask and the chosen week glides
+  without a jump. A second press turns it round from where it is. The list changes at once.
+- **Reduced motion:** no slide and no fold. The new week or month is simply there, with a short fade.
+- **Screen reader:** each day is a button with its full date, "today" if it is, and the number: "Tuesday 5 January 2027, today, 2 jobs".
+  It says whether it is chosen. After previous or next, the new day is announced. With a keyboard the days are one stop: arrows for days
+  and weeks, Home and End for the ends of the week, Page Up and Page Down for months.
+- **Website or Expo Go:** both, built by hand. Recipes: `examples/web/week-strip.html` and `examples/expo/week-strip.tsx`.
+- **Watch for:** see the lists below.
+
+| Mark | Means | Drawn as |
+|---|---|---|
+| Chosen day | The list below belongs to it | A filled shape |
+| Today | Where we are now, chosen or not | A ring. Both together are a filled shape with a ring |
+| Something is on | At least one thing on that day | One dot. No dot on an empty day |
+
+- **Room:** seven targets of 44 need 308 px, so on a phone of 320 px the strip runs nearly from edge to edge, with no card and
+  margins round it. From about 340 px on there is room for 48. The day numbers stop growing somewhere between one and a half and two
+  times, because two digits have to fit a seventh of the width. Everything else on the screen keeps growing.
+- **Previous and next move the chosen day too**, by a week or a month, so the list always belongs to a day in view. 31 January goes to
+  28 February and then to 31 March.
+- **The language decides** on which day the week starts, the names and the direction. In Hebrew it starts on Sunday, at the right, and
+  the arrows and the swipe turn round. Let people change the first day if your users live in several countries.
+- **Dates are year, month and day**, not a moment in time. Adding 24 hours goes wrong in the night when the clock changes. Read today
+  from the phone's own calendar, and read it again at midnight and when the app comes back.
+- **An empty day says so** and shows the way to the next day with something on it.
+- A plain surface is enough. No gradient, and no colour per day.

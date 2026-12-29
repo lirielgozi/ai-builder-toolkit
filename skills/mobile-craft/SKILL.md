@@ -1,6 +1,6 @@
 ---
 name: mobile-craft
-description: Designs, builds and polishes phone app screens that feel native on iOS and Android instead of like a shrunken website. Knows the patterns by name (tab bar, bottom sheet, action sheet, swipe actions, snackbar with Undo, haptics, HUD, Live Activity, Dynamic Island, jiggle mode, shake to undo), picks the right one and builds it with states, gestures, timing and accessibility. Use it for any app opened from a home screen, in Expo, React Native, SwiftUI, Jetpack Compose, Flutter or an installed web app, and for "design my app", "make my app feel native", "it looks like a website in an app", "add pull to refresh", "the keyboard covers the field", "it is cut off by the notch", onboarding, permission questions, one time codes, offline states or a Hebrew right to left app, even if nobody says the word mobile. Not for websites opened in a browser, also on a phone, web dashboards, home screen widgets, store listings or app logic.
+description: Designs, builds and polishes phone app screens that feel native on iOS and Android instead of like a shrunken website. Knows the patterns by name (tab bar, bottom sheet, action sheet, swipe actions, snackbar with Undo, haptics, HUD, Live Activity, Dynamic Island, jiggle mode, shake to undo), picks the right one and builds it with states, gestures, timing and accessibility. Use it for any app opened from a home screen, in Expo, React Native, SwiftUI, Jetpack Compose, Flutter or an installed web app, and for "design my app", "make my app feel native", "it looks like a website in an app", "add pull to refresh", "the keyboard covers the field", "it is cut off by the notch", onboarding, permission questions, one time codes, offline states, a schedule or calendar screen or a Hebrew right to left app, even if nobody says the word mobile. Not for websites opened in a browser, also on a phone, web dashboards, home screen widgets, store listings or app logic.
 ---
 
 # Mobile craft
@@ -18,15 +18,15 @@ browser belongs to `ui-craft`, also when the browser is on a phone.
 
 | File | What it holds | Its moment |
 |---|---|---|
-| `references/patterns.md` | 17 patterns with their names on iOS and Android, when to use each and when not, timing, reduced motion, screen reader, and what a website or Expo Go can do. A chooser and the lookalikes come first | Whenever something must answer, ask, warn or keep running |
-| `references/layout-and-navigation.md` | Choosing places, tabs, stack and sheets, reach, safe areas, rows, density, tablets and folding phones | A new app or a new screen |
+| `references/patterns.md` | 18 patterns with their names on iOS and Android, when to use each and when not, timing, reduced motion, screen reader, and what a website or Expo Go can do. A chooser and the lookalikes come first | Whenever something must answer, ask, warn or keep running |
+| `references/layout-and-navigation.md` | Choosing places, tabs, stack and sheets, reach, safe areas, rows, density, list and detail screens, tablets and folding phones | A new app or a new screen, or one that looks cluttered |
 | `references/forms-and-keyboard.md` | Fields, keyboards, codes, errors, sign in, first run | Any screen where people type, or meet the app for the first time |
 | `references/gestures-motion-haptics.md` | Gestures with their visible twins, thresholds, movement, vibration | When something is dragged, swiped, held or shaken |
 | `references/accessibility-and-rtl.md` | Large text, VoiceOver and TalkBack, reduced motion, right to left and Hebrew | Every real app, before it is called done. First, for a right to left app |
 | `references/platforms.md` | Where iOS and Android differ, the two current looks, component names for SwiftUI, Compose and Flutter | When the target is native, or both platforms |
 | `examples/expo/` | A recipe for each pattern, in Expo and React Native, typechecked and bundled. Start at its `README.md` | Building in Expo or React Native |
 | `examples/web/` | The same for an installed web app, in plain HTML, CSS and script. Start at its `README.md` | Building a web app for the home screen |
-| `demo/index.html` | The patterns and ten tab bar looks on drawn phones | When the user wants to see and choose |
+| `demo/index.html` | The 18 patterns, ten tab bar looks and one screen cleaned up step by step, on drawn phones | When the user wants to see and choose |
 
 **Do not read it all.** For one pattern, read its entry in `patterns.md` and its recipe, with the files that
 recipe imports. A new screen also needs `layout-and-navigation.md`. Open the others when their moment comes.
@@ -92,7 +92,8 @@ Real words, a long name, one item, none, many, a missing picture. Placeholder da
 ### 5. Pick the patterns by name
 
 For each thing that must answer, ask, warn or run, use the chooser at the top of `patterns.md`. Two patterns for
-one event is one too many. For a tab bar with a style of its own, see "Tab bar looks" there. Name them in your reply, because the name is how the user can ask for a change.
+one event is one too many. For a tab bar with a style of its own, see "Tab bar looks" there. Name them in your
+reply, because the name is how the user can ask for a change.
 
 ### 6. Build one screen completely
 
@@ -125,6 +126,8 @@ One alone proves nothing. Several together read as generated, or as a website in
 | Everything in a rounded card with a shadow | Plain rows on one surface. A card only for a separate thing |
 | Three large items on a screen | A list with real density and 16 margins |
 | A big glowing plus in the middle of the tab bar | Real places only. The action goes in the toolbar or a floating button. Only an app that is mostly for making things may use `center-action` |
+| Dots on every day, a coloured stripe on every card | A mark only where it means something, with a word |
+| The same date in the calendar, the heading and each row | Say it once |
 | Tab icons without words | Labels stay on. `label-reveal` only for a few icons everybody knows |
 | Blurred glass on cards and lists | Glass only on the bars and controls that float over content |
 | Small grey text everywhere | Reading size for content, one step smaller for the rest |
